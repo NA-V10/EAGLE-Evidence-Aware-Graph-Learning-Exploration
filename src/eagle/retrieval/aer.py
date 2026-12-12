@@ -671,7 +671,7 @@ class AdaptiveEvidenceRetriever:
                 cids = self._search_step(q, n * self.cfg.split_read_batches)
                 answer, used = "", []
                 for b in range(0, len(cids), n):
-                    answer, used = self.splitter.read(q, [self.kb.chunks[c].text for c in cids[b:b + n]])
+                    answer, used = self.splitter.read(q, [self.kb.chunks[c].reading_text() for c in cids[b:b + n]])
                     if answer:
                         used = [b + u for u in used]
                         break
@@ -697,7 +697,7 @@ class AdaptiveEvidenceRetriever:
         top = sorted((c for c in chunk_scores if self._is_chunk(c)), key=lambda c: (-chunk_scores[c], c))
         top = top[: self.cfg.split_pick]
         try:
-            picked = self.splitter.pick(query, [self.kb.chunks[c].text for c in top])
+            picked = self.splitter.pick(query, [self.kb.chunks[c].reading_text() for c in top])
         except BudgetExceeded as e:
             info["fallback"] = f"budget: {e}"
             return {}

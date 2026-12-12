@@ -129,7 +129,7 @@ class Experiment:
 
                 ids = [c for c, _, _ in fused_ids(q)]
                 try:
-                    chosen = [ids[i] for i in self.splitter.pick(q, [self.kb.chunks[c].text for c in ids[:PICK_DEPTH]])]
+                    chosen = [ids[i] for i in self.splitter.pick(q, [self.kb.chunks[c].reading_text() for c in ids[:PICK_DEPTH]])]
                 except BudgetExceeded as e:
                     raise SystemExit(f"[eagle] {e}; stopped before the results were mixed") from None
                 except LLMError:

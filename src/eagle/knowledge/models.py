@@ -103,6 +103,13 @@ class Chunk(BaseModel):
         prefix = " > ".join(self.section_path)
         return f"{prefix}\n{self.text}" if prefix else self.text
 
+    def reading_text(self) -> str:
+        """What a model should read: the text with its file and headings, without which "ADR-006" or the project a
+        paragraph belongs to is unknown. Documents without headings (plain text) are passed as they are."""
+        uri = str(self.metadata.get("uri", ""))
+        has_headings = any(h != uri.rsplit("/", 1)[-1] for h in self.section_path)  # plain text is titled by file name
+        return f"{uri}: {self.context_text()}" if has_headings else self.text
+
 
 class Evidence(BaseModel):
     """An exact, citable span supporting an entity/fact/claim."""

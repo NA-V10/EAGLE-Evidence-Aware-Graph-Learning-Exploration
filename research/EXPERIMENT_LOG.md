@@ -490,3 +490,33 @@ Replaces the incomplete 2Wiki part above and the 50-question 2Wiki rows of run 1
 borderline: evidence for it, not proof. Splitting is the only system whose passages beat the model's own memory overall.
 Hybrid passages do not, partly because the prompt forbids answering from memory and hybrid leaves 27% unanswered.
 **Cost:** ₹1.10 of a ₹3 cap.
+
+## Run 16 — own project documents the model has not seen (2026-12-12)
+
+33 Markdown documents from two private projects (EAGLE, REM), 858 chunks; 50 questions (22 several facts, 20 single fact,
+8 unanswerable). Questions were written by the AI assistant, which also wrote many of the documents; every source quote
+was machine-checked and the user approved the set. Documents, questions and outputs stay in `data/` (not in git).
+Before the run, and before any score was seen, one defect was fixed for all systems: models now read each passage with
+its file name and headings (`Chunk.reading_text`). Plain-text passages are unchanged, so runs 9–15 are unaffected.
+
+| system | EM | F1 | no answer | wrong | all evidence in context | unanswerable: declined |
+|---|---|---|---|---|---|---|
+| closed-book | 0.12 | 0.126 | 0.55 | 0.31 | – | 7 of 8 |
+| hybrid | 0.74 | 0.801 | 0.14 | 0.02 | **0.69** | 8 of 8 |
+| control (model picks) | **0.86** | **0.867** | 0.05 | 0.07 | 0.62 | 8 of 8 |
+| splitting + pick | 0.81 | 0.831 | 0.07 | 0.07 | 0.64 | 8 of 8 |
+
+F1, 42 answerable questions: splitting vs hybrid +0.030 [−0.077, +0.143], vs control −0.036 [−0.140, +0.062]; control vs
+hybrid +0.066 [−0.056, +0.190]. **No difference between the three is significant.** Several-fact questions only (22): EM
+0.68 / 0.82 / 0.82 for hybrid / control / splitting.
+
+**Findings**
+1. Retrieval is clearly useful on unseen documents: 0.80–0.87 F1 against 0.13 from memory, and nothing was invented for
+   the 8 unanswerable questions.
+2. **The advantage of question splitting on MuSiQue and 2Wiki was not reproduced here.** The corpus is small and hybrid
+   already finds most of the evidence, as on HotpotQA. One model pick does at least as well for less money.
+3. Most remaining errors of splitting involve facts in table rows (wrong column, or row not found).
+
+**Limits:** 42 answerable questions detect only large differences (intervals are about ±0.11). Not independent: one author
+for questions and many documents. Strict scoring rejects a few correct answers in each system.
+**Cost:** ₹7.10 of a ₹12 cap.

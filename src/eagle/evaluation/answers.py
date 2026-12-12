@@ -90,6 +90,30 @@ def answer_all(llm: StructuredLLM, items: list[tuple[str, list[str] | None]], wo
         return list(ex.map(one, items))
 
 
+class _ByChunk(Experiment):
+    def _key(self, chunk_id: str) -> str:
+        return chunk_id
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"[^\w.%₹$]+", " ", s.lower()).strip()
+
+
+def evidence_found(evidence: list[list[dict]], chunks: list) -> bool:
+    """Every evidence item is covered: one of its alternative quotes is in a selected chunk of that document."""
+    have = [(c.metadata["uri"], _norm(c.reading_text())) for c in chunks]
+    return all(any(uri == e["doc"] and _norm(e["quote"]) in t for e in alts for uri, t in have) for alts in evidence)
+
+
+def load_documents(folder: str, kb) -> None:
+    root = Path(folder)
+    for f in sorted(p for p in root.rglob("*") if p.is_file()):
+        rep = kb.ingest_bytes(f.read_bytes(), f.relative_to(root).as_posix(), finalize=False)
+        if rep.status != "created":
+            raise SystemExit(f"[eagle] cannot read {f}: {rep.status} {rep.warnings}")
+    kb.finalize()
+
+
 def summarize(rows: list[dict]) -> dict:
     full = [r for r in rows if r["all_gold"]]
     mean = statistics.mean
@@ -107,7 +131,9 @@ def main(argv: list[str] | None = None) -> None:
     from eagle.factory import build_kb, build_splitter
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("--set", action="append", required=True, help="dataset:offset:count, e.g. musique:200:100")
+    ap.add_argument("--set", action="append", default=[], help="dataset:offset:count, e.g. musique:200:100")
+    ap.add_argument("--docs", help="folder of own documents, with --questions (JSON: question, answer, evidence quotes)")
+    ap.add_argument("--questions")
     ap.add_argument("--data", default="data/hipporag2")
     ap.add_argument("--systems", nargs="*", default=list(SYSTEMS))
     ap.add_argument("--budget-inr", type=float, required=True)
@@ -142,6 +168,24 @@ def main(argv: list[str] | None = None) -> None:
         work[name] = {"qs": qs, "text": text, "ctx": ctx}
         print(f"[progress] {name}: contexts ready, ₹{splitter.ledger.spent() - spent0:.2f} spent", file=sys.stderr, flush=True)
 
+    if args.docs:
+        from eagle.evaluation.datasets import BenchQuery
+
+        kb = build_kb(settings, llm_extract=False)
+        load_documents(args.docs, kb)
+        fns = _ByChunk(kb, {}, splitter).systems()
+        items = json.loads(Path(args.questions).read_text(encoding="utf-8"))
+        text = {c.id: c.reading_text() for c in kb.chunks.values()}
+        for name, keep in (("own_docs", True), ("own_docs_unanswerable", False)):  # unanswerable: see no_answer
+            raw = {x["id"]: x for x in items if x["answerable"] is keep}
+            qs = [BenchQuery(id=i, question=x["question"], gold=set(), answerable=keep, qtype=x["type"],
+                             answer=x["answer"], meta={"answer_aliases": x["answer_aliases"]}) for i, x in raw.items()]
+            ctx = {s: [[k for k, _ in fns[s](q.question)[0]] for q in qs] for s in args.systems if s != CLOSED}
+            work[name] = {"qs": qs, "text": text, "ctx": ctx, "found": lambda q, k, raw=raw, keep=keep: keep and evidence_found(
+                raw[q.id]["evidence"], [kb.chunks[c] for c in k])}
+            print(f"[progress] {name}: contexts ready, ₹{splitter.ledger.spent() - spent0:.2f} spent", file=sys.stderr,
+                  flush=True)
+
     results: dict[str, dict[str, list[dict]]] = {d: {} for d in work}
     stopped = None
     for d, w in work.items():  # one dataset at a time, so a spent budget still leaves complete comparisons
@@ -151,7 +195,7 @@ def main(argv: list[str] | None = None) -> None:
                 items = [(q.question, None if k is None else [w["text"][x] for x in k]) for q, k in zip(w["qs"], keys)]
                 results[d][s] = [
                     {"id": q.id, "question": q.question, "gold_answer": q.answer, **a, "context": k,
-                     "all_gold": k is not None and q.gold <= set(k),
+                     "all_gold": k is not None and (w["found"](q, k) if "found" in w else q.gold <= set(k)),
                      "em": exact_match(a["answer"], [q.answer or "", *q.meta["answer_aliases"]]),
                      "f1": f1(a["answer"], [q.answer or "", *q.meta["answer_aliases"]])}
                     for q, k, a in zip(w["qs"], keys, answer_all(llm, items))]

@@ -49,3 +49,21 @@ def test_bare_text_reply_is_an_answer_and_is_not_retried():
     assert [a["answer"] for a in answer_all(llm, items, workers=1)] == ["Tony Ducks", "Ada", ""]
     assert llm.calls == 3
     assert answer_all(llm, items[:1], workers=1)[0]["answer"] == "x"  # rambling text is retried
+
+
+def test_own_documents_evidence_and_headings_for_the_reader(tmp_path):
+    from eagle.evaluation.answers import evidence_found, load_documents
+    from eagle.knowledge_base import KnowledgeBase
+
+    (tmp_path / "rem").mkdir()
+    (tmp_path / "rem" / "dec.md").write_text("# Decisions\n\n## ADR-006 Port\n\nThe port is **8443**.\n", encoding="utf-8")
+    (tmp_path / "plain.txt").write_text("Just text.", encoding="utf-8")
+    kb = KnowledgeBase()
+    load_documents(str(tmp_path), kb)
+    by = {c.metadata["uri"]: c for c in kb.chunks.values()}
+    assert "rem/dec.md" in by["rem/dec.md"].reading_text() and "ADR-006" in by["rem/dec.md"].reading_text()
+    assert by["plain.txt"].reading_text() == "Just text."
+    q = lambda d, t: {"doc": d, "quote": t}  # noqa: E731
+    cs = [by["rem/dec.md"]]
+    assert evidence_found([[q("rem/dec.md", "## ADR-006 Port")], [q("x.md", "no"), q("rem/dec.md", "The port is **8443**")]], cs)
+    assert not evidence_found([[q("rem/dec.md", "port is 8443")], [q("plain.txt", "Just text.")]], cs)
