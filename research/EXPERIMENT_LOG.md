@@ -468,3 +468,25 @@ the data): hybrid 0.384, control 0.398, splitting 0.432. Splitting vs hybrid +0.
    it. The retrieval results (runs 9–13) score passages, not answers, but the model's knowledge may help it there too.
 
 **Cost:** ₹2.76 of a ₹3 cap.
+
+### Run 15, completed — 2Wiki 100–199 and all 300 questions (2026-12-12)
+
+Replaces the incomplete 2Wiki part above and the 50-question 2Wiki rows of run 14. Report:
+`evaluation/reports/answers_run15_2wiki`.
+
+| system | 2Wiki EM / F1 | all 300: EM / F1 | no answer | wrong | F1, 114 questions unknown from memory |
+|---|---|---|---|---|---|
+| closed-book | 0.55 / 0.633 | 0.42 / 0.529 | 0.057 | 0.323 | 0 by definition |
+| hybrid | 0.42 / 0.476 | 0.43 / 0.523 | 0.273 | 0.133 | 0.390 |
+| control (model picks) | 0.41 / 0.455 | 0.45 / 0.530 | 0.290 | 0.120 | 0.378 |
+| **splitting + pick** | **0.69 / 0.761** | **0.57 / 0.669** | 0.133 | 0.123 | **0.460** |
+
+- All 300, F1: splitting vs hybrid +0.145 [+0.096, +0.195], vs control +0.139 [+0.092, +0.186], vs closed-book +0.139
+  [+0.086, +0.194]. Hybrid vs closed-book −0.006 [−0.069, +0.058].
+- Unknown from memory (closed-book F1 = 0: 47 MuSiQue, 37 HotpotQA, 30 2Wiki): splitting vs control +0.082 [+0.011,
+  +0.156]; vs hybrid +0.070 [−0.001, +0.145], just short of significance. EM differences are not significant.
+
+**Findings (replacing finding 3 above):** on questions the model does not know, the gain is positive but small and
+borderline: evidence for it, not proof. Splitting is the only system whose passages beat the model's own memory overall.
+Hybrid passages do not, partly because the prompt forbids answering from memory and hybrid leaves 27% unanswered.
+**Cost:** ₹1.10 of a ₹3 cap.
