@@ -439,3 +439,32 @@ vs control; EM +0.100 [+0.044, +0.156] and +0.076 [+0.028, +0.124]. EM gains on 
 - Strict string scoring rejects some acceptable answers ("Japan" vs "Japanese"). One model; no human check.
 
 **Cost:** ₹14.38 of a ₹15 cap, including ₹1.23 for the trial and ₹0.32 held for four interrupted calls.
+
+## Run 15 — closed-book control: how much does the model know without passages? (2026-12-12)
+
+The same model answers from its own knowledge, on the questions of run 14. **Incomplete:** MuSiQue and HotpotQA are done;
+the ₹3 cap stopped 2Wiki partway (closed-book answers used about 240 output tokens each, against about 40 with passages,
+so the ₹2 estimate was too low). 2Wiki is therefore not scored, and its questions 150–199 are still missing from run 14.
+Report: `evaluation/reports/answers_run15_closed_book` (`answers_run15_2wiki` holds only the selected passages).
+
+| system | MuSiQue EM / F1 | HotpotQA EM / F1 | both: EM / F1 | no answer | wrong |
+|---|---|---|---|---|---|
+| closed-book | 0.30 / 0.429 | 0.41 / 0.526 | 0.355 / 0.477 | 0.075 | 0.345 |
+| hybrid | 0.32 / 0.409 | 0.55 / 0.685 | 0.435 / 0.547 | 0.200 | 0.170 |
+| control (model picks) | 0.34 / 0.420 | 0.60 / 0.715 | 0.470 / 0.568 | 0.220 | 0.140 |
+| splitting + pick | 0.41 / 0.518 | 0.61 / 0.727 | 0.510 / 0.623 | 0.145 | 0.145 |
+
+F1 minus closed-book: splitting +0.146 [+0.079, +0.212] over both (MuSiQue alone +0.090 [−0.015, +0.194], n.s.; HotpotQA
++0.201 [+0.120, +0.287]); hybrid +0.070 [−0.002, +0.138] over both.
+
+Questions the model cannot answer from memory (closed-book F1 = 0; 47 MuSiQue + 37 HotpotQA; subset chosen after seeing
+the data): hybrid 0.384, control 0.398, splitting 0.432. Splitting vs hybrid +0.047 [−0.030, +0.128], **n.s.**
+
+**Findings**
+1. The model already knows much of these public datasets. On MuSiQue hybrid passages give no better F1 than no passages.
+2. Passages more than halve confidently wrong answers (0.345 → 0.145) with splitting.
+3. The answer gain of splitting is **not established for questions the model does not already know**. The subset is small
+   and hard, and it lacks 2Wiki, where the gain in run 14 was largest. Testing on private or recent documents would settle
+   it. The retrieval results (runs 9–13) score passages, not answers, but the model's knowledge may help it there too.
+
+**Cost:** ₹2.76 of a ₹3 cap.
