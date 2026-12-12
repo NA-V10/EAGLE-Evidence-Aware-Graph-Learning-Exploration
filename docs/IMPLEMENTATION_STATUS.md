@@ -1,0 +1,59 @@
+# Implementation Status
+
+Last updated: 2026-12-11. Legend: ✅ implemented and covered by tests · 🟡 implemented, partial or untested ·
+⬜ not started. "MVP" = works and is tested, but simpler than the research-grade target.
+
+Test suite: `pytest` → 65 passed, 1 skipped (Neo4j integration test needs `EAGLE_NEO4J_TEST_URI`). Windows 11, Python 3.14.6. No external services or network are required: tests force offline providers and never read `.env`.
+
+## Milestones
+
+| Milestone | State | Notes |
+|---|---|---|
+| M1 Research | ✅ | 4 parallel research passes plus integration docs in `research/`. Five arXiv IDs spot-checked |
+| M2 Foundations | ✅ | Config, canonical model, ontology, storage protocols, tests. Docker Compose written but **not run** (Docker daemon unavailable) |
+| M3 Ingestion | ✅ MVP | Markdown, CSV, XLSX, PDF (pypdf), HTML, TXT, Python AST, repository walk with git commit. Idempotent and versioned |
+| M4 Graph construction | ✅ MVP | Structural (deterministic), pattern, mention and LLM extractors. Entity resolution with proposals. Contradictions |
+| M5 Baseline retrieval | ✅ | Vector, BM25, hybrid RRF, 1-hop graph (E1) |
+| M6 AER | ✅ MVP | Planner, PPR, query-aware expansion, beam paths, greedy PCST, selection with relevance floor |
+| M7 Evidence intelligence | ✅ MVP | Completeness engine, targeted expansion, bridge search, adaptive stopping, insufficient-evidence status, contradiction surfacing |
+| M8 Evaluation | 🟡 | Harness, matched-budget metrics (R@T-filled) and dev runs 1–3 done with **offline defaults**. Real-model runs (`--models env`) are wired but not yet run on 2Wiki. No test-split run yet. No external baselines run (GraphRAG/LightRAG/HippoRAG) |
+| M9 Production API | 🟡 | FastAPI with API keys, workspaces, ACL filtering, rate limiting, upload limits. In-memory only |
+
+## Component detail
+
+| Component | State | Limitations |
+|---|---|---|
+| Canonical document model | ✅ | Deterministic ids, `SourceLocation.cite()` |
+| Markdown adapter | ✅ | Exact line ranges, sections, tables, links, code fences |
+| CSV / XLSX adapters | ✅ | Cell ranges, formulas. First row is assumed to be the header (flagged `header_inferred`) |
+| PDF adapter (pypdf) | ✅ MVP | Page and paragraph only. No layout, tables or OCR. Docling ⬜ |
+| HTML adapter | ✅ MVP | Static HTML only. No URL fetching connector yet (SSRF guard exists) |
+| Code adapter | ✅ Python / 🟡 others | Python via `ast`. Other languages use line windows (tree-sitter ⬜) |
+| DOCX / PPTX / JSON | ⬜ | Planned via Docling / dedicated adapter |
+| Repository ingestion | ✅ MVP | Local directory + HEAD commit. GitHub API, issues/PRs and per-file history ⬜ |
+| Chunking | ✅ | Structure-aware. Table rows and code symbols are their own chunks |
+| Structural extractor | ✅ | Code DEFINES/IMPORTS/CALLS/INHERITS (cross-file resolution, unambiguous only). Table claims |
+| LLM extractor | ✅ | Deferred and concurrent in `finalize()`, cost-capped. Smoke-tested live with `gpt-6-luna` on the 18-chunk fixture corpus (9 chunks, 0 failures). Not yet run at corpus scale. Extraction quality is not yet measured |
+| Pattern / mention extractors | ✅ | Low recall/precision, offline only |
+| Entity resolution | ✅ | Prefix + token blocking. Proposals need approval (API endpoint exists) |
+| Contradiction detection | ✅ | Unit normalization (time, bytes, %). Qualifiers come only from LLM claims |
+| Versioning | ✅ | Retire old version, keep fact and claim history. World-time validity ⬜ |
+| GraphStore: memory | ✅ | |
+| GraphStore: Neo4j | 🟡 | Written, **not executed** against a database |
+| Vector store: Qdrant · Postgres metadata | ⬜ | Settings and compose services exist |
+| Embeddings | ✅ hashing / ✅ OpenAI-compatible | Built from `.env` via `eagle.factory`. Batched, retried and cached on disk. Smoke-tested live with `text-embedding-3-small` (1536-d) on the fixture corpus |
+| PPR | ✅ | Matches `networkx.pagerank` to 1e-6. Hub dampening tested |
+| Spreading activation | ✅ (unit) | Implemented and tested; **not wired into AER** (PPR + best-first used instead) |
+| Beam paths · PCST | ✅ | Greedy PCST heuristic, not Goemans–Williamson |
+| Communities | 🟡 | Louvain helper only. No summaries or global search |
+| Planner | ✅ MVP | Rule-based. Open relations ("what does X depend on") supported. Paraphrases and implicit entities are missed |
+| Completeness engine | ✅ | Text-mention fallback added after the 2Wiki run-1 failure |
+| API | ✅ MVP | No persistence, no audit log yet |
+| Observability | ⬜ | Per-query trace in results. Langfuse ⬜ |
+
+## Known issues
+
+1. On 2Wiki dev (offline), PPR (E2) beats hybrid on R@5, R@2000fill and context size, but E3–E5 do not improve on E2 (run 3). E5 p95 is 3.9 s.
+2. With the LLM extractor, the fixture corpus shows 4 contradictions (1 with offline extractors). Not yet reviewed; some may be spurious.
+3. Entity nodes are workspace-wide. Restricted-only entities can influence ranking (not content) for unauthorized callers.
+4. `retrieve()` keeps per-call state on the retriever instance, so it is not thread-safe. The API creates one retriever per request.

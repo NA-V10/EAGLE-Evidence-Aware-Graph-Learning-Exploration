@@ -1,0 +1,1866 @@
+{
+ "meta": {
+  "dataset": "evaluation/datasets/orion_custom.json",
+  "n_queries": 10,
+  "offset": 0,
+  "eagle_version": "0.1.0",
+  "embedder": "hashing-384",
+  "text_extractors": [
+   "pattern@1",
+   "mention@1"
+  ],
+  "config": {
+   "candidates_per_retriever": 20,
+   "rrf_k": 60,
+   "retriever_weights": {
+    "dense": 1.0,
+    "lexical": 1.0,
+    "entity": 1.0
+   },
+   "ppr_alpha": 0.5,
+   "ppr_degree_normalize": true,
+   "ppr_max_iter": 100,
+   "ppr_tol": 1e-06,
+   "expansion": {
+    "semantic": 0.4,
+    "structural": 0.25,
+    "relation": 0.15,
+    "evidence": 0.1,
+    "redundancy": 0.05,
+    "cost": 0.05
+   },
+   "beam_width": 8,
+   "max_expansions": 200,
+   "min_expansion_score": 0.05,
+   "max_hops": 4,
+   "hub_degree_threshold": 50,
+   "max_paths": 10,
+   "max_path_len": 4,
+   "context_token_budget": 3000,
+   "max_chunks": 12,
+   "min_relative_score": 0.35,
+   "max_rounds": 3,
+   "max_query_seconds": 20.0,
+   "coverage_threshold": 0.8,
+   "min_independent_sources": 1
+  },
+  "kb_stats": {
+   "documents": 6,
+   "chunks": 18,
+   "entities": 22,
+   "facts": 16,
+   "claims": 7,
+   "evidence": 28,
+   "contradictions": 1,
+   "merge_proposals": 2,
+   "graph_nodes": 69,
+   "graph_edges": 96
+  },
+  "index_seconds": 0.0,
+  "python": "3.14.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "timestamp": "2026-12-11T15:18:19.944772+00:00"
+ },
+ "summary": {
+  "E0_vector": {
+   "n": 10,
+   "AR@5": 1.0,
+   "MRR": 0.7917,
+   "P@5": 0.2875,
+   "R@1000tok": 1.0,
+   "R@2": 0.75,
+   "R@2000tok": 1.0,
+   "R@5": 1.0,
+   "irrelevant_ratio": 0.615,
+   "nDCG@10": 0.8252,
+   "latency_p50_ms": 0.09,
+   "latency_p95_ms": 0.3,
+   "tokens_mean": 156,
+   "abstain_precision": 0.0,
+   "abstain_recall": 0.0,
+   "abstain_f1": 0.0
+  },
+  "E0h_hybrid": {
+   "n": 10,
+   "AR@5": 1.0,
+   "MRR": 0.875,
+   "P@5": 0.3,
+   "R@1000tok": 1.0,
+   "R@2": 0.9375,
+   "R@2000tok": 1.0,
+   "R@5": 1.0,
+   "irrelevant_ratio": 0.6037,
+   "nDCG@10": 0.8977,
+   "latency_p50_ms": 0.14,
+   "latency_p95_ms": 0.25,
+   "tokens_mean": 161.9,
+   "abstain_precision": 0.0,
+   "abstain_recall": 0.0,
+   "abstain_f1": 0.0
+  },
+  "E1_graph_1hop": {
+   "n": 10,
+   "AR@5": 1.0,
+   "MRR": 0.875,
+   "P@5": 0.4167,
+   "R@1000tok": 1.0,
+   "R@2": 0.9375,
+   "R@2000tok": 1.0,
+   "R@5": 1.0,
+   "irrelevant_ratio": 0.5193,
+   "nDCG@10": 0.8977,
+   "latency_p50_ms": 1.86,
+   "latency_p95_ms": 3.95,
+   "tokens_mean": 91.2,
+   "abstain_precision": 0.0,
+   "abstain_recall": 0.0,
+   "abstain_f1": 0.0
+  },
+  "E2_ppr": {
+   "n": 10,
+   "AR@5": 1.0,
+   "MRR": 0.8125,
+   "P@5": 0.4375,
+   "R@1000tok": 1.0,
+   "R@2": 0.875,
+   "R@2000tok": 1.0,
+   "R@5": 1.0,
+   "irrelevant_ratio": 0.4842,
+   "nDCG@10": 0.8772,
+   "latency_p50_ms": 5.09,
+   "latency_p95_ms": 7.75,
+   "tokens_mean": 98.5,
+   "abstain_precision": 0.0,
+   "abstain_recall": 0.0,
+   "abstain_f1": 0.0
+  },
+  "E3_query_aware_expansion": {
+   "n": 10,
+   "AR@5": 1.0,
+   "MRR": 0.8125,
+   "P@5": 0.4167,
+   "R@1000tok": 1.0,
+   "R@2": 0.875,
+   "R@2000tok": 1.0,
+   "R@5": 1.0,
+   "irrelevant_ratio": 0.4995,
+   "nDCG@10": 0.8772,
+   "latency_p50_ms": 10.5,
+   "latency_p95_ms": 13.06,
+   "tokens_mean": 112,
+   "abstain_precision": 0.0,
+   "abstain_recall": 0.0,
+   "abstain_f1": 0.0
+  },
+  "E4_multipath": {
+   "n": 10,
+   "AR@5": 1.0,
+   "MRR": 0.8125,
+   "P@5": 0.4167,
+   "R@1000tok": 1.0,
+   "R@2": 0.875,
+   "R@2000tok": 1.0,
+   "R@5": 1.0,
+   "irrelevant_ratio": 0.4995,
+   "nDCG@10": 0.8772,
+   "latency_p50_ms": 9.87,
+   "latency_p95_ms": 16.02,
+   "tokens_mean": 112,
+   "abstain_precision": 0.0,
+   "abstain_recall": 0.0,
+   "abstain_f1": 0.0
+  },
+  "E5_completeness": {
+   "n": 10,
+   "AR@5": 1.0,
+   "MRR": 0.8125,
+   "P@5": 0.4167,
+   "R@1000tok": 1.0,
+   "R@2": 0.875,
+   "R@2000tok": 1.0,
+   "R@5": 1.0,
+   "irrelevant_ratio": 0.4995,
+   "nDCG@10": 0.8772,
+   "latency_p50_ms": 12.06,
+   "latency_p95_ms": 29.64,
+   "tokens_mean": 106.4,
+   "abstain_precision": 1.0,
+   "abstain_recall": 0.5,
+   "abstain_f1": 0.6667
+  },
+  "E6_contradictions": {
+   "n": 10,
+   "AR@5": 1.0,
+   "MRR": 0.8125,
+   "P@5": 0.4167,
+   "R@1000tok": 1.0,
+   "R@2": 0.875,
+   "R@2000tok": 1.0,
+   "R@5": 1.0,
+   "irrelevant_ratio": 0.4995,
+   "nDCG@10": 0.8772,
+   "latency_p50_ms": 15.02,
+   "latency_p95_ms": 24.2,
+   "tokens_mean": 106.4,
+   "abstain_precision": 1.0,
+   "abstain_recall": 0.5,
+   "abstain_f1": 0.6667
+  }
+ },
+ "significance": {
+  "E0_vector vs E2_ppr (R@2000tok)": {
+   "delta": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_value": 1.0
+  },
+  "E0h_hybrid vs E2_ppr (R@2000tok)": {
+   "delta": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_value": 1.0
+  },
+  "E1_graph_1hop vs E2_ppr (R@2000tok)": {
+   "delta": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_value": 1.0
+  },
+  "E3_query_aware_expansion vs E2_ppr (R@2000tok)": {
+   "delta": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_value": 1.0
+  },
+  "E4_multipath vs E2_ppr (R@2000tok)": {
+   "delta": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_value": 1.0
+  },
+  "E5_completeness vs E2_ppr (R@2000tok)": {
+   "delta": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_value": 1.0
+  },
+  "E6_contradictions vs E2_ppr (R@2000tok)": {
+   "delta": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_value": 1.0
+  }
+ },
+ "per_query": {
+  "E0_vector": [
+   {
+    "id": "o1",
+    "latency_ms": 0.295399921014905,
+    "tokens": 159,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "metrics.csv",
+     "architecture.md",
+     "orion/src/orion/__init__.py",
+     "orion/src/orion/engine.py"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.9197207891481876,
+    "irrelevant_ratio": 0.41509433962264153,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o2",
+    "latency_ms": 0.12880004942417145,
+    "tokens": 145,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/__init__.py",
+     "orion/src/orion/engine.py"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.7724137931034483,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o3",
+    "latency_ms": 0.085500068962574,
+    "tokens": 148,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/engine.py",
+     "orion/src/orion/store.py"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.43243243243243246,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o4",
+    "latency_ms": 0.07329997606575489,
+    "tokens": 159,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "orion/src/orion/engine.py",
+     "deployment.md",
+     "orion/src/orion/__init__.py"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.8490566037735849,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o5",
+    "latency_ms": 0.0963001511991024,
+    "tokens": 160,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/engine.py",
+     "orion/src/orion/store.py",
+     "architecture.md",
+     "metrics.csv",
+     "deployment.md"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.9197207891481876,
+    "irrelevant_ratio": 0.425,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o6",
+    "latency_ms": 0.07800012826919556,
+    "tokens": 146,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "orion/src/orion/engine.py",
+     "orion/src/orion/store.py",
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/__init__.py"
+    ],
+    "R@2": 0.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.2,
+    "MRR": 0.3333333333333333,
+    "nDCG@10": 0.5,
+    "irrelevant_ratio": 0.7808219178082192,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o7",
+    "latency_ms": 0.10760012082755566,
+    "tokens": 141,
+    "abstained": false,
+    "answerable": false,
+    "retrieved": [
+     "metrics.csv",
+     "deployment.md",
+     "architecture.md",
+     "orion/src/orion/engine.py",
+     "orion/src/orion/__init__.py"
+    ]
+   },
+   {
+    "id": "o8",
+    "latency_ms": 0.07870001718401909,
+    "tokens": 159,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "orion/src/orion/engine.py",
+     "deployment.md",
+     "orion/src/orion/__init__.py"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.2,
+    "MRR": 0.5,
+    "nDCG@10": 0.6309297535714575,
+    "irrelevant_ratio": 0.6226415094339622,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o9",
+    "latency_ms": 0.0746001023799181,
+    "tokens": 159,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "orion/src/orion/engine.py",
+     "deployment.md",
+     "orion/src/orion/__init__.py"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.2,
+    "MRR": 0.5,
+    "nDCG@10": 0.6309297535714575,
+    "irrelevant_ratio": 0.6226415094339622,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o10",
+    "latency_ms": 0.07910002022981644,
+    "tokens": 184,
+    "abstained": false,
+    "answerable": false,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "orion/src/orion/store.py",
+     "deployment.md",
+     "orion/src/orion/engine.py",
+     "orion/src/orion/__init__.py"
+    ]
+   }
+  ],
+  "E0h_hybrid": [
+   {
+    "id": "o1",
+    "latency_ms": 0.25199982337653637,
+    "tokens": 159,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/__init__.py",
+     "orion/src/orion/engine.py"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.41509433962264153,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o2",
+    "latency_ms": 0.2194000408053398,
+    "tokens": 145,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/__init__.py",
+     "orion/src/orion/engine.py"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.7724137931034483,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o3",
+    "latency_ms": 0.1487999688833952,
+    "tokens": 148,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/engine.py",
+     "orion/src/orion/store.py"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.43243243243243246,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o4",
+    "latency_ms": 0.12159999459981918,
+    "tokens": 159,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/engine.py",
+     "deployment.md",
+     "orion/src/orion/__init__.py"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.2,
+    "MRR": 0.5,
+    "nDCG@10": 0.6309297535714575,
+    "irrelevant_ratio": 0.8490566037735849,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o5",
+    "latency_ms": 0.17490005120635033,
+    "tokens": 188,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/engine.py",
+     "orion/src/orion/store.py",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 1.0,
+    "nDCG@10": 0.9197207891481876,
+    "irrelevant_ratio": 0.5106382978723404,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o6",
+    "latency_ms": 0.12350012548267841,
+    "tokens": 177,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/engine.py",
+     "orion/src/orion/store.py",
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/__init__.py"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.2,
+    "MRR": 0.5,
+    "nDCG@10": 0.6309297535714575,
+    "irrelevant_ratio": 0.6045197740112994,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o7",
+    "latency_ms": 0.12110010720789433,
+    "tokens": 141,
+    "abstained": false,
+    "answerable": false,
+    "retrieved": [
+     "metrics.csv",
+     "deployment.md",
+     "architecture.md",
+     "orion/src/orion/engine.py",
+     "orion/src/orion/__init__.py"
+    ]
+   },
+   {
+    "id": "o8",
+    "latency_ms": 0.14120014384388924,
+    "tokens": 159,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/engine.py",
+     "deployment.md",
+     "orion/src/orion/__init__.py"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.6226415094339622,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o9",
+    "latency_ms": 0.12889993377029896,
+    "tokens": 159,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/engine.py",
+     "deployment.md",
+     "orion/src/orion/__init__.py"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.6226415094339622,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o10",
+    "latency_ms": 0.13199984095990658,
+    "tokens": 184,
+    "abstained": false,
+    "answerable": false,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "orion/src/orion/store.py",
+     "deployment.md",
+     "orion/src/orion/engine.py",
+     "orion/src/orion/__init__.py"
+    ]
+   }
+  ],
+  "E1_graph_1hop": [
+   {
+    "id": "o1",
+    "latency_ms": 2.583499997854233,
+    "tokens": 78,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6666666666666666,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.3076923076923077,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o2",
+    "latency_ms": 1.8609999679028988,
+    "tokens": 78,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.7051282051282052,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o3",
+    "latency_ms": 3.1391000375151634,
+    "tokens": 130,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "orion/src/orion/engine.py",
+     "metrics.csv",
+     "orion/src/orion/store.py"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 1.0,
+    "nDCG@10": 0.9197207891481876,
+    "irrelevant_ratio": 0.49230769230769234,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o4",
+    "latency_ms": 2.0312999840825796,
+    "tokens": 66,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 0.5,
+    "nDCG@10": 0.6309297535714575,
+    "irrelevant_ratio": 0.8181818181818182,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o5",
+    "latency_ms": 3.9498000405728817,
+    "tokens": 189,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "orion/src/orion/engine.py",
+     "orion/src/orion/store.py",
+     "metrics.csv"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.4497354497354497,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o6",
+    "latency_ms": 1.5112000983208418,
+    "tokens": 103,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/engine.py",
+     "orion/src/orion/store.py",
+     "architecture.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 0.5,
+    "nDCG@10": 0.6309297535714575,
+    "irrelevant_ratio": 0.32038834951456313,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o7",
+    "latency_ms": 0.9590999688953161,
+    "tokens": 47,
+    "abstained": false,
+    "answerable": false,
+    "retrieved": [
+     "deployment.md",
+     "metrics.csv"
+    ]
+   },
+   {
+    "id": "o8",
+    "latency_ms": 1.0542001109570265,
+    "tokens": 66,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.5303030303030303,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o9",
+    "latency_ms": 1.0028998367488384,
+    "tokens": 66,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.5303030303030303,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o10",
+    "latency_ms": 1.2651998549699783,
+    "tokens": 89,
+    "abstained": false,
+    "answerable": false,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "deployment.md"
+    ]
+   }
+  ],
+  "E2_ppr": [
+   {
+    "id": "o1",
+    "latency_ms": 7.32909981161356,
+    "tokens": 78,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6666666666666666,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.15384615384615385,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o2",
+    "latency_ms": 4.467200022190809,
+    "tokens": 72,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.6805555555555556,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o3",
+    "latency_ms": 5.107700126245618,
+    "tokens": 130,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/engine.py",
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/store.py"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 0.5,
+    "nDCG@10": 0.6934264036172708,
+    "irrelevant_ratio": 0.49230769230769234,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o4",
+    "latency_ms": 5.080400034785271,
+    "tokens": 72,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.8333333333333334,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o5",
+    "latency_ms": 7.748200092464685,
+    "tokens": 188,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/store.py",
+     "architecture.md",
+     "orion/src/orion/engine.py",
+     "metrics.csv"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 0.5,
+    "nDCG@10": 0.6934264036172708,
+    "irrelevant_ratio": 0.5106382978723404,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o6",
+    "latency_ms": 3.958999877795577,
+    "tokens": 91,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/store.py",
+     "orion/src/orion/engine.py"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.23076923076923078,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o7",
+    "latency_ms": 5.141400033608079,
+    "tokens": 47,
+    "abstained": false,
+    "answerable": false,
+    "retrieved": [
+     "deployment.md",
+     "metrics.csv"
+    ]
+   },
+   {
+    "id": "o8",
+    "latency_ms": 4.701899830251932,
+    "tokens": 72,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 0.5,
+    "nDCG@10": 0.6309297535714575,
+    "irrelevant_ratio": 0.4861111111111111,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o9",
+    "latency_ms": 3.7306000012904406,
+    "tokens": 72,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.4861111111111111,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o10",
+    "latency_ms": 5.085700191557407,
+    "tokens": 163,
+    "abstained": false,
+    "answerable": false,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "deployment.md",
+     "orion/src/orion/store.py",
+     "orion/src/orion/__init__.py"
+    ]
+   }
+  ],
+  "E3_query_aware_expansion": [
+   {
+    "id": "o1",
+    "latency_ms": 10.843300027772784,
+    "tokens": 78,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6666666666666666,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.15384615384615385,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o2",
+    "latency_ms": 7.111100014299154,
+    "tokens": 72,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.6805555555555556,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o3",
+    "latency_ms": 10.958299972116947,
+    "tokens": 130,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/engine.py",
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/store.py"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 0.5,
+    "nDCG@10": 0.6934264036172708,
+    "irrelevant_ratio": 0.49230769230769234,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o4",
+    "latency_ms": 8.939000079408288,
+    "tokens": 94,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.7446808510638298,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o5",
+    "latency_ms": 10.4975001886487,
+    "tokens": 188,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/store.py",
+     "architecture.md",
+     "orion/src/orion/engine.py",
+     "metrics.csv"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 0.5,
+    "nDCG@10": 0.6934264036172708,
+    "irrelevant_ratio": 0.5106382978723404,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o6",
+    "latency_ms": 13.059499906376004,
+    "tokens": 103,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/store.py",
+     "orion/src/orion/engine.py",
+     "architecture.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.32038834951456313,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o7",
+    "latency_ms": 11.792899807915092,
+    "tokens": 69,
+    "abstained": false,
+    "answerable": false,
+    "retrieved": [
+     "deployment.md",
+     "metrics.csv",
+     "architecture.md"
+    ]
+   },
+   {
+    "id": "o8",
+    "latency_ms": 7.3494999669492245,
+    "tokens": 117,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 0.5,
+    "nDCG@10": 0.6309297535714575,
+    "irrelevant_ratio": 0.48717948717948717,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o9",
+    "latency_ms": 8.770100073888898,
+    "tokens": 94,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.6063829787234043,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o10",
+    "latency_ms": 10.129899950698018,
+    "tokens": 175,
+    "abstained": false,
+    "answerable": false,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "deployment.md",
+     "orion/src/orion/store.py",
+     "orion/src/orion/__init__.py"
+    ]
+   }
+  ],
+  "E4_multipath": [
+   {
+    "id": "o1",
+    "latency_ms": 13.775800121948123,
+    "tokens": 78,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6666666666666666,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.15384615384615385,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o2",
+    "latency_ms": 8.420699974521995,
+    "tokens": 72,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.6805555555555556,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o3",
+    "latency_ms": 9.421099908649921,
+    "tokens": 130,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/engine.py",
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/store.py"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 0.5,
+    "nDCG@10": 0.6934264036172708,
+    "irrelevant_ratio": 0.49230769230769234,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o4",
+    "latency_ms": 8.620599983260036,
+    "tokens": 94,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.7446808510638298,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o5",
+    "latency_ms": 16.016599955037236,
+    "tokens": 188,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/store.py",
+     "orion/src/orion/engine.py",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 0.5,
+    "nDCG@10": 0.6934264036172708,
+    "irrelevant_ratio": 0.5106382978723404,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o6",
+    "latency_ms": 6.161800120025873,
+    "tokens": 103,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/store.py",
+     "orion/src/orion/engine.py",
+     "architecture.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.32038834951456313,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o7",
+    "latency_ms": 10.768900159746408,
+    "tokens": 69,
+    "abstained": false,
+    "answerable": false,
+    "retrieved": [
+     "deployment.md",
+     "metrics.csv",
+     "architecture.md"
+    ]
+   },
+   {
+    "id": "o8",
+    "latency_ms": 7.279600016772747,
+    "tokens": 117,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 0.5,
+    "nDCG@10": 0.6309297535714575,
+    "irrelevant_ratio": 0.48717948717948717,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o9",
+    "latency_ms": 9.872399969026446,
+    "tokens": 94,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.6063829787234043,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o10",
+    "latency_ms": 10.511999949812889,
+    "tokens": 175,
+    "abstained": false,
+    "answerable": false,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "deployment.md",
+     "orion/src/orion/store.py",
+     "orion/src/orion/__init__.py"
+    ]
+   }
+  ],
+  "E5_completeness": [
+   {
+    "id": "o1",
+    "latency_ms": 12.407399946823716,
+    "tokens": 78,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6666666666666666,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.15384615384615385,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o2",
+    "latency_ms": 9.409799939021468,
+    "tokens": 72,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.6805555555555556,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o3",
+    "latency_ms": 13.04109999909997,
+    "tokens": 130,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/engine.py",
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/store.py"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 0.5,
+    "nDCG@10": 0.6934264036172708,
+    "irrelevant_ratio": 0.49230769230769234,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o4",
+    "latency_ms": 8.158300071954727,
+    "tokens": 94,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.7446808510638298,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o5",
+    "latency_ms": 16.569900093600154,
+    "tokens": 188,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/store.py",
+     "orion/src/orion/engine.py",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 0.5,
+    "nDCG@10": 0.6934264036172708,
+    "irrelevant_ratio": 0.5106382978723404,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o6",
+    "latency_ms": 7.336999988183379,
+    "tokens": 103,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/store.py",
+     "orion/src/orion/engine.py",
+     "architecture.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.32038834951456313,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o7",
+    "latency_ms": 8.895100094377995,
+    "tokens": 69,
+    "abstained": true,
+    "answerable": false,
+    "retrieved": [
+     "deployment.md",
+     "metrics.csv",
+     "architecture.md"
+    ]
+   },
+   {
+    "id": "o8",
+    "latency_ms": 9.706899989396334,
+    "tokens": 117,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 0.5,
+    "nDCG@10": 0.6309297535714575,
+    "irrelevant_ratio": 0.48717948717948717,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o9",
+    "latency_ms": 12.06029998138547,
+    "tokens": 94,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.6063829787234043,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o10",
+    "latency_ms": 29.638199834153056,
+    "tokens": 119,
+    "abstained": false,
+    "answerable": false,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "deployment.md",
+     "orion/src/orion/store.py"
+    ]
+   }
+  ],
+  "E6_contradictions": [
+   {
+    "id": "o1",
+    "latency_ms": 24.204199900850654,
+    "tokens": 78,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6666666666666666,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.15384615384615385,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o2",
+    "latency_ms": 15.018499922007322,
+    "tokens": 72,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "deployment.md",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.6805555555555556,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o3",
+    "latency_ms": 18.522900063544512,
+    "tokens": 130,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/engine.py",
+     "architecture.md",
+     "metrics.csv",
+     "orion/src/orion/store.py"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 0.5,
+    "nDCG@10": 0.6934264036172708,
+    "irrelevant_ratio": 0.49230769230769234,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o4",
+    "latency_ms": 8.575200103223324,
+    "tokens": 94,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.7446808510638298,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o5",
+    "latency_ms": 18.82400014437735,
+    "tokens": 188,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/store.py",
+     "orion/src/orion/engine.py",
+     "architecture.md",
+     "metrics.csv"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.5,
+    "MRR": 0.5,
+    "nDCG@10": 0.6934264036172708,
+    "irrelevant_ratio": 0.5106382978723404,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o6",
+    "latency_ms": 8.62409989349544,
+    "tokens": 103,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "orion/src/orion/store.py",
+     "orion/src/orion/engine.py",
+     "architecture.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.32038834951456313,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o7",
+    "latency_ms": 8.53989995084703,
+    "tokens": 69,
+    "abstained": true,
+    "answerable": false,
+    "retrieved": [
+     "deployment.md",
+     "metrics.csv",
+     "architecture.md"
+    ]
+   },
+   {
+    "id": "o8",
+    "latency_ms": 9.189600124955177,
+    "tokens": 117,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 0.5,
+    "nDCG@10": 0.6309297535714575,
+    "irrelevant_ratio": 0.48717948717948717,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o9",
+    "latency_ms": 7.233399897813797,
+    "tokens": 94,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "architecture.md",
+     "metrics.csv",
+     "deployment.md"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.3333333333333333,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "irrelevant_ratio": 0.6063829787234043,
+    "R@1000tok": 1.0,
+    "R@2000tok": 1.0
+   },
+   {
+    "id": "o10",
+    "latency_ms": 22.20589993521571,
+    "tokens": 119,
+    "abstained": false,
+    "answerable": false,
+    "retrieved": [
+     "metrics.csv",
+     "architecture.md",
+     "deployment.md",
+     "orion/src/orion/store.py"
+    ]
+   }
+  ]
+ }
+}

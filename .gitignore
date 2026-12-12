@@ -1,0 +1,18 @@
+# secrets: never commit. Only the empty template is tracked.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# data, caches (embeddings / LLM responses), logs
+data/
+*.sqlite
+*.sqlite-*
+*.log
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/

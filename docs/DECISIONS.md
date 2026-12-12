@@ -1,0 +1,104 @@
+# Architecture Decision Records
+
+Format: context → decision → consequences. Newest first.
+
+## ADR-017 · Providers are built from Settings in one factory; remote calls are batched, cached and opt-in for evaluation (2026-12-11)
+**Context:** `.env` now configures OpenAI `text-embedding-3-small` (1536-d) and `gpt-6-luna`. Before this, no code read the provider settings. Index-time embedding was one call per entity (~34k calls on 2Wiki). LLM extraction was sequential (hours for 6k passages). An HTTP 400/401 crashed or was swallowed inconsistently. Newer OpenAI models reject `max_tokens` and `temperature=0`.
+**Decision:**
+- `eagle.factory` is the only place where settings become objects (embedder, LLM provider, extractors, KB). The API, the CLI and the evaluation tools all use it. Placeholder or empty keys fail fast (`check_settings` at API startup). Keys never appear in logs or run metadata; `describe()` is key-free.
+- `VectorIndex` defers and batches embedding: items are queued and embedded on first read or every 4,096 items. Remote requests are batched (≤256 inputs, ≤400k chars) with 429/5xx backoff and a dimension check.
+- Disk caches under `<data_dir>/cache/`: embeddings by (model, sha256(text)) and completions by sha256(model, prompts). Reruns and tuning are free after the first pass.
+- LLM extraction is *deferred*: chunks are queued at ingestion and extracted concurrently in `finalize()` (thread pool). Results are applied in ingestion order, so the graph is deterministic. `max_deferred_chunks` is a deterministic cost cap, and the call budget is thread-safe.
+- Error policy: 401/403/404 and a model-not-found error raise `ProviderConfigError`, which aborts the run. Bad output and exhausted retries raise `LLMError`, recorded as a per-chunk warning. The OpenAI provider adapts the token parameter and temperature from the 400 error's `param`, judged against what *that* request sent (a concurrency race was found and fixed live).
+- With a remote embedder, AER does not embed unindexed nodes ad hoc (that would be one HTTP call per node); the query vector is computed once.
+- Evaluation tools default to `--models offline` (free, reproducible). Real models require `--models env`, and LLM extraction additionally requires `--llm-extract [--max-llm-chunks N]`. The tests force offline providers via env vars, so they never read the developer's `.env`.
+**Consequences:** Dense retrieval now uses a real semantic model, so offline runs 1–3 are not comparable with env runs; they are separate baselines. With `gpt-6-luna`, temperature cannot be 0, so extraction is not bit-for-bit reproducible across cache misses; the completion cache makes reruns reproducible.
+
+## ADR-016 · Pinned evidence is gated and capped; generic entities excluded from paths; incremental rounds (2026-12-11)
+**Context:** In run 2, E4 multipath raised the irrelevant-context ratio from 0.65 to 0.81. Pinned path and Steiner
+chunks bypassed the relevance floor, and paths ran through entities like "American" that are mentioned everywhere.
+E5/E6 took about 6 s at p95 because every round redid PPR, expansion, paths and Steiner.
+**Decision:**
+- Pins need ≥ `pinned_min_relative_score` (0.15) × the top score and are capped at `max_pinned_chunks` (4), in priority
+  order: requirement evidence, then path-fact evidence, then path chunks, then Steiner connectors. Only the top
+  `max_pinned_paths` (3) paths pin chunks.
+- Entities with degree > `path_entity_max_mentions` (50) are skipped as intermediate path and Steiner nodes (anchors exempt).
+- Rounds after the first redo graph work only if targeted analysis changed seeds or anchors. New stops: coverage
+  unchanged since the last round, and "only cited conflicts remain" (retrieval cannot resolve a contradiction).
+**Consequences:** All thresholds are tuning knobs (dev only). The fixture conflict query now stops after round 1.
+
+## ADR-015 · Matched-budget recall is *filled* from each system's full ranking (2026-12-11)
+**Context:** `R@Ttok` measured recall within each system's *own* selected context, capped at T. Hybrid always returns
+12 chunks; AER stops at its relevance floor. Lower recall at "matched budget" therefore partly reflected AER choosing
+to send *less* context. That is a confound, not a like-for-like comparison.
+**Decision:** Every system returns its full ranking (AER: selected context, then remaining candidates by score, up to 100).
+`R@Tfill` fills exactly T tokens from that ranking. Context quality is reported separately as `ctx_recall`,
+`irrelevant_ratio` and `tokens`. Rank metrics (R@k, MRR, nDCG) use the full ranking. Significance is tested
+against both E0h_hybrid and E2_ppr on R@5, R@2000fill, irrelevant_ratio and tokens.
+**Consequences:** Runs 1–2 report `R@2000tok` (old definition) and are not directly comparable with run 3+ on that column.
+
+## ADR-014 · Whole-graph PPR on a versioned CSR cache; ACL as a node mask (2026-12-11)
+**Context:** Once the mention extractor produced a real graph (52.9k nodes and 134.8k edges on 2Wiki), per-query
+`local_subgraph(...).copy()` used about 85% of AER time (3.5 s/query on a 1.5k-passage subset).
+**Decision:** `MemoryGraphStore` keeps a mutation `version`. `SparseGraphCache` rebuilds a symmetric weighted CSR
+only when the version changes, and PPR runs over the whole graph (as HippoRAG does). Authorization is applied
+exactly as A′ = M·A·M with a cached per-principal visibility mask. Path search walks `GraphStore.neighbors()`
+directly (`beam_paths_fn`). Degrees and chunk token sets are cached.
+**Consequences:** About 1.1 s/query on the full 2Wiki corpus, down from roughly 3.5 s on a quarter of it. Stores without
+`version`/`g` (Neo4j) still use the local-subgraph path. Whole-graph PPR changes scores relative to 4-hop local PPR,
+so run 2 is not directly comparable to run 1 on the PPR component alone.
+
+## ADR-013 · Gazetteer by n-gram dictionary, not regex alternation (2026-12-11)
+**Context:** A single regex alternation over all entity names cost O(chars × entities). With 30k+ entities, indexing
+stalled for over 15 minutes.
+**Decision:** Probe a dictionary of casefolded word n-grams (n ≤ 6) at each token, longest match first.
+O(tokens × 6). A regression test bounds the time at 20k entities.
+
+## ADR-012 · Offline mention extraction + verbatim-mention fallback in coverage (2026-12-11)
+**Context:** 2Wiki run 1 had 68 entities for 6,119 passages, and E5 abstained on 100% of answerable questions.
+**Decision:** Add `MentionExtractor` (proper nouns and identifiers → MENTIONS edges, no relations) to the defaults.
+The `CompletenessEngine` accepts verbatim mentions in selected passages when no graph entity exists, scored
+below graph-anchored evidence.
+**Trade-off:** Many more (noisier) entities and 1,879 merge proposals on 2Wiki, all pending review and not auto-merged.
+
+## ADR-011 · Relative relevance floor in chunk selection (2026-12-11)
+**Context:** The first AER version filled all 12 context slots even when only 2 chunks were relevant. That inflated irrelevant context, which the core hypothesis says AER should reduce.
+**Decision:** Non-pinned chunks must score ≥ `min_relative_score` (0.35) × the best chunk's score. Requirement and path evidence stays pinned.
+**Consequences:** On the fixture corpus, the multi-hop query went from 12 chunks to 5 with full coverage kept. The floor is a tuning knob, set on the dev split only.
+
+## ADR-010 · Seed priorities normalized in best-first expansion (2026-12-11)
+**Context:** Bug: every seed entered the frontier at priority 1.0, so weak passage seeds got maximal expansion credit and all chunk scores came out flat.
+**Decision:** Seed priority = seed weight / max seed weight.
+
+## ADR-009 · Conservative entity resolution (2026-12-11)
+**Decision:** Merge automatically only on identical id, identical external id, or a single exact name/alias match with compatible types. Fuzzy matches, ambiguous exact matches and type-incompatible exact matches (e.g. component "Query Engine" vs class `QueryEngine`) become `MergeProposal`s that require approval.
+**Trade-off:** Lower recall of merges, which can split evidence, in exchange for never silently fusing distinct things. Graphiti auto-merges at fuzzy similarity ≥ 0.9; we chose to be stricter.
+
+## ADR-008 · Completeness is structured, not LLM-declared (2026-12-11)
+**Decision:** Requirements come from the planner; the `CompletenessEngine` checks them with deterministic rules. An LLM judge may later add a separate signal in the uncertain middle band only.
+**Consequences:** Behaviour is reproducible and testable. Rule-based planning limits recall on paraphrased or implicit questions, so an LLM planner is on the roadmap.
+
+## ADR-007 · LLM relations must quote their source verbatim (2026-12-11)
+**Decision:** `LLMExtractor` drops any relation or claim whose quote is not found in the chunk (whitespace- and case-insensitive). Kept relations stay `UNVERIFIED`: the quote proves the span exists, not that it entails the relation.
+
+## ADR-006 · Contradictions are classified and exposed, never resolved silently (2026-12-11)
+**Decision:** Claims are grouped by (subject, attribute). Values are unit-normalized (e.g. `0.12 s` = `120 ms`). Differences are classified as `superseded` (same source, different versions), `qualified` (different qualifiers) or `conflict`. Retrieval returns all of them with citations; no source authority is applied to drop claims.
+
+## ADR-005 · Deterministic ids everywhere (2026-12-11)
+**Decision:** source_id = H(workspace, uri). doc_id = H(source_id, content hash). Element, chunk, evidence, fact and claim ids derive from structure and content.
+**Consequences:** Re-ingesting identical content is a no-op, and a crashed ingest can be retried safely. A new content hash creates a new version and retires the old one.
+
+## ADR-004 · Algorithms run on NetworkX snapshots behind a `GraphStore` protocol (2026-12-11)
+**Decision:** AER uses `neighbors`, `degree` and `local_subgraph`. PPR, beam search and PCST run in Python on the bounded subgraph.
+**Trade-off:** Portable across stores and testable offline, but each query pays for subgraph export. At scale: local push PPR, or pushdown to Neo4j GDS behind the same interface.
+
+## ADR-003 · Offline-first defaults (2026-12-11)
+**Decision:** The default embedder is `HashingEmbedder` (a deterministic lexical proxy) and the default text extractor is the `PatternExtractor`. The system and its tests run without network access, API keys or GPU.
+**Consequences:** **Benchmark numbers produced with these defaults are not comparable to published dense-retrieval systems.** Reports record the embedder and extractor in their metadata.
+
+## ADR-002 · Lightweight parsers first, Docling opt-in (2026-12-11)
+**Context:** The dev machine runs Windows with Python 3.14 and no GPU. Docling's full PDF pipeline pulls in torch, and a full install on 3.14 with Windows is unverified.
+**Decision:** Use markdown-it-py, openpyxl, pypdf, stdlib html/ast/csv now. Docling becomes an optional adapter mapped into the same canonical model.
+
+## ADR-001 · `src/` layout, single package `eagle` (2026-12-11)
+**Decision:** The brief's top-level folders (ingestion/, knowledge/, graph/, retrieval/…) live as subpackages of `src/eagle/`, so the code installs and imports cleanly. Evaluation datasets and reports live at the top level under `evaluation/`.

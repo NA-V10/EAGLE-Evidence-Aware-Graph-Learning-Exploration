@@ -1,0 +1,175 @@
+{
+ "chunks": 300,
+ "seconds": 212.2,
+ "models": {
+  "embedder": "openai_compatible:text-embedding-3-small-1536",
+  "embedding_cache": {
+   "hits": 0,
+   "misses": 0
+  },
+  "embedding_requests": 0,
+  "llm": {
+   "extractor": "llm:gpt-6-luna@2",
+   "calls": 308,
+   "budget": 900,
+   "usage": {
+    "calls": 308,
+    "prompt_tokens": 253318,
+    "completion_tokens": 206462
+   },
+   "cache": {
+    "hits": 0,
+    "misses": 308
+   }
+  },
+  "extraction": {
+   "deferred_extracted": 300,
+   "deferred_skipped_cap": 0,
+   "deferred_failed": 0,
+   "deferred_warnings": 164
+  }
+ },
+ "spent_usd": 0.1286,
+ "spent_inr": 11.31,
+ "per_paid_call": {
+  "prompt_tokens": 822,
+  "completion_tokens": 670
+ },
+ "llm_calls_per_chunk": 1.027,
+ "projection_full_corpus": {
+  "chunks": 6119,
+  "input_tokens_M": 5.17,
+  "output_tokens_M": 4.21,
+  "usd": 2.62,
+  "inr": 231
+ },
+ "kb_stats": {
+  "documents": 300,
+  "chunks": 300,
+  "entities": 3049,
+  "facts": 1604,
+  "claims": 1378,
+  "evidence": 2786,
+  "contradictions": 5,
+  "merge_proposals": 279,
+  "graph_nodes": 5327,
+  "graph_edges": 9574
+ },
+ "facts_by_extractor": {
+  "llm:gpt-6-luna@2": 1604
+ },
+ "claims_by_extractor": {
+  "llm:gpt-6-luna@2": 1378
+ },
+ "warning_kinds": {
+  "dropped relation": 70,
+  "entity 'Billboard": 7,
+  "dropped claim": 5,
+  "entity 'Wrong": 4,
+  "entity 'United": 3,
+  "entity 'The": 3,
+  "entity 'Starost": 3,
+  "entity 'Limestone": 2
+ },
+ "top_llm_predicates": {
+  "STARS": 81,
+  "DIRECTED": 53,
+  "LOCATED_IN": 50,
+  "DIRECTED_BY": 42,
+  "ALSO_KNOWN_AS": 34,
+  "SON_OF": 27,
+  "BORN_IN": 27,
+  "DAUGHTER_OF": 24,
+  "MEMBER_OF": 24,
+  "RELEASED": 24,
+  "WROTE": 23,
+  "WRITTEN_BY": 18,
+  "INCLUDES": 17,
+  "BASED_ON": 15,
+  "PLAYED_FOR": 15
+ },
+ "sample_llm_facts": [
+  {
+   "s": "Teutberga",
+   "p": "QUEEN_OF",
+   "o": "Lotharingia",
+   "quote": "was a queen of Lotharingia"
+  },
+  {
+   "s": "Teutberga",
+   "p": "MARRIED_TO",
+   "o": "Lothair II",
+   "quote": "by marriage to Lothair II"
+  },
+  {
+   "s": "Teutberga",
+   "p": "DAUGHTER_OF",
+   "o": "Boso the Elder",
+   "quote": "a daughter of Bosonid Boso the Elder"
+  },
+  {
+   "s": "Teutberga",
+   "p": "SISTER_OF",
+   "o": "Hucbert",
+   "quote": "sister of Hucbert"
+  },
+  {
+   "s": "Hucbert",
+   "p": "LAY_ABBOT_OF",
+   "o": "St. Maurice's Abbey",
+   "quote": "the lay- abbot of St. Maurice's Abbey"
+  },
+  {
+   "s": "Theodred II",
+   "p": "HELD_POSITION",
+   "o": "Bishop of Elmham",
+   "quote": "Theodred II was a medieval Bishop of Elmham"
+  },
+  {
+   "s": "Bertha",
+   "p": "DAUGHTER_OF",
+   "o": "Lothair II of Lotharingia",
+   "quote": "Bertha, daughter of Lothair II of Lotharingia"
+  },
+  {
+   "s": "Lambert",
+   "p": "SUCCEEDED",
+   "o": "Guy",
+   "quote": "He succeeded his elder brother, Guy"
+  },
+  {
+   "s": "Lambert",
+   "p": "HELD_TITLE",
+   "o": "count and duke of Lucca",
+   "quote": "as count and duke of Lucca"
+  },
+  {
+   "s": "Lambert",
+   "p": "HELD_TITLE",
+   "o": "margrave of Tuscany",
+   "quote": "and margrave of Tuscany"
+  },
+  {
+   "s": "Hugh",
+   "p": "DISOWNED_AND_REMOVED",
+   "o": "Lambert",
+   "quote": "Hugh, King of Italy, disowned and removed Lambert"
+  },
+  {
+   "s": "Hugh",
+   "p": "GAVE",
+   "o": "Tuscany and the familial possession of Lucca to Boso",
+   "quote": "giving Tuscany and the familial possession of Lucca to his brother Boso"
+  }
+ ],
+ "sample_warnings": [
+  "chk_eafd8d079080d896802d: dropped relation Lambert-SON_OF-Adalbert II of Tuscany: quote not in source",
+  "chk_eafd8d079080d896802d: dropped relation Lambert-SON_OF-Bertha: quote not in source",
+  "chk_c0c61dae10ed2f90e0ab: entity 'What is? series' not found verbatim in text (kept, unverified)",
+  "chk_b74cfc5efa42af6008a9: entity 'Hermann I Pusillus' not found verbatim in text (kept, unverified)",
+  "chk_b687895a87487c61c6bc: dropped relation Waldrada of Lotharingia-MISTRESS_OF-Lothair II of Lotharingia: quote not in source",
+  "chk_58bcfff438e3cc9aa1ac: entity 'Bosonid family' not found verbatim in text (kept, unverified)",
+  "chk_c66aef093cd035f2f3f1: entity 'Jury Award for Best First Time Director' not found verbatim in text (kept, unverified)",
+  "chk_534c9141cfc1c3945c56: entity 'United States' not found verbatim in text (kept, unverified)"
+ ]
+}

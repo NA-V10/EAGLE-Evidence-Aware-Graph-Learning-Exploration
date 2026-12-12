@@ -1,0 +1,3 @@
+Component,latency,owner
+Query Engine,95 ms,Team Atlas
+Ingest Service,40 ms,Team Borealis

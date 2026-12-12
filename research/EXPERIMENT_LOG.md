@@ -1,0 +1,185 @@
+# Experiment Log
+
+Rules: every run records dataset, split, code state, embedder, extractors and config (full metadata is in each
+report's `results.json`). Tuning uses the **dev split only** (2Wiki queries 0–199). Queries 200–999 are reserved
+for a single final test run. Negative results are recorded the same way as positive ones.
+
+---
+
+## Run 0 — fixture smoke test (2026-12-11)
+
+- Data: `evaluation/datasets/orion_custom.json`. 10 questions over 6 fixture files (md, csv, py). Questions and gold
+  were written by the AI assistant and are **not human-reviewed** (`reviewed: false`).
+- Report: `evaluation/reports/orion_custom/`
+- Result: every system reaches R@5 = 1.0 (the corpus is too small to separate them). Graph variants cut mean context
+  from about 160 to about 95 tokens and the irrelevant-context ratio from 0.60 to 0.50. E5+ abstention F1 = 0.67;
+  E0–E4 cannot abstain. PPR variants have lower MRR than hybrid (0.75 vs 0.875).
+- Conclusion: pipeline smoke test only. **Not evidence for or against the hypothesis.**
+
+## Run 1 — 2WikiMultiHopQA dev 0–199, offline defaults (2026-12-11)
+
+- Data: HF `osunlp/HippoRAG_2` → `2wikimultihopqa_corpus.json` (6,119 passages) and `2wikimultihopqa.json`, queries 0–199.
+- Embedder: `hashing-384` (lexical proxy, **not semantic**). Extractors: structural + pattern. No LLM.
+- KB: 6,119 chunks, **68 entities**. Index time 23 s. Report: `evaluation/reports/2wiki_dev200_baseline/`
+
+| system | R@2 | R@5 | AR@5 | MRR | R@2000tok | irrelevant | tokens | p95 ms | abstain |
+|---|---|---|---|---|---|---|---|---|---|
+| E0 vector | 0.344 | 0.426 | 0.14 | 0.663 | 0.504 | 0.888 | 1286 | 1 | 0 |
+| **E0h hybrid** | **0.476** | **0.615** | **0.27** | **0.853** | **0.686** | **0.831** | 1222 | 12 | 0 |
+| E1 graph 1-hop | 0.469 | 0.583 | 0.23 | 0.837 | 0.651 | 0.848 | 1284 | 202 | 0 |
+| E2 PPR | 0.465 | 0.590 | 0.23 | 0.832 | 0.669 | 0.839 | 1245 | 134 | 0 |
+| E3 +expansion | 0.473 | 0.599 | 0.24 | 0.840 | 0.681 | 0.835 | 1244 | 188 | 0 |
+| E4 +multipath | 0.473 | 0.599 | 0.24 | 0.840 | 0.681 | 0.835 | 1244 | 129 | 0 |
+| E5 +completeness | 0.466 | 0.599 | 0.245 | 0.836 | 0.678 | 0.836 | 1248 | 288 | **1.0** |
+| E6 +contradictions | 0.466 | 0.599 | 0.245 | 0.836 | 0.678 | 0.836 | 1248 | 407 | **1.0** |
+
+Paired bootstrap on R@2000tok, relative to E2: hybrid +0.0175 [+0.006, +0.031]; E3 +0.0125 [+0.0025, +0.025];
+E1 −0.0175 [−0.034, −0.004].
+
+**Findings**
+1. **The hypothesis is not supported in this configuration.** Hybrid lexical+proxy-dense retrieval beats every graph
+   variant. Query-aware expansion (E3) beats plain PPR (E2) by a small but significant margin, and still trails hybrid.
+2. **Root cause (likely): the graph is almost empty** (68 entities for 6,119 passages). The pattern extractor finds
+   almost no relations in Wikipedia prose, so graph signals mostly add noise to the hybrid candidates. Published
+   graph-RAG systems rely on LLM OpenIE. This run cannot say whether AER helps once a real graph exists.
+3. **Design flaw found: E5/E6 abstained on 100% of answerable questions.** ENTITY requirements could only be met
+   through graph anchors, so entities missing from the sparse graph were reported as "unknown" even when retrieved
+   passages named them verbatim.
+4. E4 equals E3 because no RELATION requirement had both endpoints anchored, so path search never fired.
+5. Latency: AER p95 is 130–410 ms in pure Python, against 12 ms for hybrid.
+
+**Changes made on the dev split in response** (generic mechanisms, not dataset-specific)
+- Completeness: verbatim text-mention fallback for ENTITY, RELATION and ATTRIBUTE requirements, scored lower
+  than graph-anchored evidence (regression test `test_textual_mention_satisfies_entity_without_graph_entity`).
+- Offline `MentionExtractor` (proper-noun and identifier mentions → chunk–entity MENTIONS edges, a HippoRAG-style
+  passage–phrase graph without triples) added to the default extractors.
+- (After run 2 started) open-relation requirements ("what does X depend on") in planner and coverage.
+
+## Run 2 — same dev split, after fixes (2026-12-11)
+
+- Code changes since run 1 (all general, see DECISIONS ADR-012…014): `MentionExtractor`, verbatim-mention fallback in
+  coverage, open-relation requirements, n-gram gazetteer, whole-graph PPR on a CSR cache, and a **scoring bug fix**:
+  graph score components used to *accumulate* across adaptive rounds, which inflated E5/E6 graph scores. They are
+  now recomputed per round and combined with `score_weights`.
+- KB: 6,119 chunks, **34,460 entities**, 52,872 nodes, 134,836 edges, 2 facts, 1,879 pending merge proposals.
+- Report: `evaluation/reports/2wiki_dev200_run2/` (27.6 min wall time).
+
+| system | R@2 | R@5 | AR@5 | MRR | R@2000tok | irrelevant | tokens | p95 ms |
+|---|---|---|---|---|---|---|---|---|
+| E0 vector | 0.344 | 0.426 | 0.14 | 0.663 | 0.504 | 0.888 | 1286 | 1 |
+| E0h hybrid | 0.476 | 0.615 | 0.27 | 0.853 | 0.686 | 0.831 | 1222 | 14 |
+| E1 graph 1-hop | 0.469 | 0.584 | 0.23 | 0.840 | 0.644 | 0.839 | 1351 | 2481 |
+| E2 PPR | 0.499 | 0.629 | 0.29 | 0.874 | 0.664 | 0.645 | 827 | 302 |
+| E3 +expansion | 0.509 | 0.620 | 0.28 | 0.877 | 0.670 | 0.660 | 885 | 845 |
+| E4 +multipath | 0.481 | 0.585 | 0.25 | 0.864 | 0.650 | 0.814 | 1248 | 1502 |
+| E5 +completeness | 0.505 | 0.635 | 0.31 | 0.855 | 0.686 | 0.826 | 1407 | 5992 |
+| E6 +contradictions | 0.505 | 0.635 | 0.31 | 0.855 | 0.686 | 0.826 | 1407 | 6003 |
+
+Paired bootstrap vs **E0h hybrid** (5k resamples; 95% CI):
+- E2: irrelevant ratio **−0.186** [−0.226, −0.149]; tokens **−395** [−465, −327]; R@5 +0.014 [−0.013, +0.041] (n.s.);
+  R@2000tok −0.023 [−0.045, −0.001].
+- E3: R@2 **+0.033** [+0.001, +0.064]; irrelevant −0.171; tokens −338; R@5 +0.005 (n.s.).
+- E5: R@5 +0.020 [−0.011, +0.053] (n.s.); AR@5 +0.040 [−0.015, +0.095] (n.s.); tokens **+184** [+96, +276].
+
+**Findings**
+1. **"Reduces irrelevant context": supported on dev.** PPR cuts context by 32% and the irrelevant share by 19 points
+   with no significant loss in rank recall.
+2. **"Improves multi-hop evidence recall": not supported yet.** The only significant gain is E3 R@2 (+3.3 pts, CI
+   barely above 0). E5's R@5/AR@5 gains are not significant and come with *more* context.
+3. **Methodology flaw found:** R@T is "recall within a cap", and systems return different amounts of context
+   (hybrid always 12 chunks; PPR stops at the relevance floor). It is therefore not a matched-budget comparison.
+   Fix: every system exposes a full ranking and the evaluator fills exactly T tokens from it (R@T-filled).
+4. **E4 multipath hurts** (irrelevant 0.65 → 0.81, R@5 −0.04 vs E3). Pinned path and Steiner chunks bypass the
+   relevance floor, and in a mention-only graph the paths run through generic entities.
+5. **E5/E6 latency p95 ≈ 6 s** (up to 3 rounds). Not acceptable. Needs incremental rounds (reuse PPR/expansion;
+   only targeted work per round) and an early stop when another round cannot change coverage.
+6. **E6 = E5**: 2Wiki has no detectable contradictions (0). E6 must be measured on the custom benchmark.
+7. Abstention is 0% on all-answerable 2Wiki (run 1: 100%). Abstention *quality* needs MuSiQue-Full.
+
+Caveats: offline lexical-proxy embedder, no LLM extraction, a single 200-query dev split that has also informed
+development decisions (overfitting risk). Claims require the single test-split run (queries 200–999).
+
+## Run 3 — same dev split, fair metrics + E4/E5 fixes (2026-12-11)
+
+Code: ADR-015 (full rankings, R@T-filled), ADR-016 (pin gating/caps, generic-entity skipping, incremental rounds,
+early stops). Rank metrics (R@k, MRR, nDCG) are now computed on each system's full ranking, so they are **not
+directly comparable to runs 1–2** (hybrid R@5 0.615 → 0.585 is a metric change, not a regression).
+Report: `evaluation/reports/2wiki_dev200_run3/`. Index 43 s; 52,872 nodes / 134,836 edges.
+
+| system | R@2 | R@5 | AR@5 | MRR | R@2000fill | ctx_recall | irrelevant | tokens | p50 ms | p95 ms |
+|---|---|---|---|---|---|---|---|---|---|---|
+| E0 vector | 0.344 | 0.426 | 0.14 | 0.667 | 0.538 | 0.504 | 0.888 | 1286 | 2 | 2 |
+| E0h hybrid | 0.479 | 0.585 | 0.25 | 0.854 | 0.679 | 0.651 | 0.849 | 1247 | 8 | 13 |
+| E1 1-hop | 0.469 | 0.584 | 0.23 | 0.840 | 0.668 | 0.646 | 0.839 | 1351 | 678 | 1656 |
+| **E2 PPR** | 0.500 | **0.646** | **0.31** | 0.875 | 0.706 | 0.666 | **0.645** | **827** | 186 | 232 |
+| E3 expansion | 0.509 | 0.621 | 0.28 | 0.878 | 0.708 | 0.673 | 0.660 | 885 | 374 | 675 |
+| E4 multipath | 0.415 | 0.599 | 0.27 | 0.778 | 0.708 | 0.670 | 0.710 | 910 | 729 | 1481 |
+| E5 completeness | 0.376 | 0.593 | 0.255 | 0.744 | 0.703 | 0.696 | 0.814 | 1459 | 932 | 3940 |
+| E6 contradictions | = E5 | | | | | | | | 766 | 3462 |
+
+Paired bootstrap (5k), 95% CI:
+- **E2 vs hybrid:** R@5 **+0.061** [+0.031, +0.093]; R@2000fill **+0.028** [+0.008, +0.049]; irrelevant
+  **−0.204** [−0.242, −0.167]; tokens **−420** [−491, −349]. All significant.
+- E3 vs hybrid: R@5 +0.036 [+0.006, +0.066]; R@2000fill +0.029 [+0.008, +0.051]. E3 vs E2: R@5 **−0.025**
+  [−0.043, −0.009]; R@2000fill +0.001 (n.s.); tokens +57.
+- E4 vs E2: R@5 −0.048 [−0.071, −0.026]; R@2000fill +0.001 (n.s.); irrelevant +0.065; tokens +83.
+- E5 vs E2: R@5 −0.054 [−0.080, −0.028]; R@2000fill −0.004 (n.s.); irrelevant +0.169; tokens +632.
+  E5 ctx_recall 0.696 is the highest of all systems, but bought with +632 tokens.
+
+**Findings**
+1. **Under the fair matched-budget metric, PPR beats hybrid on recall and context at once** (R@5 +6.1 pts,
+   R@2000fill +2.8 pts, −34% tokens, −20 pts irrelevant). This is the first dev evidence for the recall half
+   of the hypothesis. It is a PPR (E2) result, not a result of the later AER stages.
+2. **Stages after E2 do not help on 2Wiki with this graph.** E3/E4/E5 tie E2 on R@2000fill and lose on R@5,
+   MRR and context size. Their extra evidence is real (ctx_recall rises to 0.696) but ranked/selected worse.
+3. **E4 fix partially worked:** irrelevant 0.81 (run 2) → 0.71, R@5 now above hybrid; still worse than E2/E3.
+   Pinned path chunks still displace better-ranked chunks at the top (R@2 0.415 vs 0.509 for E3).
+4. **E5 latency improved but not enough:** p95 6.0 s → 3.9 s; p50 0.93 s. Still above an interactive target.
+5. Caveats unchanged: hashing embedder, mention-only graph (2 facts, 55 claims), dev split used for
+   development decisions. Test split (200–999) not run.
+
+## Run 4 — dev tuning grid, full AER (E6 flags), queries 0–99 (2026-12-11)
+
+Offline defaults, code as in run 3. Report: `evaluation/reports/tune_2wiki_dev100/`. Latency is not comparable
+across rows: the 300-passage LLM pilot ran concurrently for part of the grid.
+
+| variant | R@5 | R@2000fill | irrelevant | tokens |
+|---|---|---|---|---|
+| default | 0.605 | **0.703** | 0.832 | 1403 |
+| hybrid_heavy | 0.615 | 0.695 | 0.833 | 1307 |
+| graph_heavy | 0.540 | 0.650 | 0.816 | 1475 |
+| no_expansion_score | 0.615 | 0.690 | 0.843 | 1451 |
+| floor_0.2 | 0.603 | **0.703** | 0.863 | 1491 |
+| floor_0.5 | 0.605 | **0.703** | **0.767** | **1208** |
+| ppr_alpha_0.3 | 0.600 | 0.695 | 0.829 | 1413 |
+| ppr_alpha_0.7 | 0.608 | 0.695 | 0.851 | 1444 |
+| rrf_k_10 | 0.610 | 0.688 | 0.828 | 1481 |
+
+**Findings**
+1. No variant beats the default on matched-budget recall. With 100 queries, differences under ~0.02 are noise.
+2. `graph_heavy` clearly hurts (−0.05 R@2000fill). More graph weight is not the fix while the graph is
+   mention-only. This is consistent with run 3, where E2 beats the later stages.
+3. `min_relative_score = 0.5` is the only Pareto move: same recall, −6.5 pts irrelevant, −195 tokens.
+   Candidate default change, to be confirmed on queries 100–199 before adoption (not yet adopted).
+4. Weighting and PPR-α are not the bottleneck. The evidence points at graph quality (2 facts in 6k passages)
+   and the hashing embedder, which the real-model runs now test.
+
+## Pilot — LLM extraction, first 300 2Wiki passages, gpt-6-luna (2026-12-11)
+
+Report: `evaluation/reports/pilot_llm300/pilot.json`.
+- **First attempts failed and were fixed (ADR-017 addendum).** Thread-unsafe SQLite cache crashed the run. With
+  the first prompt the model wrote ~1,300 output tokens per passage, and 117 replies were empty (output cap spent on
+  hidden reasoning); the empty replies were also cached. Fixes: concise prompt (shortest verbatim quote, ≤8-word
+  descriptions; extractor `llm@2`), `reasoning_effort=low`, 4,000-token cap, empty reply = retryable error and
+  never cached, locks on both caches. Estimated cost of the failed attempts: ~₹15–25 (not metered).
+- **Final pilot:** 300 passages, 308 calls (8 retries), **0 failures**, 212 s at 8 workers. 822 input / 670 output
+  tokens per call. **Spent $0.129 (≈₹11).** Projection for all 6,119 passages: 5.2M input / 4.2M output tokens,
+  **≈$2.6 (≈₹231)** at the published $0.10 / $0.50 per 1M tokens.
+- **Yield:** 1,604 facts and 1,378 claims from 300 passages (≈5.3 facts/passage; the offline extractors produced
+  2 facts for the whole 6,119-passage corpus). Quote verification dropped 70 relations and 5 claims (≈4%).
+  Sampled facts are correct and verbatim-grounded, e.g. Teutberga –DAUGHTER_OF→ Boso the Elder ("a daughter of
+  Bosonid Boso the Elder").
+- **Quality issues to address before or after the full run:** (1) predicates are not normalized: inverse and
+  duplicate forms (DIRECTED / DIRECTED_BY, SON_OF / DAUGHTER_OF) fragment relation matching; (2) some
+  objects are phrases, not entities ("Tuscany and the familial possession of Lucca to Boso"); (3) 5 contradictions
+  detected, not yet reviewed; (4) some entities are not verbatim ("United States"), kept as unverified.

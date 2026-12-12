@@ -1,0 +1,12 @@
+[
+ {"id": "o1", "type": "multi_hop_cross_doc", "question": "How is the Ingest Service related to the Platform Cluster?", "gold_uris": ["architecture.md", "deployment.md"], "answerable": true, "reviewed": false, "notes": "Bridge: Message Queue"},
+ {"id": "o2", "type": "multi_hop", "question": "Which team maintains the cluster that contains the Message Queue?", "gold_uris": ["deployment.md"], "answerable": true, "reviewed": false},
+ {"id": "o3", "type": "contradiction_cross_format", "question": "What is the latency of Query Engine?", "gold_uris": ["architecture.md", "metrics.csv"], "answerable": true, "reviewed": false, "notes": "120 ms (md) vs 95 ms (csv) — must surface conflict"},
+ {"id": "o4", "type": "single_hop_table", "question": "Who owns the Ingest Service?", "gold_uris": ["metrics.csv"], "answerable": true, "reviewed": false},
+ {"id": "o5", "type": "cross_format_code", "question": "How does the Query Engine use the VectorStore?", "gold_uris": ["architecture.md", "orion/src/orion/engine.py"], "answerable": true, "reviewed": false},
+ {"id": "o6", "type": "single_hop_code", "question": "Which function computes cosine similarity?", "gold_uris": ["orion/src/orion/store.py"], "answerable": true, "reviewed": false},
+ {"id": "o7", "type": "missing_evidence", "question": "Which team maintains the Zephyr Gateway?", "gold_uris": [], "answerable": false, "reviewed": false},
+ {"id": "o8", "type": "single_hop_table", "question": "What language is the Ingest Service written in?", "gold_uris": ["architecture.md"], "answerable": true, "reviewed": false},
+ {"id": "o9", "type": "single_hop", "question": "What does the Ingest Service depend on?", "gold_uris": ["architecture.md"], "answerable": true, "reviewed": false},
+ {"id": "o10", "type": "missing_evidence", "question": "What is the latency of the Billing Service?", "gold_uris": [], "answerable": false, "reviewed": false}
+]
