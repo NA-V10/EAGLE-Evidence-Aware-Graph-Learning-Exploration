@@ -1,0 +1,5754 @@
+{
+ "meta": {
+  "dataset": "data/hipporag2/2wikimultihopqa.json",
+  "n_queries": 100,
+  "offset": 100,
+  "eagle_version": "0.1.0",
+  "embedder": "openai_compatible:text-embedding-3-small-1536",
+  "text_extractors": [
+   "pattern@1",
+   "mention@1"
+  ],
+  "models": {
+   "embedder": "openai_compatible:text-embedding-3-small-1536",
+   "embedding_cache": {
+    "hits": 47414,
+    "misses": 0
+   },
+   "embedding_requests": 0,
+   "extraction": {
+    "deferred_extracted": 0,
+    "deferred_skipped_cap": 0,
+    "deferred_failed": 0,
+    "deferred_warnings": 0
+   }
+  },
+  "config": {
+   "candidates_per_retriever": 20,
+   "rrf_k": 60,
+   "retriever_weights": {
+    "dense": 1.0,
+    "lexical": 1.0,
+    "entity": 1.0
+   },
+   "ppr_alpha": 0.5,
+   "ppr_degree_normalize": true,
+   "ppr_max_iter": 100,
+   "ppr_tol": 1e-06,
+   "expansion": {
+    "semantic": 0.4,
+    "structural": 0.25,
+    "relation": 0.15,
+    "evidence": 0.1,
+    "redundancy": 0.05,
+    "cost": 0.05
+   },
+   "beam_width": 8,
+   "max_expansions": 200,
+   "min_expansion_score": 0.05,
+   "max_hops": 4,
+   "hub_degree_threshold": 50,
+   "max_paths": 10,
+   "max_path_len": 4,
+   "context_token_budget": 3000,
+   "max_chunks": 12,
+   "score_weights": {
+    "hybrid": 0.6,
+    "ppr": 0.2,
+    "expansion": 0.3,
+    "one_hop": 0.2,
+    "hop": 0.9,
+    "step": 1.5,
+    "pick": 3.0,
+    "boost": 1.0
+   },
+   "min_relative_score": 0.35,
+   "pinned_min_relative_score": 0.15,
+   "max_pinned_chunks": 4,
+   "max_pinned_paths": 3,
+   "path_entity_max_mentions": 50,
+   "hop_start_passages": 1,
+   "hop_fanout": 2,
+   "hop_max_gap": 80,
+   "split_max_steps": 4,
+   "split_read_passages": 6,
+   "split_read_batches": 2,
+   "split_pick": 12,
+   "max_rounds": 1,
+   "max_query_seconds": 20.0,
+   "coverage_threshold": 0.8,
+   "min_independent_sources": 1
+  },
+  "kb_stats": {
+   "documents": 6119,
+   "chunks": 6119,
+   "entities": 35131,
+   "facts": 2,
+   "claims": 55,
+   "evidence": 55,
+   "contradictions": 0,
+   "merge_proposals": 4003,
+   "graph_nodes": 53543,
+   "graph_edges": 119534
+  },
+  "index_seconds": 72.7,
+  "python": "3.14.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "timestamp": "2026-12-12T07:45:34.000158+00:00",
+  "question_splitting": {
+   "budget": "splitting-other-datasets",
+   "cap_inr": 20.0,
+   "spent_this_run_inr": 1.272,
+   "spent_total_inr": 17.928,
+   "llm_calls": 457,
+   "cached": 385,
+   "fallbacks": 0
+  }
+ },
+ "summary": {
+  "E9g_splitting_final_pick_no_graph": {
+   "n": 100,
+   "AR@5": 0.91,
+   "MRR": 0.995,
+   "P@5": 0.474,
+   "R@1000fill": 0.9575,
+   "R@2": 0.8425,
+   "R@2000fill": 0.97,
+   "R@5": 0.96,
+   "ctx_recall": 0.9525,
+   "irrelevant_ratio": 0.0294,
+   "nDCG@10": 0.9695,
+   "latency_p50_ms": 1319.6,
+   "latency_p95_ms": 2463.25,
+   "tokens_mean": 331.8,
+   "n_with_gold": 100,
+   "abstain_rate": 0.0
+  }
+ },
+ "significance": {},
+ "per_query": {
+  "E9g_splitting_final_pick_no_graph": [
+   {
+    "id": "3f48bc400bb011ebab90acde48001122",
+    "latency_ms": 2180.6803001090884,
+    "tokens": 204.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Margaret of Bavaria, Marchioness of Mantua",
+     "Albert III, Duke of Bavaria",
+     "Margaret Paleologa",
+     "William of Bavaria-Munich",
+     "Margaret of Bavaria, Electress Palatine",
+     "Margaret of Brieg",
+     "Margaret of Cleves, Duchess of Bavaria-Munich",
+     "Maria Antonia of Austria",
+     "Princess Irmingard of Bavaria",
+     "Margaret of Masovia"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "c68eb0be08e611ebbda5ac1f6bf848b6",
+    "latency_ms": 1558.9598000515252,
+    "tokens": 411.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Gracia Querejeta",
+     "Felices 140",
+     "Gordon Flemyng",
+     "Dr. Who and the Daleks",
+     "Daleks' Invasion Earth 2150 A.D.",
+     "Roberta Tovey",
+     "John Wilcox (cinematographer)",
+     "Mavrolithari",
+     "Dr Victor",
+     "The Strange Case of Dr. Meade"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "ab28bfb6097d11ebbdb0ac1f6bf848b6",
+    "latency_ms": 1546.5349999722093,
+    "tokens": 81.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Mama's Little Pirate",
+     "Beauties on Motor Scooters",
+     "Such a Little Pirate",
+     "Beauties on Bicycles",
+     "Mama's Little Girl (disambiguation)",
+     "The Pirate and the Slave Girl",
+     "The Pirate's Dream",
+     "Daphne and the Pirate",
+     "It's a Bikini World",
+     "Morgan, the Pirate"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "0f97e1f3096f11ebbdb0ac1f6bf848b6",
+    "latency_ms": 1196.8918000347912,
+    "tokens": 140.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Dinner at the Ritz",
+     "Two Brides and a Baby",
+     "The Two Brides",
+     "The Ritz Hotel, London",
+     "Dinner at Eight (1989 film)",
+     "Puttin' On the Ritz (film)",
+     "Dinner at Eight",
+     "Keira Hewatch",
+     "Brides of Blood",
+     "My Baby's Daddy"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3ab846860bde11eba7f7acde48001122",
+    "latency_ms": 2205.7398001197726,
+    "tokens": 278.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Camille (1926 feature film)",
+     "William Axt",
+     "Do or Die",
+     "Charles Vidor",
+     "Pierre Montazel",
+     "Live or Die",
+     "The Flame of the Yukon (1926 film)",
+     "March or Die",
+     "Ray Taylor (director)",
+     "Maurice Chevalier"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "8cd3fe6c0baf11ebab90acde48001122",
+    "latency_ms": 1380.6157000362873,
+    "tokens": 178.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Fa\u00edlbe Flann mac \u00c1edo Duib",
+     "Colg\u00fa mac Fa\u00edlbe Flaind",
+     "Finguine mac Cathail",
+     "Tn\u00fathgal mac Donngaile",
+     "Raghnall Mac Ruaidhr\u00ed",
+     "Domnall mac Caustant\u00edn",
+     "Ruaidhr\u00ed Mac Ruaidhr\u00ed",
+     "Conall mac \u00c1ed\u00e1in",
+     "Conall Mag Eochag\u00e1in",
+     "Conchobar mac Nessa"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "0d9251260baf11ebab90acde48001122",
+    "latency_ms": 1241.1972999107093,
+    "tokens": 351.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Derek Tangye",
+     "Jean Tangye",
+     "Ting-Xing Ye",
+     "Lee Chan-hyuk",
+     "King Lan Chew",
+     "Sir Tatton Sykes, 5th Baronet",
+     "Edwin of Northumbria",
+     "Jeanne Raunay",
+     "Jean-Delphin Alard",
+     "Li Sujie"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "8cdc97de0bdc11eba7f7acde48001122",
+    "latency_ms": 1913.3357999380678,
+    "tokens": 537.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Bert Nelson (publisher)",
+     "Track & Field News",
+     "Derrick Florence",
+     "Racing Toward Diversity",
+     "Michel Macquet",
+     "Claude Bracey",
+     "Jacob Broughton Nelson",
+     "Tsuruichi Hayashi",
+     "Val\u00e9rie Jean-Charles",
+     "Alamogordo Daily News"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "178a2b9408d611ebbd98ac1f6bf848b6",
+    "latency_ms": 1365.9827001392841,
+    "tokens": 398.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Shahanuddin Choudhury",
+     "Domenico Distilo",
+     "Domenico de Dominicis",
+     "Domenico Conti Bazzani",
+     "Domenico Maggiotto",
+     "Shahadat Chowdhury",
+     "Hirer Angti",
+     "Domenico Ravenna",
+     "Benedetto Ghirlandaio",
+     "Shah Muhammad Sagir"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "d73fa07c0bdd11eba7f7acde48001122",
+    "latency_ms": 56.123699992895126,
+    "tokens": 313.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Alfonso P\u00e9rez de Guzm\u00e1n, 5th Duke of Medina Sidonia",
+     "Juan Alfonso P\u00e9rez de Guzm\u00e1n, 3rd Duke of Medina Sidonia",
+     "Juan Alfonso P\u00e9rez de Guzm\u00e1n, 6th Duke of Medina Sidonia",
+     "Enrique P\u00e9rez de Guzm\u00e1n, 4th Duke of Medina Sidonia",
+     "Manuel P\u00e9rez de Guzm\u00e1n, 12th Duke of Medina Sidonia",
+     "Gaspar Juan P\u00e9rez de Guzm\u00e1n, 10th Duke of Medina Sidonia",
+     "Gaspar Alfonso P\u00e9rez de Guzm\u00e1n, 9th Duke of Medina Sidonia",
+     "Juan Claros P\u00e9rez de Guzm\u00e1n, 11th Duke of Medina Sidonia",
+     "Pedro T\u00e9llez-Gir\u00f3n, 3rd Count of Ure\u00f1a",
+     "Pedro P\u00e9rez de Guzm\u00e1n, 1st Count of Olivares"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "9bc54aba0bdd11eba7f7acde48001122",
+    "latency_ms": 1600.9742999449372,
+    "tokens": 578.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Merry-Go-Round (Ayumi Hamasaki song)",
+     "Ayumi Hamasaki",
+     "Evolution (Ayumi Hamasaki song)",
+     "Live (The Merry-Go-Round song)",
+     "Merry Go Round (Royce da 5'9\" song)",
+     "Ed Sayles",
+     "All Systems Go (song)",
+     "Pulse (Megumi Hayashibara album)",
+     "The Merry Monahans",
+     "B\u014dkenshatachi"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "36b8644508af11ebbd83ac1f6bf848b6",
+    "latency_ms": 2399.544900050387,
+    "tokens": 163.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Buckaroo from Powder River",
+     "The Lone Prairie",
+     "Ray Nazarro",
+     "Bury Me Not on the Lone Prairie (film)",
+     "The Hawk of Powder River",
+     "The Lone Ranger (1956 film)",
+     "The Ridin' Kid from Powder River",
+     "Buck and the Preacher",
+     "Edwin Hubbell Chapin",
+     "The Trail of the Lonesome Pine (1936 film)"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.75,
+    "AR@5": 0.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 0.8318724637288826,
+    "ctx_recall": 0.75,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.75,
+    "R@2000fill": 0.75
+   },
+   {
+    "id": "81e0d683087c11ebbd6aac1f6bf848b6",
+    "latency_ms": 1293.2418000418693,
+    "tokens": 117.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "C\u00e9sar and Rosalie",
+     "Beatrice (1987 film)",
+     "Claude Sautet",
+     "Bertrand Tavernier",
+     "Luis C\u00e9sar Amadori",
+     "Emmanuelle Seigner",
+     "Apasionadamente",
+     "Jo\u00e3o C\u00e9sar Monteiro",
+     "Romanoff and Juliet (1961 film)",
+     "Rosaura at 10 O'Clock"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "689d225009b411ebbdb0ac1f6bf848b6",
+    "latency_ms": 1606.453499989584,
+    "tokens": 135.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Wiqu (Lima)",
+     "Qillqa (Melgar)",
+     "Machu Kunturi",
+     "Puka Puka (Lima)",
+     "Lima, Pepin County, Wisconsin",
+     "Muru Qullu (Oruro)",
+     "Allqamari",
+     "Santa Rosa (mountain)",
+     "Wanq'uni (Cochabamba)",
+     "Archivo General de la Naci\u00f3n del Per\u00fa"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "5cbb015f087511ebbd67ac1f6bf848b6",
+    "latency_ms": 1689.9236000608653,
+    "tokens": 379.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Rod Amateau",
+     "Where Does It Hurt?",
+     "Maxwell Shane",
+     "The Glass Wall",
+     "The Glass Cage (1955 film)",
+     "The Glass Boat",
+     "The Girl in the Glass Cage",
+     "Through a Glass Darkly (film)",
+     "David Gordon Green",
+     "Scott R. Dunlap"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "0016373a0bda11eba7f7acde48001122",
+    "latency_ms": 26.63920004852116,
+    "tokens": 223.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Hermann II, Landgrave of Hesse",
+     "Louis the Junker",
+     "Louis I, Landgrave of Hesse",
+     "William II, Landgrave of Hesse-Wanfried-Rheinfels",
+     "William I, Elector of Hesse",
+     "Charles I, Landgrave of Hesse-Kassel",
+     "Moritz, Landgrave of Hesse",
+     "Charles I, Landgrave of Hesse-Philippsthal",
+     "William IV, Landgrave of Hesse-Kassel",
+     "William VII, Landgrave of Hesse-Kassel"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "ccd086f80bdb11eba7f7acde48001122",
+    "latency_ms": 1543.45260001719,
+    "tokens": 134.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Do You Believe? (film)",
+     "Do You Believe?",
+     "Do You Believe in Magic (film)",
+     "I Believe in Miracles (film)",
+     "Brian Levant",
+     "Jon Gunn",
+     "Rob Margolies",
+     "Once You're Born You Can No Longer Hide",
+     "Josh Stolberg",
+     "I Love You, I Love You Not"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.8315546295836225,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.44029850746268656,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "965e667e0bdd11eba7f7acde48001122",
+    "latency_ms": 1494.4875000510365,
+    "tokens": 345.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Napier Sturt, 3rd Baron Alington",
+     "Humphrey Sturt, 2nd Baron Alington",
+     "Henry Sturt, 1st Baron Alington",
+     "William Alington, 3rd Baron Alington",
+     "Hildebrand Alington, 5th Baron Alington",
+     "William Alington, 1st Baron Alington",
+     "Francis Baring, 3rd Baron Ashburton",
+     "Gilbert Talbot, 3rd Baron Talbot",
+     "John Lyon-Dalberg-Acton, 3rd Baron Acton",
+     "Lord Bernard Stewart"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "49ccfdfa08ce11ebbd94ac1f6bf848b6",
+    "latency_ms": 1731.4769001677632,
+    "tokens": 343.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Fat Man and Little Boy",
+     "Amira & Sam",
+     "Roland Joff\u00e9",
+     "Sean Mullin",
+     "Small Town Boy",
+     "Mother of George",
+     "Gerald Hiken",
+     "Oh Boy! (album)",
+     "Mohammad Ahmadi",
+     "Code of the Mounted"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "43eb7b380bde11eba7f7acde48001122",
+    "latency_ms": 2328.850799938664,
+    "tokens": 261.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Peter's Friends",
+     "Just Friends (1993 film)",
+     "Peter Del Monte",
+     "Peter Levin",
+     "Peter Glenville",
+     "Peter Hamel",
+     "Peter Burroughs",
+     "Peter Greenaway",
+     "Kenneth Branagh",
+     "Just Friends"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.7977228895450266,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.5363984674329502,
+    "R@1000fill": 0.5,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "f48667b80bda11eba7f7acde48001122",
+    "latency_ms": 1544.3402999080718,
+    "tokens": 162.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "The Miscellany News",
+     "Alamogordo Daily News",
+     "Las Cruces Sun-News",
+     "Entertain Magazine",
+     "Track & Field News",
+     "Arthur McKee",
+     "Racing Toward Diversity",
+     "Everybody's Magazine",
+     "Manchester Mercury",
+     "Walker's Hibernian Magazine"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.6131471927654584,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "d6e9771908dd11ebbd9eac1f6bf848b6",
+    "latency_ms": 79.4633999466896,
+    "tokens": 200.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "My Wife's Best Friend",
+     "Haiducii (film)",
+     "Richard Sale (director)",
+     "Dinu Cocea",
+     "My Wife's Enemy",
+     "Les amies de ma femme",
+     "My Wife Is a Gangster 3",
+     "Ave Caesar!",
+     "My Wife Is a Gangster",
+     "Gheorghe Vitanidis"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "bd9609880bdb11eba7f7acde48001122",
+    "latency_ms": 1139.949700096622,
+    "tokens": 134.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Battle in Seattle",
+     "Stuart Townsend",
+     "Howard Bretherton",
+     "Battle in Outer Space",
+     "4 Minute Mile",
+     "David Gordon Green",
+     "James Tinling",
+     "Josh Stolberg",
+     "Joe Story",
+     "Denis Sanders"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "748446060bdb11eba7f7acde48001122",
+    "latency_ms": 2463.2534999400377,
+    "tokens": 210.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Make the World Move",
+     "Let's Make Music",
+     "Susie van der Meer",
+     "Alexandros Margaritis",
+     "We Make Music",
+     "By the Beautiful Sea (song)",
+     "Dance with Me (Kelly Clarkson song)",
+     "The Merry Monahans",
+     "Ami Banglay Gaan Gai",
+     "Pierre De Geyter"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.6131471927654584,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "e2de58500bd911eba7f7acde48001122",
+    "latency_ms": 1207.7156000304967,
+    "tokens": 215.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "James Young (director)",
+     "The Notorious Miss Lisle",
+     "Louis J. Gasnier",
+     "The Shepherd Lassie of Argyle",
+     "The Devil and Miss Jones",
+     "The Devil in Miss Jones",
+     "Murder, She Said",
+     "Sins of Madeleine",
+     "Miss Jones (radio personality)",
+     "The Toast of Death"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "f04cc9b408d611ebbd99ac1f6bf848b6",
+    "latency_ms": 1850.5148000549525,
+    "tokens": 836.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Beasts of Prey",
+     "Bernardo Bertolucci",
+     "Kim Ki-young",
+     "Last Tango in Paris",
+     "The Last Tango",
+     "Ultimo tango a Zagarol",
+     "Last Foxtrot in Burbank",
+     "Naked Tango",
+     "Jacques Doillon",
+     "Beast of Blood (film)"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "5c7842780baf11ebab90acde48001122",
+    "latency_ms": 33.771400107070804,
+    "tokens": 262.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Dui Finn",
+     "S\u00e9tna Innarraid",
+     "Eochu F\u00edadmuine",
+     "Lugaid \u00cdardonn",
+     "Conaing Bececlach",
+     "D\u00e1ire Drechlethan",
+     "Fa\u00edlbe Flann mac \u00c1edo Duib",
+     "Finguine mac Cathail",
+     "Connad Cerr",
+     "Mugain"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "0c24f02e08c711ebbd91ac1f6bf848b6",
+    "latency_ms": 54.27430011332035,
+    "tokens": 138.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Range War",
+     "The Tender Years",
+     "Billy the Kid's Range War",
+     "Robin Hood of the Range",
+     "Riders of the Range (1949 film)",
+     "Romance on the Range",
+     "Wolves of the Range",
+     "Gabriel Range",
+     "The Tender Trap (film)",
+     "Tender years doctrine"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "84c99c760bb011ebab90acde48001122",
+    "latency_ms": 1215.3795000631362,
+    "tokens": 262.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Marie Leszczy\u0144ska",
+     "Louis, Dauphin of France (son of Louis XV)",
+     "Marie Ad\u00e9la\u00efde of Savoy",
+     "Louis, Duke of Burgundy",
+     "Marie Jeanne Baptiste of Savoy-Nemours",
+     "Philippe II, Duke of Orl\u00e9ans",
+     "Louis, Count of \u00c9vreux",
+     "Marie Z\u00e9phyrine of France",
+     "Margaret Stewart, Dauphine of France",
+     "Henriette of France (1727\u20131752)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "f253a3040bdd11eba7f7acde48001122",
+    "latency_ms": 2255.939699942246,
+    "tokens": 579.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Princess Maria of Greece and Denmark",
+     "Princess Maria-Olympia of Greece and Denmark",
+     "Princess Theodora of Greece and Denmark (1906\u20131969)",
+     "Princess Elizabeth of Greece and Denmark",
+     "Princess Alexia of Greece and Denmark",
+     "Princess Xenia Georgievna of Russia",
+     "Princess Irene, Duchess of Aosta",
+     "Princess Irene of Greece and Denmark",
+     "Princess Tatiana of Greece and Denmark",
+     "Princess Caroline-Mathilde of Denmark"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.6131471927654584,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "8dcaaf24089811ebbd77ac1f6bf848b6",
+    "latency_ms": 1841.6945000644773,
+    "tokens": 457.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "I Like Only You",
+     "Brother Rat",
+     "Pierre Montazel",
+     "William Keighley",
+     "Brother Rat and a Baby",
+     "Only You (2015 film)",
+     "Gene Fowler Jr.",
+     "Who's Your Brother?",
+     "I Love You, I Love You Not",
+     "My Dear Brother"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "43d8b52c0baf11ebab90acde48001122",
+    "latency_ms": 31.10830020159483,
+    "tokens": 150.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Princess Mafalda of Savoy",
+     "Elena of Montenegro",
+     "Mafalda von Hessen",
+     "Princess Luisa Cristina of Savoy",
+     "Marie Jeanne Baptiste of Savoy-Nemours",
+     "Princess Maria Beatrice of Savoy",
+     "Princess Catherine Beatrice of Savoy",
+     "Princess Yolanda of Savoy",
+     "Princess Maria Pia of Bourbon-Parma",
+     "Marie Ad\u00e9la\u00efde of Savoy"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "63ccce2308cb11ebbd92ac1f6bf848b6",
+    "latency_ms": 1170.3301998786628,
+    "tokens": 124.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Rona Randall",
+     "Wang Shusen",
+     "James Randall Marsh",
+     "Li Sujie",
+     "Wang Chen (badminton)",
+     "Li Zhong",
+     "Empress Dowager Wang (Southern Ming)",
+     "Zhao Shoushan",
+     "Renee Torres",
+     "Ronnie Bowman"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "15d1892108ef11ebbda8ac1f6bf848b6",
+    "latency_ms": 1273.5701000783592,
+    "tokens": 237.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Vincenzo Lapuma",
+     "Sy Kattelson",
+     "Vincenzo Gamba",
+     "Robert G. Vignola",
+     "Prince Ferdinando, Duke of Genoa (1822\u20131855)",
+     "Soul\u00e9ymane Sy Savan\u00e9",
+     "Ludovico Sabbatini",
+     "Good People (film)",
+     "Brothers Till We Die",
+     "Lakutis"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "755fdd7c08a411ebbd7cac1f6bf848b6",
+    "latency_ms": 1292.614699807018,
+    "tokens": 386.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Ballad of Tara",
+     "Broadway or Bust",
+     "Edward Sedgwick",
+     "Bahram Beyzai",
+     "Broadway Gold",
+     "D\u00e1ire Drechlethan",
+     "Stephen Marro",
+     "Glassland",
+     "Derek Moore-Brabazon, 2nd Baron Brabazon of Tara",
+     "Madame la Presidente"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "94198d580bb011ebab90acde48001122",
+    "latency_ms": 1949.2457997985184,
+    "tokens": 436.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "William II of Dampierre",
+     "William II, Count of Flanders",
+     "Baldwin V, Count of Flanders",
+     "Richilde, Countess of Hainaut",
+     "Reginald I of Guelders",
+     "Margaret I, Countess of Burgundy",
+     "Arnulf I, Count of Flanders",
+     "Beatrice of Brabant",
+     "William II, Count of Perche",
+     "William II, Count of Eu"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "0ecb27fa0bde11eba7f7acde48001122",
+    "latency_ms": 1095.6685999408364,
+    "tokens": 182.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Corina (singer)",
+     "Whispers (Corina song)",
+     "Wonny Song",
+     "Andrea Corr",
+     "Sarah Connor (singer)",
+     "Heart's on Fire (Passenger song)",
+     "Chiquilla (Julio Iglesias song)",
+     "Georgina Spelvin",
+     "Ronnie Browne",
+     "The Whisperers"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "e9e18ee608d811ebbd9cac1f6bf848b6",
+    "latency_ms": 25.493500055745244,
+    "tokens": 112.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Kalaya Tasmai Namaha",
+     "Undercover with the KKK",
+     "Kalippava",
+     "She's on Duty",
+     "Married to the Mob",
+     "Swamp Women",
+     "The Fast and the Furious (2001 film)",
+     "Il marchio di Kriminal",
+     "Phalitamsha",
+     "Kabani Nadi Chuvannappol"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "77ccf6e40bdd11eba7f7acde48001122",
+    "latency_ms": 17.428499879315495,
+    "tokens": 112.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Princess Rodam of Kartli",
+     "George VII of Imereti",
+     "Princess Elene of Georgia",
+     "Prince Adarnase of Kartli",
+     "Solomon II of Imereti",
+     "Pharnavaz I of Iberia",
+     "Princess Maria of Greece and Denmark",
+     "Olga Constantinovna of Russia",
+     "Pieter van Vollenhoven",
+     "Princess Margaret of Connaught"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "287c0ebf08b411ebbd87ac1f6bf848b6",
+    "latency_ms": 1242.3042999580503,
+    "tokens": 313.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Isaac P. Walker",
+     "Nakkhatra Mangala",
+     "Ranginui Walker",
+     "Wee Willie Walker",
+     "Busba Kitiyakara",
+     "Isaac Hasson",
+     "Walker's Hibernian Magazine",
+     "Die Screaming, Marianne",
+     "Narayan Rao",
+     "Raj Kanwar"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "cebd0a2a089a11ebbd77ac1f6bf848b6",
+    "latency_ms": 2008.5422999691218,
+    "tokens": 278.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Possession (1922 film)",
+     "La Boum",
+     "Louis Mercanton",
+     "Claude Pinoteau",
+     "La Boum 2",
+     "Boum sur Paris",
+     "Sophie Marceau",
+     "Personal Property (film)",
+     "Zabou Breitman",
+     "Willem Brakman"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "6b6a5a7f092e11ebbdaeac1f6bf848b6",
+    "latency_ms": 1386.3136998843402,
+    "tokens": 123.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "La marca de Satan\u00e1s",
+     "Sofia's Last Ambulance",
+     "El Fest\u00edn de Satan\u00e1s",
+     "Proezas de Satan\u00e1s na Vila de Leva e Tr\u00e1z",
+     "Satan Town",
+     "The Mark of the Skunk",
+     "Creature of the Walking Dead",
+     "Sof\u00eda Boz\u00e1n",
+     "Night of the Seagulls",
+     "Julio Saraceni"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "843ef89008fa11ebbdacac1f6bf848b6",
+    "latency_ms": 18.48859991878271,
+    "tokens": 182.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Denise Kandel",
+     "Bruce Robinson",
+     "Denise Boutte",
+     "Christopher Robinson",
+     "Jimmy Robinson (actor)",
+     "Flynn Robinson",
+     "Jim Robinson (racing driver)",
+     "Terence Robinson",
+     "Marian Shields Robinson",
+     "Geoffrey Robinson (bishop)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "7efb04e708a011ebbd78ac1f6bf848b6",
+    "latency_ms": 1932.5789001304656,
+    "tokens": 1370.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Goopy Gyne Bagha Byne",
+     "Halloween Kills",
+     "David Gordon Green",
+     "Satyajit Ray",
+     "Goopi Gawaiya Bagha Bajaiya",
+     "Goopy Bagha Phire Elo",
+     "Final Exam (1981 film)",
+     "Nemai Ghosh (photographer)",
+     "Tapen Chatterjee",
+     "William Friedkin"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.75,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "96b7c1a60bdd11eba7f7acde48001122",
+    "latency_ms": 31.55830013565719,
+    "tokens": 210.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Berengaria of Barcelona",
+     "Sancha of Castile, Queen of Navarre",
+     "Blanche of Navarre, Countess of Champagne",
+     "Eleanor of Castile, Queen of Navarre",
+     "Sancha of Le\u00f3n",
+     "Joan of Navarre (regent)",
+     "Ramiro S\u00e1nchez",
+     "Beatrice of Navarre, Countess of La Marche",
+     "Felicia of Roucy",
+     "Isabella of France, Queen of Navarre"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "121ddeae0bdc11eba7f7acde48001122",
+    "latency_ms": 1109.1838998254389,
+    "tokens": 162.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Hypsicratea",
+     "Mithridates VI of Pontus",
+     "Her Husband's Trademark",
+     "Papianilla (wife of Sidonius Apollinaris)",
+     "Iraqi nationality law",
+     "Papianilla (wife of Tonantius Ferreolus)",
+     "Ali Rahuma",
+     "Parysatis II",
+     "J. A. Lawrence",
+     "Place of birth"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3ed2ba7a0bda11eba7f7acde48001122",
+    "latency_ms": 1456.5401999279857,
+    "tokens": 340.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Power of Women (film)",
+     "Jayadevi",
+     "In a Woman's Power",
+     "The Power (1984 film)",
+     "Women Who Dare",
+     "Taryn Power",
+     "Women's Weapons",
+     "Julie Dash",
+     "Seven Women (1953 film)",
+     "Toto and the Women"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "77f521780bb011ebab90acde48001122",
+    "latency_ms": 27.556200046092272,
+    "tokens": 171.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Margaret of Baux",
+     "Peter I, Count of Saint-Pol",
+     "Cecile of Baux",
+     "Margaret of Bavaria, Marchioness of Mantua",
+     "Margaret of Geneva",
+     "Margaret of York (1472)",
+     "Margaret of Valois",
+     "Margaret of Valois, Countess of Blois",
+     "Margaret of Cleves, Duchess of Bavaria-Munich",
+     "Margaret Paleologa"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "0868539a0bdb11eba7f7acde48001122",
+    "latency_ms": 1714.0210999641567,
+    "tokens": 322.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Lucius Antonius (grandson of Mark Antony)",
+     "Iullus Antonius",
+     "Iulla Antonia",
+     "Lucius Antonius Albus (proconsul of Asia)",
+     "Lucius Antonius Saturninus",
+     "Quintus Salvidienus Rufus",
+     "Lucius Cossonius Gallus",
+     "Anthony I, Count of Ligny",
+     "Prince Max Emanuel of Thurn and Taxis",
+     "Drusus Julius Caesar"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "b088d3ca08e211ebbda4ac1f6bf848b6",
+    "latency_ms": 2500.420100055635,
+    "tokens": 267.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Forbidden Ground (2013 film)",
+     "Shawn Levy",
+     "Free Guy",
+     "Forbidden Ground",
+     "Be Sick... It's Free",
+     "William George Howard, 8th Earl of Carlisle",
+     "Forbidden Paradise",
+     "The Nice Guys",
+     "Martin Copping",
+     "David Gordon Green"
+    ],
+    "R@2": 0.25,
+    "R@5": 0.75,
+    "AR@5": 0.0,
+    "P@5": 0.6,
+    "MRR": 0.5,
+    "nDCG@10": 0.6096199500078984,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.2696629213483146,
+    "R@1000fill": 0.75,
+    "R@2000fill": 0.75
+   },
+   {
+    "id": "44e9813a0bdc11eba7f7acde48001122",
+    "latency_ms": 1767.6385999657214,
+    "tokens": 908.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Osthryth",
+     "Oswiu",
+     "Eystein Glumra",
+     "\u00c6lfwine of Deira",
+     "\u00c6lfgar, Earl of Mercia",
+     "Ulf Tostesson",
+     "\u00c6thelric of Deira",
+     "Oswine of Deira",
+     "Oda of Metz",
+     "Emperor Daigo"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2ccc68a108fe11ebbdadac1f6bf848b6",
+    "latency_ms": 1243.0618999060243,
+    "tokens": 175.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Woman's Century",
+     "Entertain Magazine",
+     "First for Women",
+     "Everybody's Magazine",
+     "Western Story Magazine",
+     "Personal Computer World",
+     "Walker's Hibernian Magazine",
+     "Word Up! (magazine)",
+     "In a Woman's Power",
+     "Audrey (magazine)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "29bf69d20bb011ebab90acde48001122",
+    "latency_ms": 23.132999893277884,
+    "tokens": 640.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Sara Ali Khan",
+     "Saif Ali Khan",
+     "Jawaad Ali Khan",
+     "Ali Baksh Jarnail",
+     "Farrukh Fateh Ali Khan",
+     "Sana Saeed",
+     "Rani Mukerji",
+     "Mere Rashke Qamar",
+     "Karan Johar",
+     "Sita bint Fahd Al Damir"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "acbf27ee089211ebbd73ac1f6bf848b6",
+    "latency_ms": 105.07489996962249,
+    "tokens": 329.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "P\u00e9ter T\u00edm\u00e1r",
+     "Lekh Tandon",
+     "Before the Bat's Flight Is Done",
+     "Agar Tum Na Hote",
+     "The Bat (1959 film)",
+     "Hassan Ahmed (actor)",
+     "Legend of the Bat",
+     "Subhash Ghai",
+     "Before This Night Is Over",
+     "Tinnu Anand"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3040e4fb085611ebbd59ac1f6bf848b6",
+    "latency_ms": 1567.271700128913,
+    "tokens": 114.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Scaregivers",
+     "Powerful: Energy for Everyone",
+     "The Power (1984 film)",
+     "A Rose for Everyone",
+     "Oh Boy! (album)",
+     "Power of Women (film)",
+     "Aren't You Glad",
+     "Prem Mhanje Prem Mhanje Prem Asta",
+     "Pulse (Megumi Hayashibara album)",
+     "Royal Tramp II"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "696ce7cd08be11ebbd8aac1f6bf848b6",
+    "latency_ms": 1040.5613998882473,
+    "tokens": 267.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Leslie Pietrzyk",
+     "Marianne Wiggins",
+     "Marianne von Willemer",
+     "Lara Porzak",
+     "Jane Tilden",
+     "Iraqi nationality law",
+     "Mari Mancusi",
+     "Die Screaming, Marianne",
+     "Mariloup Wolfe",
+     "Ali Rahuma"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "c531e7560baf11ebab90acde48001122",
+    "latency_ms": 28.83520000614226,
+    "tokens": 486.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Marie Z\u00e9phyrine of France",
+     "Louis, Dauphin of France (son of Louis XV)",
+     "Marie Leszczy\u0144ska",
+     "Marie Ad\u00e9la\u00efde of Savoy",
+     "Henriette of France (1727\u20131752)",
+     "Marie Jeanne Baptiste of Savoy-Nemours",
+     "Philippe II, Duke of Orl\u00e9ans",
+     "Ang\u00e9lique de Froissy",
+     "Marie \u00c9milie de Joly de Choin",
+     "Marguerite of Lorraine"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.2736625514403292,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "0cafe4700bb011ebab90acde48001122",
+    "latency_ms": 15.15629980713129,
+    "tokens": 445.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Anna Dorothea, Abbess of Quedlinburg",
+     "John Ernest II, Duke of Saxe-Weimar",
+     "Anna Amalia, Abbess of Quedlinburg",
+     "Anna Sophia II, Abbess of Quedlinburg",
+     "Adelaide II, Abbess of Quedlinburg",
+     "Adelaide I, Abbess of Quedlinburg",
+     "Agnes II, Abbess of Quedlinburg",
+     "Hedwig, Abbess of Quedlinburg",
+     "Matilda, Abbess of Quedlinburg",
+     "Anna Dorothea Therbusch"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "60402bf80bde11eba7f7acde48001122",
+    "latency_ms": 20.957200089469552,
+    "tokens": 300.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Comgall mac Domangairt",
+     "Conall mac Comgaill",
+     "Conall Mag Eochag\u00e1in",
+     "Conall mac \u00c1ed\u00e1in",
+     "Conall mac Fidhghal",
+     "Conall mac Taidg",
+     "Tn\u00fathgal mac Donngaile",
+     "Duncadho mac Duib Da Tuadh",
+     "Domnall mac Caustant\u00edn",
+     "Connad Cerr"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "fe2dd4b20bdb11eba7f7acde48001122",
+    "latency_ms": 1220.5673998687416,
+    "tokens": 117.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "The Glass Boat",
+     "Constantin J. David",
+     "The Glass Cage (1955 film)",
+     "The Glass Wall",
+     "Through a Glass Darkly (film)",
+     "Marie \u00c9milie de Joly de Choin",
+     "Jazz Boat",
+     "Night Boat to Dublin",
+     "Glassland",
+     "The Girl in the Glass Cage"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "d5cee073085911ebbd5bac1f6bf848b6",
+    "latency_ms": 27.221300173550844,
+    "tokens": 77.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Leonas Mil\u010dius",
+     "Jan Britstra",
+     "Jan L\u00f6we",
+     "Johan Braakensiek",
+     "Ruslana",
+     "Silvi Jan",
+     "Leo Bianchi",
+     "Jan III of O\u015bwi\u0119cim",
+     "Jan II of O\u015bwi\u0119cim",
+     "Milo\u0161 Zli\u010di\u0107"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "6ee6201a0bdc11eba7f7acde48001122",
+    "latency_ms": 2497.9728998150676,
+    "tokens": 945.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Humphrey Stafford, Earl of Stafford",
+     "Humphrey Stafford, 1st Earl of Devon",
+     "Humphrey Stafford, 1st Duke of Buckingham",
+     "John Stafford, 1st Earl of Wiltshire",
+     "Thomas Stafford, 3rd Earl of Stafford",
+     "Edmund Stafford, 5th Earl of Stafford",
+     "Humphrey de Bohun, 7th Earl of Hereford",
+     "Philippa de Beauchamp",
+     "Elizabeth Stafford, Duchess of Norfolk",
+     "Henry Somerset, 2nd Earl of Worcester"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.9197207891481876,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.2507936507936508,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "1b36c01f08df11ebbd9fac1f6bf848b6",
+    "latency_ms": 1508.3875998388976,
+    "tokens": 250.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Walfredo Reyes Jr.",
+     "Zac Dysert",
+     "Walfredo de los Reyes",
+     "Sergio Reyes Jr.",
+     "Carlos Reyes (baseball)",
+     "Ernie Reyes Sr.",
+     "Andres Reyes Jr.",
+     "Efren Reyes Sr.",
+     "Efren Reyes Jr.",
+     "Salvador Reyes Ch\u00e1vez"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "095c87880bdd11eba7f7acde48001122",
+    "latency_ms": 41.11190000548959,
+    "tokens": 1025.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Al-Mu'tasim",
+     "Harun al-Rashid",
+     "Al-Musta'sim (Cairo)",
+     "Al-Fadl ibn Marwan",
+     "Al-Abbas ibn al-Ma'mun",
+     "Ashinas",
+     "Al-Mu'ayyad",
+     "Itakh",
+     "Abd al-Aziz ibn al-Walid",
+     "Az-Zubayr ibn Abd al-Muttalib"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.5,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "81c9a46c0bb011ebab90acde48001122",
+    "latency_ms": 17.598999897018075,
+    "tokens": 624.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Joan Ramon II, Count of Cardona",
+     "John Ramon III, Count of Cardona",
+     "Antonio de Cardona",
+     "Maria de Cardona",
+     "Joan II, Countess of Burgundy",
+     "Joan of Navarre (regent)",
+     "Berengaria of Barcelona",
+     "Joan III, Countess of Burgundy",
+     "Robert V, Count of Dreux",
+     "Ramiro S\u00e1nchez"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "1cf6b11808a111ebbd78ac1f6bf848b6",
+    "latency_ms": 2158.5337999276817,
+    "tokens": 1129.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "The Planet of Junior Brown",
+     "A Yank in the R.A.F.",
+     "Clarence Brown",
+     "Battle for the Planet of the Apes",
+     "Kingdom in the Clouds",
+     "Junior Army",
+     "Arthur Lawson (designer)",
+     "F. R. Leavis",
+     "Melville W. Brown",
+     "Anne Gust Brown"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.6366824387328317,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.7183348095659876,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "f20ae8a80bdd11eba7f7acde48001122",
+    "latency_ms": 1245.0147001072764,
+    "tokens": 292.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "John Tyndall",
+     "Louisa Charlotte Tyndall",
+     "John Tyndall (poet)",
+     "Mona Tyndall",
+     "Charlotte Montagu Douglas Scott, Duchess of Buccleuch",
+     "Mary Horner Lyell",
+     "Charlotte Lyon-Bowes, Lady Glamis",
+     "J. Michael T. Thompson",
+     "Ann Louisa Baring",
+     "Henry Cavendish, Earl of Ogle"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "86ea0e1e0bb011ebab90acde48001122",
+    "latency_ms": 1613.3396001532674,
+    "tokens": 391.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Ermengarde of Hesbaye",
+     "Louis the Pious",
+     "Sigramnus, Count of Hesbaye",
+     "Ermengarde of Tours",
+     "Ingerman, Count of Hesbaye",
+     "Thuringbert, Count of Hesbaye",
+     "Ermesinda of Bigorre",
+     "Herman, Count of Verdun",
+     "Erard I, Count of Brienne",
+     "Lothair II"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "e42d315308f711ebbdaaac1f6bf848b6",
+    "latency_ms": 36.951899994164705,
+    "tokens": 111.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "One More Time with Feeling",
+     "Dreamville Presents: Revenge",
+     "Once More with Feeling",
+     "One More Time (One More Time album)",
+     "One More Time",
+     "One More Time (2015 film)",
+     "One More Time (Real McCoy song)",
+     "Baby One More Time",
+     "...Baby One More Time (song)",
+     "...Baby One More Time (album)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "bbfe9c84087511ebbd67ac1f6bf848b6",
+    "latency_ms": 2669.7990999091417,
+    "tokens": 364.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Edward Dmytryk",
+     "The Eagle's Feather",
+     "Edward Sloman",
+     "Mutiny (1952 film)",
+     "Eagle Feather",
+     "Eye of the Eagle 2: Inside the Enemy",
+     "The Red Eagle",
+     "Lewis Milestone",
+     "Souls at Sea",
+     "The Eagle's Eye"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "1fa46e26084911ebbd55ac1f6bf848b6",
+    "latency_ms": 1524.287600070238,
+    "tokens": 427.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "The Umbrella Coup",
+     "The Cow and I",
+     "G\u00e9rard Oury",
+     "Henri Verneuil",
+     "Ky\u014den Kobanzame",
+     "David Feiss",
+     "Hikmet K\u00f6ksal",
+     "Gaai Aur Gori",
+     "Umberto Lenzi",
+     "Iraqi nationality law"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "4f8e349e08e111ebbda2ac1f6bf848b6",
+    "latency_ms": 1596.1672998964787,
+    "tokens": 323.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Devil's Doorway",
+     "Anthony Mann",
+     "Hotel Paradis",
+     "George Schn\u00e9evoigt",
+     "Witchboard 2: The Devil's Doorway",
+     "The Devil's Hairpin",
+     "The Devil and Daniel Webster (film)",
+     "Devil in the Flesh (1986 film)",
+     "The Devil in Miss Jones",
+     "The Devil on Horseback"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "f0faeb9a0bdb11eba7f7acde48001122",
+    "latency_ms": 56.422000052407384,
+    "tokens": 305.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Duniya Meri Jeb Mein",
+     "Tinnu Anand",
+     "Meri Jung",
+     "Subhash Ghai",
+     "Meri Jung Ka Elaan",
+     "Zinda Dil (2003 film)",
+     "Hassan Ahmed (actor)",
+     "Vijay Bhatt",
+     "Veerendra",
+     "Nagesh Kukunoor"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "182ecc9a0baf11ebab90acde48001122",
+    "latency_ms": 2180.544199887663,
+    "tokens": 217.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Sigrid of Sweden (1566\u20131633)",
+     "Eric XIV of Sweden",
+     "Sigrid Sture",
+     "Ulf Tostesson",
+     "Princess Margaret of Connaught",
+     "Sophia Magdalena of Denmark",
+     "\u00c5ke Henriksson Tott",
+     "Sigramnus, Count of Hesbaye",
+     "Euphrosina Heldina von Dieffenau",
+     "Sophie of Pomerania, Duchess of Pomerania"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "bcc4e26c08c111ebbd8bac1f6bf848b6",
+    "latency_ms": 1689.8406001273543,
+    "tokens": 266.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "A Trial in Prague",
+     "Three Strangers",
+     "Zuzana Justman",
+     "Jean Negulesco",
+     "Term of Trial",
+     "Strangers of the Evening",
+     "Iraqi nationality law",
+     "J\u00e1ra Cimrman Lying, Sleeping",
+     "Overland Adventure",
+     "Three for Happiness"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "31e34c220bde11eba7f7acde48001122",
+    "latency_ms": 29.371200129389763,
+    "tokens": 280.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Adam W\u0142odek",
+     "Wis\u0142awa Szymborska",
+     "W\u0142adys\u0142aw of O\u015bwi\u0119cim",
+     "Adam Hofman",
+     "Jadwiga Snopkowska",
+     "Princess Augusta of W\u00fcrttemberg",
+     "James Adam, Lord Adam",
+     "Nightwatching",
+     "Aleksander Koniecpolski (1555\u20131609)",
+     "Anna Osmakowicz"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "38e0bdd2094e11ebbdaeac1f6bf848b6",
+    "latency_ms": 1288.2057998795062,
+    "tokens": 233.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Ryan's Daughter",
+     "A Day at the Museum",
+     "Coney Island Baby (film)",
+     "TJ Ryan Foundation",
+     "A Day",
+     "My Old Man's Place",
+     "Ulucanlar Prison Museum",
+     "Shawn Levy",
+     "The Poacher's Foster Daughter or Noble Millionaire",
+     "Daddy or Mommy"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "37f3bd380baf11ebab90acde48001122",
+    "latency_ms": 1105.5553001351655,
+    "tokens": 936.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Karl von Habsburg",
+     "Otto von Habsburg",
+     "Ferdinand Zvonimir von Habsburg",
+     "Francesca von Habsburg",
+     "Andrea von Habsburg",
+     "Michaela von Habsburg",
+     "Archduke Franz Karl of Austria",
+     "Monika von Habsburg",
+     "Archduchess Margarethe Klementine of Austria",
+     "Archduchess Elisabeth Amalie of Austria"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "b8ef144a0bdd11eba7f7acde48001122",
+    "latency_ms": 33.961699809879065,
+    "tokens": 520.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Thomas Lyon-Bowes, Lord Glamis",
+     "Thomas Lyon-Bowes, 11th Earl of Strathmore and Kinghorne",
+     "Thomas Lyon-Bowes, Master of Glamis (born 1821)",
+     "Thomas Lyon-Bowes, 12th Earl of Strathmore and Kinghorne",
+     "Charlotte Lyon-Bowes, Lady Glamis",
+     "Claude Bowes-Lyon, 13th Earl of Strathmore and Kinghorne",
+     "George Lyon, 5th Lord Glamis",
+     "James Lyon, 7th Earl of Strathmore and Kinghorne",
+     "John Lyon, 4th Lord Glamis",
+     "John Lyon, 6th Lord Glamis"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "5caef2f8096411ebbdafac1f6bf848b6",
+    "latency_ms": 1033.344600116834,
+    "tokens": 101.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "An Empress and the Warriors",
+     "Die Screaming, Marianne",
+     "The Warriors",
+     "Deathstalker and the Warriors from Hell",
+     "The Complaint of an Empress",
+     "Count Five and Die",
+     "Marianne von Willemer",
+     "Empress (disambiguation)",
+     "Shadow Warriors",
+     "Momotaro: Sacred Sailors"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "0856e5d4085b11ebbd5cac1f6bf848b6",
+    "latency_ms": 1476.9330001436174,
+    "tokens": 152.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Diary of a Maniac",
+     "Return of the Hero",
+     "Marco Ferreri",
+     "Laurent Tirard",
+     "A Man Called Hero",
+     "The Crime Doctor's Diary",
+     "The Hero",
+     "Man from the Deep River",
+     "A Doctor's Diary",
+     "Michael Davis (director)"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "498dc8a2089111ebbd72ac1f6bf848b6",
+    "latency_ms": 1034.0688999276608,
+    "tokens": 314.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "The Lights of Buenos Aires",
+     "Dahleez",
+     "Adelqui Migliar",
+     "Ravi Chopra",
+     "Manuel Romero",
+     "Luis Bay\u00f3n Herrera",
+     "Luis C\u00e9sar Amadori",
+     "Enrique Carreras",
+     "Daniel Burman",
+     "Leopoldo Torres R\u00edos"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "5d3230dc0bde11eba7f7acde48001122",
+    "latency_ms": 30.322100035846233,
+    "tokens": 359.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Ting-Xing Ye",
+     "William Bell (author)",
+     "Zhang Ye (singer)",
+     "Lin Ye (chess player)",
+     "Xia Ye",
+     "Zhang Ye (footballer, born 1989)",
+     "Lou Ye",
+     "Qaleh-ye Bakhtiar",
+     "Yu Zhining",
+     "Qaleh-ye Askar"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "350ec8b80bde11eba7f7acde48001122",
+    "latency_ms": 29.463800135999918,
+    "tokens": 167.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "By the Beautiful Sea (song)",
+     "Harry Carroll",
+     "Sea of Voices",
+     "Sea of Love",
+     "Karl Wilhelm (conductor)",
+     "A String of Pearls (song)",
+     "Aren't You Glad",
+     "Stephen Warbeck",
+     "Duniya Meri Jeb Mein",
+     "George Gershwin"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "ee212a820bdc11eba7f7acde48001122",
+    "latency_ms": 1369.6061000227928,
+    "tokens": 173.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "The Trail of the Lonesome Pine (1923 film)",
+     "Charles Maigne",
+     "The Trail of the Lonesome Pine (1936 film)",
+     "The Trail of the Lonesome Pine (1916 film)",
+     "The Trail of the Lonesome Pine",
+     "The Trail of the Lonesome Pine (song)",
+     "The Trail of the Octopus",
+     "Raoul Walsh",
+     "Lonesome Pine District",
+     "Curly Ray Cline"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "337c710c08b511ebbd88ac1f6bf848b6",
+    "latency_ms": 1252.379999961704,
+    "tokens": 229.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Thomas Valentine Cooper",
+     "John Ellis Roosevelt",
+     "Thomas Cooper (bishop)",
+     "John Ellis (antiquarian)",
+     "John Gilbert Cooper",
+     "R. John Ellis",
+     "Valentine Mott",
+     "John Ellis (Harwich MP)",
+     "John Ellis (guitarist)",
+     "Elizabeth Cooper (dramatist)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "c46f575c0bd911eba7f7acde48001122",
+    "latency_ms": 1455.4071999154985,
+    "tokens": 438.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Edsel Ford",
+     "Edsel Ford (disambiguation)",
+     "Henry Ford II",
+     "Edsel Ford (poet)",
+     "Henry Ford",
+     "William Clay Ford Sr.",
+     "John Bugas",
+     "Gerald Rudolff Ford",
+     "Philip Ford (film director)",
+     "Aleksander Ford"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.8503449055347546,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.4497716894977169,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "75668b40094111ebbdaeac1f6bf848b6",
+    "latency_ms": 69.31439996697009,
+    "tokens": 329.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "A Jester's Tale",
+     "Ang Kwento Ni Mabuti",
+     "Romeo and Juliet (1964 film)",
+     "Sidhi (film)",
+     "A Tale of Springtime",
+     "Autumn Tale",
+     "May Lamok sa Loob ng Kulambo",
+     "Goldilocks and the Three Bears (Faerie Tale Theatre)",
+     "Panday",
+     "Kamakalawa"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "82de9a9f088911ebbd6eac1f6bf848b6",
+    "latency_ms": 1661.935199983418,
+    "tokens": 466.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "The Sleeping City",
+     "The Lawful Cheater",
+     "George Sherman",
+     "Frank O'Connor (actor)",
+     "J\u00e1ra Cimrman Lying, Sleeping",
+     "The Law and Mr. Lee",
+     "Shawn Levy",
+     "Josh Stolberg",
+     "Nightwatching",
+     "The Killing of Angel Street"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "5f2bb1060bd911eba7f7acde48001122",
+    "latency_ms": 1424.0719000808895,
+    "tokens": 134.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "La Yuma",
+     "Florence Jaugey",
+     "Fernando Di Leo",
+     "Luis Mandoki",
+     "La Santa del barrio",
+     "The Man Without a Country (1917 film)",
+     "Robert M. Young (director)",
+     "Victor Nu\u00f1ez",
+     "La Carapate",
+     "Cayuco (film)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "92ae94d309bb11ebbdb0ac1f6bf848b6",
+    "latency_ms": 1432.9308001324534,
+    "tokens": 122.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Juch'uy Llallawa",
+     "Allqamari",
+     "Muru Qullu (Oruro)",
+     "Uchuy Milla",
+     "Chhijmuri",
+     "Inka P'iqi",
+     "Ch'iyara Ch'ankha",
+     "Wisk'achani (Oruro)",
+     "Kimsa Kunturiri",
+     "Jatun Urqu (Bolivia)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "f6582e180bae11ebab90acde48001122",
+    "latency_ms": 35.39850004017353,
+    "tokens": 299.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Archduchess Maria Antonia of Austria (1899\u20131977)",
+     "Infanta Blanca of Spain",
+     "Archduchess Maria Antonia of Austria (1858\u20131883)",
+     "Archduchess Maria Josepha of Austria",
+     "Archduchess Maria Elisabeth of Austria (1737\u20131740)",
+     "Princess Maria Antonia of Parma",
+     "Archduchess Maria of Austria (1584\u20131649)",
+     "Archduchess Maria Isabella of Austria",
+     "Archduchess Maria Annunciata of Austria",
+     "Archduchess Maria Anna of Austria (1835\u20131840)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "ea294116094111ebbdaeac1f6bf848b6",
+    "latency_ms": 991.10610014759,
+    "tokens": 118.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Don't Freak Me Out",
+     "Love & War (BarlowGirl album)",
+     "Love & War (Daniel Merriweather album)",
+     "Hold Me Tight or Don't",
+     "Love + War (Kwabs album)",
+     "Don't Worry Bout Me (Zara Larsson song)",
+     "The Love & War MasterPeace",
+     "Dig Me Out",
+     "Don't Ya",
+     "No Parlez"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "c4bdfbea08c911ebbd92ac1f6bf848b6",
+    "latency_ms": 45.631299959495664,
+    "tokens": 261.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Ausaf Ali",
+     "Steven Perry",
+     "John D. Perry",
+     "Ali Baksh Jarnail",
+     "Perry Bhandal",
+     "Farrukh Fateh Ali Khan",
+     "Jawaad Ali Khan",
+     "Steve Wilson",
+     "Ali Go",
+     "Steve Miller"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "9a7f003a0bdb11eba7f7acde48001122",
+    "latency_ms": 1404.8597000073642,
+    "tokens": 478.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Summer Skin (film)",
+     "Leopoldo Torre Nilsson",
+     "A Summer in St. Tropez",
+     "Victoria Summer",
+     "Gordon Chan",
+     "Trashed (Skin song)",
+     "The Editor (film)",
+     "A Lizard in a Woman's Skin",
+     "Josh Stolberg",
+     "Who's Your Daddy? (film)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "6a4840d608dc11ebbd9cac1f6bf848b6",
+    "latency_ms": 1943.7474999576807,
+    "tokens": 747.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "A Better Tomorrow III: Love & Death in Saigon",
+     "Har Dil Jo Pyar Karega",
+     "Tsui Hark",
+     "Raj Kanwar",
+     "A Better Tomorrow",
+     "A Better Tomorrow II",
+     "Zinda Dil (2003 film)",
+     "Hum Dil De Chuke Sanam",
+     "Fist of Fury II",
+     "Pyar Ka Karz"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "c213141e08e411ebbda4ac1f6bf848b6",
+    "latency_ms": 1319.599499925971,
+    "tokens": 475.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Flash Gordon Conquers the Universe",
+     "Siti Noerbaja",
+     "Flash Gordon's Trip to Mars",
+     "Flash Gordon (disambiguation)",
+     "Purple Death from Outer Space",
+     "Flesh Gordon",
+     "Frankenstein Conquers the World",
+     "Shirin Farhad (1931 film)",
+     "Oh Boy! (album)",
+     "Carol Hughes (actress)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "7f95fed108f511ebbdaaac1f6bf848b6",
+    "latency_ms": 1657.4832000769675,
+    "tokens": 96.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "C. Maurice Patterson",
+     "Maj-Briht Bergstr\u00f6m-Walan",
+     "Bill Patterson (racing driver)",
+     "Gerald Patterson",
+     "The Laughing Policeman (film)",
+     "Maurice, Prince of Orange",
+     "Maurice, Landgrave of Hesse-Kassel",
+     "Margaretha van Mechelen",
+     "Maurice de Canonge",
+     "William Beauchamp, 1st Baron Bergavenny"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "a488d6e2089211ebbd73ac1f6bf848b6",
+    "latency_ms": 1934.9414999596775,
+    "tokens": 466.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Hrishikesh Mukherjee",
+     "Majhli Didi",
+     "Dream of the Rhine",
+     "Herbert Selpin",
+     "Mej Didi (1950 film)",
+     "The Dream (1966 film)",
+     "The Dream (1985 film)",
+     "Dream (2008 film)",
+     "The Dream (1987 film)",
+     "Bollywood Dream"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.8,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "8540ae66088011ebbd6cac1f6bf848b6",
+    "latency_ms": 3106.769199948758,
+    "tokens": 258.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Tarzan's Hidden Jungle",
+     "The Brink's Job",
+     "Gordon Scott",
+     "Brink of Life",
+     "Brink of Disaster!",
+     "The Romance of Tarzan",
+     "The Revenge of Tarzan",
+     "The Son of Tarzan (film)",
+     "Strangers of the Evening",
+     "Vera Miles"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.6366824387328317,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   }
+  ]
+ },
+ "split_log": [
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the paternal grandfather of Margaret Of Bavaria, Marchioness Of Mantua?",
+   "steps": [
+    {
+     "question": "Who was the father of Margaret Of Bavaria, Marchioness Of Mantua?",
+     "answer": "Albert III, Duke of Bavaria",
+     "passages": [
+      "chk_26e187d773a8ce3a1665"
+     ]
+    },
+    {
+     "question": "Who was the father of Albert III, Duke of Bavaria?",
+     "answer": "Ernest, Duke of Bavaria",
+     "passages": [
+      "chk_4d8cb28a150adc4e82c0"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_26e187d773a8ce3a1665",
+    "chk_4d8cb28a150adc4e82c0"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director who was born later, Felices 140 or Dr. Who And The Daleks?",
+   "steps": [
+    {
+     "question": "Who directed Felices 140?",
+     "answer": "Gracia Querejeta",
+     "passages": [
+      "chk_7de0cdf9fa4e7384ecf6"
+     ]
+    },
+    {
+     "question": "Who directed Dr. Who And The Daleks?",
+     "answer": "Gordon Flemyng",
+     "passages": [
+      "chk_dbff188cbffa4579f159"
+     ]
+    },
+    {
+     "question": "When was Gracia Querejeta born?",
+     "answer": "13 August 1962",
+     "passages": [
+      "chk_34dc7dff0775db7ccc41"
+     ]
+    },
+    {
+     "question": "When was Gordon Flemyng born?",
+     "answer": "7 March 1934",
+     "passages": [
+      "chk_b5931ff57cccb85bcb34"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_34dc7dff0775db7ccc41",
+    "chk_b5931ff57cccb85bcb34",
+    "chk_7de0cdf9fa4e7384ecf6",
+    "chk_dbff188cbffa4579f159"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film came out first, Mama'S Little Pirate or Beauties On Motor Scooters?",
+   "steps": [
+    {
+     "question": "When was Mama'S Little Pirate released?",
+     "answer": "1934",
+     "passages": [
+      "chk_82d6bb666ad5beda47c0"
+     ]
+    },
+    {
+     "question": "When was Beauties On Motor Scooters released?",
+     "answer": "1952",
+     "passages": [
+      "chk_0858b0fbcf8ec5bc55d1"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_82d6bb666ad5beda47c0",
+    "chk_0858b0fbcf8ec5bc55d1"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film came out earlier, Two Brides And A Baby or Dinner At The Ritz?",
+   "steps": [
+    {
+     "question": "When was Two Brides And A Baby released?",
+     "answer": "November 17, 2011",
+     "passages": [
+      "chk_29ab2dcb1734a79e0bc5"
+     ]
+    },
+    {
+     "question": "When was Dinner At The Ritz released?",
+     "answer": "1937",
+     "passages": [
+      "chk_d7e397422fd6cddcb5da"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_d7e397422fd6cddcb5da",
+    "chk_29ab2dcb1734a79e0bc5"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where did the composer of film Camille (1926 Feature Film) die?",
+   "steps": [
+    {
+     "question": "Who composed Camille (1926 Feature Film)?",
+     "answer": "William Axt",
+     "passages": [
+      "chk_631bf6266177a5f776e6"
+     ]
+    },
+    {
+     "question": "Where did William Axt die?",
+     "answer": "Ukiah, California",
+     "passages": [
+      "chk_0fad2544e994607347b6"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_631bf6266177a5f776e6",
+    "chk_0fad2544e994607347b6"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is Colg\u00fa Mac Fa\u00edlbe Flaind's uncle?",
+   "steps": [
+    {
+     "question": "Who was Colg\u00fa Mac Fa\u00edlbe Flaind's uncle?",
+     "answer": "F\u00edngen mac \u00c1edo Duib",
+     "passages": [
+      "chk_af17cc0128277d0e3274"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_016866fe0a2615974448",
+    "chk_af17cc0128277d0e3274"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the sibling-in-law of Jean Tangye?",
+   "steps": [
+    {
+     "question": "Who is Jean Tangye's spouse?",
+     "answer": "Derek Tangye",
+     "passages": [
+      "chk_8a2ec2f9daef79dab748"
+     ]
+    },
+    {
+     "question": "Who is a sibling of Derek Tangye?",
+     "answer": "Nigel Tangye",
+     "passages": [
+      "chk_c31dc9150ecfd86339fb"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_c31dc9150ecfd86339fb"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where was the founder of magazine Track & Field News born?",
+   "steps": [
+    {
+     "question": "Who founded Track & Field News?",
+     "answer": "Bert Nelson and Cordner Nelson",
+     "passages": [
+      "chk_dbb5e453fca675e0e1c9"
+     ]
+    },
+    {
+     "question": "Where was Bert Nelson and Cordner Nelson born?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_ee9b2f09fc8f814cb456"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Was Shahanuddin Choudhury or Domenico Distilo born first?",
+   "steps": [
+    {
+     "question": "When was Shahanuddin Choudhury born?",
+     "answer": "15 June 1967",
+     "passages": [
+      "chk_f354760e78d93eac2d6d"
+     ]
+    },
+    {
+     "question": "When was Domenico Distilo born?",
+     "answer": "25 December 1978",
+     "passages": [
+      "chk_53fb7efa8ee88fb8d597"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_f354760e78d93eac2d6d",
+    "chk_53fb7efa8ee88fb8d597"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What is the date of death of Alfonso P\u00e9rez De Guzm\u00e1n, 5Th Duke Of Medina Sidonia's father?",
+   "steps": [
+    {
+     "question": "Who was the father of Alfonso P\u00e9rez De Guzm\u00e1n, 5Th Duke Of Medina Sidonia?",
+     "answer": "Juan Alfonso P\u00e9rez de Guzm\u00e1n, 3rd Duke of Medina Sidonia",
+     "passages": [
+      "chk_39c3c3326ab5436a6150"
+     ]
+    },
+    {
+     "question": "What was the date of death of Juan Alfonso P\u00e9rez de Guzm\u00e1n, 3rd Duke of Medina Sidonia?",
+     "answer": "1507",
+     "passages": [
+      "chk_ff28eaa396113d778f26"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_39c3c3326ab5436a6150",
+    "chk_ff28eaa396113d778f26"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What is the place of birth of the performer of song Merry-Go-Round (Ayumi Hamasaki Song)?",
+   "steps": [
+    {
+     "question": "Who performed the song Merry-Go-Round (Ayumi Hamasaki Song)?",
+     "answer": "Ayumi Hamasaki",
+     "passages": [
+      "chk_7a9448302072fc565286"
+     ]
+    },
+    {
+     "question": "Where was Ayumi Hamasaki born?",
+     "answer": "Fukuoka, Fukuoka Prefecture",
+     "passages": [
+      "chk_dff605bf2e54748e03a8"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_7a9448302072fc565286",
+    "chk_dff605bf2e54748e03a8"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director who is older than the other, The Lone Prairie or Buckaroo From Powder River? ",
+   "steps": [
+    {
+     "question": "Who directed The Lone Prairie?",
+     "answer": "William Berke",
+     "passages": [
+      "chk_76248798317e3563d9a4"
+     ]
+    },
+    {
+     "question": "Who directed Buckaroo From Powder River?",
+     "answer": "Ray Nazarro",
+     "passages": [
+      "chk_5db589809f2d120fed70"
+     ]
+    },
+    {
+     "question": "Which director is older, William Berke or Ray Nazarro?",
+     "answer": "Ray Nazarro",
+     "passages": [
+      "chk_99594be1bdb34f01088d"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_5db589809f2d120fed70",
+    "chk_76248798317e3563d9a4",
+    "chk_99594be1bdb34f01088d"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director who was born earlier, C\u00e9sar And Rosalie or Beatrice (1987 Film)?",
+   "steps": [
+    {
+     "question": "Who directed C\u00e9sar And Rosalie?",
+     "answer": "Claude Sautet",
+     "passages": [
+      "chk_965bebfce69a505b7468"
+     ]
+    },
+    {
+     "question": "Who directed Beatrice (1987 Film)?",
+     "answer": "Bertrand Tavernier",
+     "passages": [
+      "chk_53b4bea169dd20ca37c6"
+     ]
+    },
+    {
+     "question": "Which of Claude Sautet and Bertrand Tavernier was born earlier?",
+     "answer": "Claude Sautet",
+     "passages": [
+      "chk_3c6356286a0e3e1eaa74",
+      "chk_596c0831637b85898c55"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_965bebfce69a505b7468",
+    "chk_53b4bea169dd20ca37c6",
+    "chk_3c6356286a0e3e1eaa74",
+    "chk_596c0831637b85898c55"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Are Wiqu (Lima) and Qillqa (Melgar) both located in the same country?",
+   "steps": [
+    {
+     "question": "What country is Wiqu (Lima) located in?",
+     "answer": "Peru",
+     "passages": [
+      "chk_b5838fc92ae31871bef2"
+     ]
+    },
+    {
+     "question": "What country is Qillqa (Melgar) located in?",
+     "answer": "Peru",
+     "passages": [
+      "chk_ed17f1cb0fea844d6a6c"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_b5838fc92ae31871bef2",
+    "chk_ed17f1cb0fea844d6a6c"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director died later, The Glass Wall or Where Does It Hurt??",
+   "steps": [
+    {
+     "question": "Who directed The Glass Wall?",
+     "answer": "Maxwell Shane",
+     "passages": [
+      "chk_3a6b7975852315262354"
+     ]
+    },
+    {
+     "question": "Who directed Where Does It Hurt??",
+     "answer": "Rod Amateau",
+     "passages": [
+      "chk_b7b8c6782153d3f5cd4f"
+     ]
+    },
+    {
+     "question": "When did Maxwell Shane die?",
+     "answer": "October 25, 1983",
+     "passages": [
+      "chk_2a6c107ed887436eecba"
+     ]
+    },
+    {
+     "question": "When did Rod Amateau die?",
+     "answer": "June 29, 2003",
+     "passages": [
+      "chk_c80a04d09efc4a327e6c"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_c80a04d09efc4a327e6c",
+    "chk_2a6c107ed887436eecba",
+    "chk_b7b8c6782153d3f5cd4f",
+    "chk_3a6b7975852315262354"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What is the date of death of Hermann Ii, Landgrave Of Hesse's father?",
+   "steps": [
+    {
+     "question": "Who was the father of Hermann Ii, Landgrave Of Hesse?",
+     "answer": "Louis the Junker",
+     "passages": [
+      "chk_4e125f91e7850c26136f"
+     ]
+    },
+    {
+     "question": "What was the date of death of Louis the Junker?",
+     "answer": "2 February 1345",
+     "passages": [
+      "chk_e3fce59f2f17f01d0288"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_4e125f91e7850c26136f",
+    "chk_e3fce59f2f17f01d0288"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where was the director of film Do You Believe? (Film) born?",
+   "steps": [
+    {
+     "question": "Who directed Do You Believe? (Film)?",
+     "answer": "Jon Gunn",
+     "passages": [
+      "chk_bdd6b8d9d03404cb1cdc"
+     ]
+    },
+    {
+     "question": "Where was Jon Gunn born?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": []
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When is Napier Sturt, 3Rd Baron Alington's father's birthday?",
+   "steps": [
+    {
+     "question": "Who was Napier Sturt, 3Rd Baron Alington's father?",
+     "answer": "Humphrey Sturt, 2nd Baron Alington",
+     "passages": [
+      "chk_9ce23051c9019a420f30"
+     ]
+    },
+    {
+     "question": "When was Humphrey Sturt, 2nd Baron Alington born?",
+     "answer": "20 August 1859",
+     "passages": [
+      "chk_5c18b63c58732539358a"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_9ce23051c9019a420f30",
+    "chk_5c18b63c58732539358a"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director who is older, Amira & Sam or Fat Man And Little Boy?",
+   "steps": [
+    {
+     "question": "Who directed Amira & Sam?",
+     "answer": "Sean Mullin",
+     "passages": [
+      "chk_ba90a06a070c38f9d67e"
+     ]
+    },
+    {
+     "question": "Who directed Fat Man And Little Boy?",
+     "answer": "Roland Joff\u00e9",
+     "passages": [
+      "chk_07550133d597edaeb8b8"
+     ]
+    },
+    {
+     "question": "What is the birth date of Sean Mullin?",
+     "answer": "January 13, 1975",
+     "passages": [
+      "chk_002eea49353aa59b6cc4"
+     ]
+    },
+    {
+     "question": "What is the birth date of Roland Joff\u00e9?",
+     "answer": "17 November 1945",
+     "passages": [
+      "chk_e10caaec0df2f321aa86"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_07550133d597edaeb8b8",
+    "chk_ba90a06a070c38f9d67e",
+    "chk_e10caaec0df2f321aa86",
+    "chk_002eea49353aa59b6cc4"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What is the place of birth of the director of film Peter'S Friends?",
+   "steps": [
+    {
+     "question": "Who directed Peter'S Friends?",
+     "answer": "Kenneth Branagh",
+     "passages": [
+      "chk_f3623ea187fec2f6b171"
+     ]
+    },
+    {
+     "question": "Where was Kenneth Branagh born?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": []
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When was the company that published The Miscellany News founded?",
+   "steps": [
+    {
+     "question": "What company published The Miscellany News?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 2 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_ec923b787677ee056479"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director who died first, Haiducii (Film) or My Wife'S Best Friend?",
+   "steps": [
+    {
+     "question": "Who directed Haiducii (Film)?",
+     "answer": "Dinu Cocea",
+     "passages": [
+      "chk_732caf4c1f042c343759"
+     ]
+    },
+    {
+     "question": "Who directed My Wife'S Best Friend?",
+     "answer": "Richard Sale",
+     "passages": [
+      "chk_c63a8fe797a03b941758"
+     ]
+    },
+    {
+     "question": "Which of Dinu Cocea and Richard Sale died first?",
+     "answer": "Richard Sale",
+     "passages": [
+      "chk_9d63aa0a369939a969b4"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_c63a8fe797a03b941758",
+    "chk_9d63aa0a369939a969b4",
+    "chk_732caf4c1f042c343759",
+    "chk_a1c9f70ce805e170b183"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the father of the director of film Battle In Seattle?",
+   "steps": [
+    {
+     "question": "Who directed film Battle In Seattle?",
+     "answer": "Stuart Townsend",
+     "passages": [
+      "chk_2eca433b57cd453474bb"
+     ]
+    },
+    {
+     "question": "Who is the father of Stuart Townsend?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_2eca433b57cd453474bb",
+    "chk_fcc0cd18e6f696538b76"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What nationality is the composer of song Make The World Move?",
+   "steps": [
+    {
+     "question": "Who composed the song Make The World Move?",
+     "answer": "Alexander Grant, Mike Del Rio, Candice Pillay, Jayson DeZuzio, Dwayne Abernathy and Armando Trovajoli",
+     "passages": [
+      "chk_a70eb008d56f372282f5"
+     ]
+    },
+    {
+     "question": "What nationality is Alexander Grant, Mike Del Rio, Candice Pillay, Jayson DeZuzio, Dwayne Abernathy and Armando Trovajoli?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_a70eb008d56f372282f5"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where was the place of death of the director of film The Notorious Miss Lisle?",
+   "steps": [
+    {
+     "question": "Who directed the film The Notorious Miss Lisle?",
+     "answer": "James Young",
+     "passages": [
+      "chk_cd4c6bb3c3be500b943d"
+     ]
+    },
+    {
+     "question": "Where did James Young die?",
+     "answer": "New York, New York",
+     "passages": [
+      "chk_eb7465955091af7d7506"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_eb7465955091af7d7506"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film whose director was born first, Last Tango In Paris or Beasts Of Prey?",
+   "steps": [
+    {
+     "question": "Who directed Last Tango In Paris?",
+     "answer": "Bernardo Bertolucci",
+     "passages": [
+      "chk_1cc6bb273c29677a855f"
+     ]
+    },
+    {
+     "question": "Who directed Beasts Of Prey?",
+     "answer": "Kim Ki-young",
+     "passages": [
+      "chk_658634b5f8e8b4a219ac"
+     ]
+    },
+    {
+     "question": "When was Bernardo Bertolucci born?",
+     "answer": "16 March 1941",
+     "passages": [
+      "chk_31f584cea0d46e9522fb"
+     ]
+    },
+    {
+     "question": "When was Kim Ki-young born?",
+     "answer": "October 10, 1919",
+     "passages": [
+      "chk_5e595e2789a45b7d1405"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_5e595e2789a45b7d1405",
+    "chk_658634b5f8e8b4a219ac",
+    "chk_31f584cea0d46e9522fb",
+    "chk_1cc6bb273c29677a855f"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the paternal grandfather of Dui Finn?",
+   "steps": [
+    {
+     "question": "Who is Dui Finn's father?",
+     "answer": "S\u00e9tna Innarraid",
+     "passages": [
+      "chk_c95fc13e9ec2960a42d9"
+     ]
+    },
+    {
+     "question": "Who is the father of S\u00e9tna Innarraid?",
+     "answer": "Bres R\u00ed",
+     "passages": [
+      "chk_f1d4851b2575625833cf"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_c95fc13e9ec2960a42d9",
+    "chk_f1d4851b2575625833cf"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film was released first, The Tender Years or Range War?",
+   "steps": [
+    {
+     "question": "When was The Tender Years released?",
+     "answer": "January 3, 1948",
+     "passages": [
+      "chk_9e338aadacbdd3c6a7ae"
+     ]
+    },
+    {
+     "question": "When was Range War released?",
+     "answer": "September 8, 1939",
+     "passages": [
+      "chk_9aca161567bfa51d762b"
+     ]
+    },
+    {
+     "question": "Which of January 3, 1948 and September 8, 1939 was released earlier?",
+     "answer": "September 8, 1939",
+     "passages": [
+      "chk_9aca161567bfa51d762b"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_9aca161567bfa51d762b",
+    "chk_9e338aadacbdd3c6a7ae"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the maternal grandmother of Louis, Dauphin Of France (Son Of Louis Xv)?",
+   "steps": [
+    {
+     "question": "Who was the maternal grandmother of Louis, Dauphin Of France (Son Of Louis Xv)?",
+     "answer": "Catherine Opali\u0144ska",
+     "passages": [
+      "chk_befab0ac34f4b191835d"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_befab0ac34f4b191835d",
+    "chk_6343552bdc0651e532b0"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What is the place of birth of Princess Maria Of Greece And Denmark's mother?",
+   "steps": [
+    {
+     "question": "Who was the mother of Princess Maria Of Greece And Denmark?",
+     "answer": "Grand Duchess Olga Constantinovna of Russia",
+     "passages": [
+      "chk_bc102d3ca73116cae0a1"
+     ]
+    },
+    {
+     "question": "Where was Grand Duchess Olga Constantinovna of Russia born?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_bc102d3ca73116cae0a1"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director died first, I Like Only You or Brother Rat?",
+   "steps": [
+    {
+     "question": "Who directed I Like Only You?",
+     "answer": "Pierre Montazel",
+     "passages": [
+      "chk_eb14165dff10dd1c888e"
+     ]
+    },
+    {
+     "question": "Who directed Brother Rat?",
+     "answer": "William Keighley",
+     "passages": [
+      "chk_2b14b7d92216428b8354"
+     ]
+    },
+    {
+     "question": "Which of Pierre Montazel and William Keighley died first?",
+     "answer": "Pierre Montazel",
+     "passages": [
+      "chk_0dc67d2728669ee14e0c",
+      "chk_13d3fc92ea86a5b044a2"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_eb14165dff10dd1c888e",
+    "chk_0dc67d2728669ee14e0c",
+    "chk_2b14b7d92216428b8354",
+    "chk_13d3fc92ea86a5b044a2"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is Princess Mafalda Of Savoy's maternal grandmother?",
+   "steps": [
+    {
+     "question": "Who was Princess Mafalda Of Savoy's mother?",
+     "answer": "Elena of Montenegro",
+     "passages": [
+      "chk_759053766f1ca4910f04"
+     ]
+    },
+    {
+     "question": "Who was Elena of Montenegro's mother?",
+     "answer": "Milena Vukoti\u0107",
+     "passages": [
+      "chk_e6a11734397e8326a8d5"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_759053766f1ca4910f04",
+    "chk_e6a11734397e8326a8d5"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who was born earlier, Wang Shusen or Rona Randall?",
+   "steps": [
+    {
+     "question": "When was Wang Shusen born?",
+     "answer": "19 January 1967",
+     "passages": [
+      "chk_ddea1ffb00c2d229c623"
+     ]
+    },
+    {
+     "question": "When was Rona Randall born?",
+     "answer": "16 June 1911",
+     "passages": [
+      "chk_6f17f562b86f0e59e18d"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_6f17f562b86f0e59e18d",
+    "chk_ddea1ffb00c2d229c623"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who was born later, Vincenzo Lapuma or Sy Kattelson?",
+   "steps": [
+    {
+     "question": "When was Vincenzo Lapuma born?",
+     "answer": "22 January 1874",
+     "passages": [
+      "chk_8b8dac6c85ad82b9608f"
+     ]
+    },
+    {
+     "question": "When was Sy Kattelson born?",
+     "answer": "February 11, 1923",
+     "passages": [
+      "chk_c4aaa75da9088e638f48"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_8b8dac6c85ad82b9608f",
+    "chk_c4aaa75da9088e638f48"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film whose director was born first, Broadway Or Bust or Ballad Of Tara?",
+   "steps": [
+    {
+     "question": "Who directed Broadway Or Bust?",
+     "answer": "Edward Sedgwick",
+     "passages": [
+      "chk_e1258ee55077172c8831"
+     ]
+    },
+    {
+     "question": "When was Edward Sedgwick born?",
+     "answer": "November 7, 1889",
+     "passages": [
+      "chk_995b57bd65cbe5503ebe"
+     ]
+    },
+    {
+     "question": "Who directed Ballad Of Tara?",
+     "answer": "Bahram Bayzai",
+     "passages": [
+      "chk_9d0836b121a9e12af931"
+     ]
+    },
+    {
+     "question": "When was Bahram Bayzai born?",
+     "answer": "26 December 1938",
+     "passages": [
+      "chk_dbf509fa8a453d257dfc"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_9d0836b121a9e12af931",
+    "chk_e1258ee55077172c8831",
+    "chk_995b57bd65cbe5503ebe",
+    "chk_dbf509fa8a453d257dfc"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is William Ii, Count Of Flanders's paternal grandmother?",
+   "steps": [
+    {
+     "question": "Who was the father of William Ii, Count Of Flanders?",
+     "answer": "William II of Dampierre",
+     "passages": [
+      "chk_23653848bcd2df420a4b",
+      "chk_0c39080052de81f689b0"
+     ]
+    },
+    {
+     "question": "Who was the mother of William II of Dampierre?",
+     "answer": "Mathilde of Bourbon",
+     "passages": [
+      "chk_0c39080052de81f689b0"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_0c39080052de81f689b0"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where was the performer of song Whispers (Corina Song) born?",
+   "steps": [
+    {
+     "question": "Who performed the song \u201cWhispers\u201d by Corina?",
+     "answer": "Corina",
+     "passages": [
+      "chk_370dcab2b31cfcc6fe3b"
+     ]
+    },
+    {
+     "question": "Where was Corina born?",
+     "answer": "Manhattan, New York",
+     "passages": [
+      "chk_bf499c57dadb196367a2"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_bf499c57dadb196367a2"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film was released first, Kalaya Tasmai Namaha or Undercover With The Kkk?",
+   "steps": [
+    {
+     "question": "When was Kalaya Tasmai Namaha released?",
+     "answer": "2012",
+     "passages": [
+      "chk_6e5f1b7b55a116ad2306"
+     ]
+    },
+    {
+     "question": "When was Undercover With The Kkk released?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_dbf58c892aceddebc10c",
+    "chk_6e5f1b7b55a116ad2306"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When did Princess Rodam Of Kartli's husband die?",
+   "steps": [
+    {
+     "question": "Who was the husband of Princess Rodam Of Kartli?",
+     "answer": "King George VII of Imereti",
+     "passages": [
+      "chk_a23aac7fcf6df77d70c8"
+     ]
+    },
+    {
+     "question": "When did King George VII of Imereti die?",
+     "answer": "February 22, 1720",
+     "passages": [
+      "chk_4f35420a4df9465173dd"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_a23aac7fcf6df77d70c8",
+    "chk_4f35420a4df9465173dd"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is younger, Isaac P. Walker or Nakkhatra Mangala?",
+   "steps": [
+    {
+     "question": "When was Isaac P. Walker born?",
+     "answer": "November 2, 1815",
+     "passages": [
+      "chk_b9de5f16215f485046f3"
+     ]
+    },
+    {
+     "question": "When was Nakkhatra Mangala born?",
+     "answer": "4 January 1897",
+     "passages": [
+      "chk_77309903be89120a14e0"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_b9de5f16215f485046f3",
+    "chk_77309903be89120a14e0"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Do both Possession (1922 Film) and La Boum films have the directors from the same country?",
+   "steps": [
+    {
+     "question": "Who directed Possession (1922 Film)?",
+     "answer": "Louis Mercanton",
+     "passages": [
+      "chk_7d911bb5706be8a34f7e"
+     ]
+    },
+    {
+     "question": "What country is Louis Mercanton from?",
+     "answer": "Switzerland",
+     "passages": [
+      "chk_c43b607ad8b2fa9af497"
+     ]
+    },
+    {
+     "question": "Who directed La Boum?",
+     "answer": "Claude Pinoteau",
+     "passages": [
+      "chk_6844b4ff5a1bb818afa8"
+     ]
+    },
+    {
+     "question": "What country is Claude Pinoteau from?",
+     "answer": "France",
+     "passages": [
+      "chk_941bb0a0c26f1dac4581"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_7d911bb5706be8a34f7e",
+    "chk_c43b607ad8b2fa9af497",
+    "chk_6844b4ff5a1bb818afa8",
+    "chk_941bb0a0c26f1dac4581"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film came out earlier, La Marca De Satan\u00e1s or Sofia'S Last Ambulance?",
+   "steps": [
+    {
+     "question": "When was La Marca De Satan\u00e1s released?",
+     "answer": "1957",
+     "passages": [
+      "chk_7e7fc0d3c49f1cdc0ccc"
+     ]
+    },
+    {
+     "question": "When was Sofia'S Last Ambulance released?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_7e7fc0d3c49f1cdc0ccc",
+    "chk_1ccf2ea8408e271db6d2"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is younger, Denise Kandel or Bruce Robinson?",
+   "steps": [
+    {
+     "question": "How old is Denise Kandel?",
+     "answer": "93",
+     "passages": [
+      "chk_2a44fc0b74c2c29ac8bd"
+     ]
+    },
+    {
+     "question": "How old is Bruce Robinson?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_e1795f055619c4a2bc4b",
+    "chk_2a44fc0b74c2c29ac8bd"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director who is older than the other, Goopy Gyne Bagha Byne or Halloween Kills? ",
+   "steps": [
+    {
+     "question": "Who directed Goopy Gyne Bagha Byne?",
+     "answer": "Satyajit Ray",
+     "passages": [
+      "chk_89034e56d1ee8fa9ef4f"
+     ]
+    },
+    {
+     "question": "Who directed Halloween Kills?",
+     "answer": "David Gordon Green",
+     "passages": [
+      "chk_a1e1bb95ec58bece78e4"
+     ]
+    },
+    {
+     "question": "When was Satyajit Ray born?",
+     "answer": "2 May 1921",
+     "passages": [
+      "chk_882080d803aeb6315b06"
+     ]
+    },
+    {
+     "question": "When was David Gordon Green born?",
+     "answer": "April 9, 1975",
+     "passages": [
+      "chk_863ae0d4dc3a53611827"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_89034e56d1ee8fa9ef4f",
+    "chk_a1e1bb95ec58bece78e4",
+    "chk_863ae0d4dc3a53611827",
+    "chk_882080d803aeb6315b06"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where was the place of death of Sancha Of Castile, Queen Of Navarre's mother?",
+   "steps": [
+    {
+     "question": "Who was Sancha Of Castile, Queen Of Navarre's mother?",
+     "answer": "Berengaria of Barcelona",
+     "passages": [
+      "chk_e372eb82c339200e92c1"
+     ]
+    },
+    {
+     "question": "Where did Berengaria of Barcelona die?",
+     "answer": "Palencia",
+     "passages": [
+      "chk_c000914fb2a7d46971e3"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_c000914fb2a7d46971e3"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What nationality is Hypsicratea's husband?",
+   "steps": [
+    {
+     "question": "Who was Hypsicratea's husband?",
+     "answer": "Mithridates VI of Pontus",
+     "passages": [
+      "chk_700a235d8235d234854c"
+     ]
+    },
+    {
+     "question": "What nationality was Mithridates VI of Pontus?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_700a235d8235d234854c",
+    "chk_4237f2b6b6731fb2ad53"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the father of the director of film Power Of Women (Film)?",
+   "steps": [
+    {
+     "question": "Who directed Power Of Women (Film)?",
+     "answer": "Jayadevi",
+     "passages": [
+      "chk_5c290eac5253370c658e"
+     ]
+    },
+    {
+     "question": "Who is the father of Jayadevi?",
+     "answer": "Jayavarman I",
+     "passages": [
+      "chk_8ee7328c1c8ff2cec553"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_5c290eac5253370c658e",
+    "chk_8ee7328c1c8ff2cec553"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is Margaret Of Baux's father-in-law?",
+   "steps": [
+    {
+     "question": "Who was Margaret Of Baux's spouse?",
+     "answer": "Peter of Luxembourg",
+     "passages": [
+      "chk_ee0a825271f279159423"
+     ]
+    },
+    {
+     "question": "Who was Peter of Luxembourg's father?",
+     "answer": "John of Luxembourg, Lord of Beauvoir",
+     "passages": [
+      "chk_85b45bf38e38d1d5c887"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_ee0a825271f279159423",
+    "chk_85b45bf38e38d1d5c887"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which country Lucius Antonius (Grandson Of Mark Antony)'s father is from?",
+   "steps": [
+    {
+     "question": "Who was the father of Lucius Antonius (Grandson Of Mark Antony)?",
+     "answer": "Iullus Antonius",
+     "passages": [
+      "chk_cedc16203150795e12f2"
+     ]
+    },
+    {
+     "question": "What country is Iullus Antonius from?",
+     "answer": "Ancient Rome",
+     "passages": [
+      "chk_877b389a2fc98899d9a6"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_cedc16203150795e12f2",
+    "chk_877b389a2fc98899d9a6"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film whose director is younger, Forbidden Ground or Free Guy?",
+   "steps": [
+    {
+     "question": "Who directed Forbidden Ground?",
+     "answer": "Earl and Adrian Powers",
+     "passages": [
+      "chk_9664bece59cb4e8a359e"
+     ]
+    },
+    {
+     "question": "Who directed Free Guy?",
+     "answer": "Shawn Levy",
+     "passages": [
+      "chk_d591696c6e2676706889"
+     ]
+    },
+    {
+     "question": "When was Earl and Adrian Powers born?",
+     "answer": "",
+     "passages": []
+    },
+    {
+     "question": "When was Shawn Levy born?",
+     "answer": "July 23, 1968",
+     "passages": [
+      "chk_4e71660df5a179af778f"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_9664bece59cb4e8a359e",
+    "chk_4e71660df5a179af778f"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where was the place of burial of Osthryth's father?",
+   "steps": [
+    {
+     "question": "Who was Osthryth's father?",
+     "answer": "King Oswiu of Northumbria",
+     "passages": [
+      "chk_dd3fdf30894e5813d58d"
+     ]
+    },
+    {
+     "question": "Where was King Oswiu of Northumbria buried?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": []
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which magazine came out first, Entertain Magazine or Woman'S Century?",
+   "steps": [
+    {
+     "question": "When was Entertain Magazine first published?",
+     "answer": "January 2007",
+     "passages": [
+      "chk_b6feb42c778af26ac103"
+     ]
+    },
+    {
+     "question": "When was Woman'S Century first published?",
+     "answer": "1913",
+     "passages": [
+      "chk_29524f524e0e7e94be64"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_29524f524e0e7e94be64",
+    "chk_b6feb42c778af26ac103"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the stepmother of Sara Ali Khan?",
+   "steps": [
+    {
+     "question": "Who is Sara Ali Khan's stepmother?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_74ab123bfa743d4c596f",
+    "chk_a4066bb7b1bc6bb084f5"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film whose director is younger, Before The Bat'S Flight Is Done or Agar Tum Na Hote?",
+   "steps": [
+    {
+     "question": "Who directed Before The Bat'S Flight Is Done?",
+     "answer": "P\u00e9ter T\u00edm\u00e1r",
+     "passages": [
+      "chk_533a7499eb47d43cc15e"
+     ]
+    },
+    {
+     "question": "Who directed Agar Tum Na Hote?",
+     "answer": "Lekh Tandon",
+     "passages": [
+      "chk_a1c72627a017e0f0949e"
+     ]
+    },
+    {
+     "question": "When was the director of Before The Bat'S Flight Is Done born?",
+     "answer": "19 December 1950",
+     "passages": [
+      "chk_d958574ccfde7b845611"
+     ]
+    },
+    {
+     "question": "When was the director of Agar Tum Na Hote born?",
+     "answer": "13 February 1929",
+     "passages": [
+      "chk_aa54f347816206831a28"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_d958574ccfde7b845611",
+    "chk_aa54f347816206831a28",
+    "chk_533a7499eb47d43cc15e",
+    "chk_a1c72627a017e0f0949e"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film was released earlier, Powerful: Energy For Everyone or Scaregivers?",
+   "steps": [
+    {
+     "question": "When was Powerful: Energy For Everyone released?",
+     "answer": "2010",
+     "passages": [
+      "chk_8a1f81ce707425910fa2"
+     ]
+    },
+    {
+     "question": "When was Scaregivers released?",
+     "answer": "2008",
+     "passages": [
+      "chk_3544e22e216ed19c46ce"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_3544e22e216ed19c46ce",
+    "chk_8a1f81ce707425910fa2"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Does Leslie Pietrzyk have the same nationality as Marianne Wiggins?",
+   "steps": [
+    {
+     "question": "What is Leslie Pietrzyk's nationality?",
+     "answer": "American",
+     "passages": [
+      "chk_f180e57628d08ccc2265"
+     ]
+    },
+    {
+     "question": "What is Marianne Wiggins's nationality?",
+     "answer": "American",
+     "passages": [
+      "chk_c54daee04b341e02d56a"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_f180e57628d08ccc2265",
+    "chk_c54daee04b341e02d56a"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is Marie Z\u00e9phyrine Of France's paternal grandmother?",
+   "steps": [
+    {
+     "question": "Who was Marie Z\u00e9phyrine Of France's father?",
+     "answer": "Louis, Dauphin of France",
+     "passages": [
+      "chk_8712871f1b12dc7a205d"
+     ]
+    },
+    {
+     "question": "Who was Louis, Dauphin of France's mother?",
+     "answer": "Marie Leszczy\u0144ska",
+     "passages": [
+      "chk_6343552bdc0651e532b0"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_8712871f1b12dc7a205d",
+    "chk_6343552bdc0651e532b0",
+    "chk_befab0ac34f4b191835d"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the paternal grandfather of Anna Dorothea, Abbess Of Quedlinburg?",
+   "steps": [
+    {
+     "question": "Who was the father of Anna Dorothea, Abbess Of Quedlinburg?",
+     "answer": "John Ernest II, Duke of Saxe-Weimar",
+     "passages": [
+      "chk_55425f0cd562ab174b98"
+     ]
+    },
+    {
+     "question": "Who was the father of John Ernest II, Duke of Saxe-Weimar?",
+     "answer": "William, Duke of Saxe-Weimar",
+     "passages": [
+      "chk_eabd170e1771a923dd20"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_55425f0cd562ab174b98",
+    "chk_eabd170e1771a923dd20"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When did Conall Mac Comgaill's father die?",
+   "steps": [
+    {
+     "question": "Who was Conall Mac Comgaill's father?",
+     "answer": "Comgall mac Domangairt",
+     "passages": [
+      "chk_536dd8088f70679de45a"
+     ]
+    },
+    {
+     "question": "When did Comgall mac Domangairt die?",
+     "answer": "538, 542 and 545",
+     "passages": [
+      "chk_cb04836da8cfe2ef11cc"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_cb04836da8cfe2ef11cc"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the spouse of the director of film The Glass Boat?",
+   "steps": [
+    {
+     "question": "Who directed the film The Glass Boat?",
+     "answer": "Constantin J. David and Jacqueline Milliet",
+     "passages": [
+      "chk_ac5e06834f2221d492b5"
+     ]
+    },
+    {
+     "question": "Who is the spouse of Constantin J. David and Jacqueline Milliet?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_ac5e06834f2221d492b5",
+    "chk_7941e76ded74ba0e86d3"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is younger, Jan Britstra or Leonas Mil\u010dius?",
+   "steps": [
+    {
+     "question": "When was Jan Britstra born?",
+     "answer": "10 April 1905",
+     "passages": [
+      "chk_d75def892d6817443a1a"
+     ]
+    },
+    {
+     "question": "When was Leonas Mil\u010dius born?",
+     "answer": "December 11, 1942",
+     "passages": [
+      "chk_a690456ed150fc57fb80"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_a690456ed150fc57fb80",
+    "chk_d75def892d6817443a1a"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where was the place of death of Humphrey Stafford, Earl Of Stafford's father?",
+   "steps": [
+    {
+     "question": "Who was Humphrey Stafford, Earl Of Stafford's father?",
+     "answer": "Humphrey Stafford, 1st Duke of Buckingham",
+     "passages": [
+      "chk_0d6058908fea4d4b4038"
+     ]
+    },
+    {
+     "question": "Where did Humphrey Stafford, 1st Duke of Buckingham die?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": []
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Do Walfredo Reyes Jr. and Zac Dysert have the same nationality?",
+   "steps": [
+    {
+     "question": "What is Walfredo Reyes Jr.'s nationality?",
+     "answer": "Cuban American",
+     "passages": [
+      "chk_f337df69f2cfac4e009c"
+     ]
+    },
+    {
+     "question": "What is Zac Dysert's nationality?",
+     "answer": "American",
+     "passages": [
+      "chk_0f7fceae050d373575b0"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_f337df69f2cfac4e009c",
+    "chk_0f7fceae050d373575b0"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which country Al-Mu'Tasim's father is from?",
+   "steps": [
+    {
+     "question": "Who was Al-Mu'Tasim's father?",
+     "answer": "Harun al-Rashid",
+     "passages": [
+      "chk_172588e0c6fc83ea9554"
+     ]
+    },
+    {
+     "question": "What country was Harun al-Rashid from?",
+     "answer": "Iraq",
+     "passages": [
+      "chk_d5e2237ff94c3a4ec1c3"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_172588e0c6fc83ea9554",
+    "chk_d5e2237ff94c3a4ec1c3"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who did Joan Ramon Ii, Count Of Cardona marry?",
+   "steps": [
+    {
+     "question": "Who did Joan Ramon Ii, Count Of Cardona marry?",
+     "answer": "Joana de Prades",
+     "passages": [
+      "chk_b62ef85feb15aab9991f"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_0a925449a3835e39f557"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director born earlier, The Planet Of Junior Brown or A Yank In The R.A.F.?",
+   "steps": [
+    {
+     "question": "When was the director of The Planet Of Junior Brown born?",
+     "answer": "",
+     "passages": []
+    },
+    {
+     "question": "When was the director of A Yank In The R.A.F. born?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": []
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where does Louisa Charlotte Tyndall's husband work at?",
+   "steps": [
+    {
+     "question": "Who was Louisa Charlotte Tyndall's husband?",
+     "answer": "John Tyndall",
+     "passages": [
+      "chk_ca15dda632520e810bfa"
+     ]
+    },
+    {
+     "question": "Where does John Tyndall work?",
+     "answer": "the Royal Institution of Great Britain in London",
+     "passages": [
+      "chk_a97903bdc3035ef0a272"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_a97903bdc3035ef0a272"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the father-in-law of Ermengarde Of Hesbaye?",
+   "steps": [
+    {
+     "question": "Who was Ermengarde Of Hesbaye's husband?",
+     "answer": "Louis the Pious",
+     "passages": [
+      "chk_9a71df68d962abb69a22"
+     ]
+    },
+    {
+     "question": "Who was the father of Louis the Pious?",
+     "answer": "Charlemagne",
+     "passages": [
+      "chk_2f3175aebf3449affc38"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_9a71df68d962abb69a22",
+    "chk_2f3175aebf3449affc38"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film was released earlier, Dreamville Presents: Revenge or One More Time With Feeling?",
+   "steps": [
+    {
+     "question": "When was Dreamville Presents: Revenge released?",
+     "answer": "July 2, 2019",
+     "passages": [
+      "chk_79b3d855ff68a3a1a78d"
+     ]
+    },
+    {
+     "question": "When was One More Time With Feeling released?",
+     "answer": "2016",
+     "passages": [
+      "chk_49f53cb92acbb9cf112e"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_49f53cb92acbb9cf112e",
+    "chk_79b3d855ff68a3a1a78d"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director born first, Mutiny (1952 Film) or The Eagle'S Feather?",
+   "steps": [
+    {
+     "question": "Who directed Mutiny (1952 Film)?",
+     "answer": "Edward Dmytryk",
+     "passages": [
+      "chk_caf4ea025e15ed7ff7bd"
+     ]
+    },
+    {
+     "question": "Who directed The Eagle'S Feather?",
+     "answer": "Edward Sloman",
+     "passages": [
+      "chk_0bff5eccf37ff104266c"
+     ]
+    },
+    {
+     "question": "When was Edward Dmytryk born?",
+     "answer": "September 4, 1908",
+     "passages": [
+      "chk_8c8af0c58e87cde9659a"
+     ]
+    },
+    {
+     "question": "When was Edward Sloman born?",
+     "answer": "19 July 1886",
+     "passages": [
+      "chk_7aa537858d53e8098d91"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_7aa537858d53e8098d91",
+    "chk_8c8af0c58e87cde9659a",
+    "chk_0bff5eccf37ff104266c",
+    "chk_caf4ea025e15ed7ff7bd"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Do both films The Umbrella Coup and The Cow And I have the directors that share the same nationality?",
+   "steps": [
+    {
+     "question": "Who directed The Umbrella Coup?",
+     "answer": "G\u00e9rard Oury",
+     "passages": [
+      "chk_61913e2f86c91f295c71"
+     ]
+    },
+    {
+     "question": "Who directed The Cow And I?",
+     "answer": "Henri Verneuil",
+     "passages": [
+      "chk_9f0b4bb8c06d969d115a"
+     ]
+    },
+    {
+     "question": "What is the nationality of G\u00e9rard Oury?",
+     "answer": "French",
+     "passages": [
+      "chk_62a1191f646064513306"
+     ]
+    },
+    {
+     "question": "What is the nationality of Henri Verneuil?",
+     "answer": "French-Armenian",
+     "passages": [
+      "chk_a43f1ae4693efb14603e"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_61913e2f86c91f295c71",
+    "chk_9f0b4bb8c06d969d115a",
+    "chk_62a1191f646064513306",
+    "chk_a43f1ae4693efb14603e"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director who died later, Hotel Paradis or Devil'S Doorway?",
+   "steps": [
+    {
+     "question": "Who directed Hotel Paradis?",
+     "answer": "George Schn\u00e9evoigt",
+     "passages": [
+      "chk_31a1fddba0e0b53a8641"
+     ]
+    },
+    {
+     "question": "Who directed Devil'S Doorway?",
+     "answer": "Anthony Mann",
+     "passages": [
+      "chk_fd074db4f4f3021580c4"
+     ]
+    },
+    {
+     "question": "When did George Schn\u00e9evoigt die?",
+     "answer": "6 February 1961",
+     "passages": [
+      "chk_a4382a97250762508ed6"
+     ]
+    },
+    {
+     "question": "When did Anthony Mann die?",
+     "answer": "April 29, 1967",
+     "passages": [
+      "chk_3312744a80ffe205fdfb"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_3312744a80ffe205fdfb",
+    "chk_a4382a97250762508ed6",
+    "chk_fd074db4f4f3021580c4",
+    "chk_31a1fddba0e0b53a8641"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the father of the director of film Duniya Meri Jeb Mein?",
+   "steps": [
+    {
+     "question": "Who directed film Duniya Meri Jeb Mein?",
+     "answer": "Tinnu Anand",
+     "passages": [
+      "chk_d8f531d1f33ca5d68baa"
+     ]
+    },
+    {
+     "question": "Who is the father of Tinnu Anand?",
+     "answer": "Inder Raj Anand",
+     "passages": [
+      "chk_8b867150ce174e0602e3"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_d8f531d1f33ca5d68baa",
+    "chk_8b867150ce174e0602e3"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the paternal grandmother of Sigrid Of Sweden (1566\u20131633)?",
+   "steps": [
+    {
+     "question": "Who was the father of Sigrid Of Sweden (1566\u20131633)?",
+     "answer": "King Eric XIV of Sweden",
+     "passages": [
+      "chk_2d1de67b224d7284cdda"
+     ]
+    },
+    {
+     "question": "Who was the mother of King Eric XIV of Sweden?",
+     "answer": "Catherine of Saxe-Lauenburg",
+     "passages": [
+      "chk_58b4651c4b837c5b1f05"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_2d1de67b224d7284cdda",
+    "chk_58b4651c4b837c5b1f05"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Do both films A Trial In Prague and Three Strangers have the directors that share the same nationality?",
+   "steps": [
+    {
+     "question": "Who directed A Trial In Prague?",
+     "answer": "Zuzana Justman",
+     "passages": [
+      "chk_f75d64857b31fa869b56"
+     ]
+    },
+    {
+     "question": "Who directed Three Strangers?",
+     "answer": "Jean Negulesco",
+     "passages": [
+      "chk_3edf54896d259d12843e"
+     ]
+    },
+    {
+     "question": "What is the nationality of Zuzana Justman?",
+     "answer": "Czech-American",
+     "passages": [
+      "chk_cd7014a19c9bc1c8c2d5"
+     ]
+    },
+    {
+     "question": "What is the nationality of Jean Negulesco?",
+     "answer": "Romanian-American",
+     "passages": [
+      "chk_1c61fd0949034b67e470"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_f75d64857b31fa869b56",
+    "chk_cd7014a19c9bc1c8c2d5",
+    "chk_3edf54896d259d12843e",
+    "chk_1c61fd0949034b67e470"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where was the wife of Adam W\u0142odek born?",
+   "steps": [
+    {
+     "question": "Who was the wife of Adam W\u0142odek?",
+     "answer": "Wis\u0142awa Szymborska",
+     "passages": [
+      "chk_9441201260c11fcff5ff"
+     ]
+    },
+    {
+     "question": "Where was Wis\u0142awa Szymborska born?",
+     "answer": "Prowent",
+     "passages": [
+      "chk_43a0cf85b64ee8391845"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_9441201260c11fcff5ff",
+    "chk_43a0cf85b64ee8391845"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film was released first, Ryan'S Daughter or A Day At The Museum?",
+   "steps": [
+    {
+     "question": "When was Ryan'S Daughter released?",
+     "answer": "1970",
+     "passages": [
+      "chk_8c8f940099bf88551047"
+     ]
+    },
+    {
+     "question": "When was A Day At The Museum released?",
+     "answer": "2008",
+     "passages": [
+      "chk_30f64c733bf2815976e2"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_8c8f940099bf88551047",
+    "chk_30f64c733bf2815976e2"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is Karl Von Habsburg's paternal grandmother?",
+   "steps": [
+    {
+     "question": "Who is Karl Von Habsburg's father?",
+     "answer": "Archduke Otto von Habsburg",
+     "passages": [
+      "chk_e005fced2bcdc64fb289"
+     ]
+    },
+    {
+     "question": "Who is Archduke Otto von Habsburg's mother?",
+     "answer": "Zita of Bourbon-Parma",
+     "passages": [
+      "chk_9ac9b249bca63fe364b9"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_e005fced2bcdc64fb289",
+    "chk_9ac9b249bca63fe364b9"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which country Thomas Lyon-Bowes, Lord Glamis's father is from?",
+   "steps": [
+    {
+     "question": "Who was Thomas Lyon-Bowes, Lord Glamis's father?",
+     "answer": "Thomas Lyon-Bowes, 11th Earl of Strathmore and Kinghorne",
+     "passages": [
+      "chk_884e8f48bd5d105f3c24"
+     ]
+    },
+    {
+     "question": "Which country was Thomas Lyon-Bowes, 11th Earl of Strathmore and Kinghorne from?",
+     "answer": "Scottish",
+     "passages": [
+      "chk_9f8a5e7e1e9493c8ba1c"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_884e8f48bd5d105f3c24",
+    "chk_9f8a5e7e1e9493c8ba1c"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film was released more recently, An Empress And The Warriors or Die Screaming, Marianne?",
+   "steps": [
+    {
+     "question": "When was An Empress And The Warriors released?",
+     "answer": "2008",
+     "passages": [
+      "chk_1dd0ae98a4f3fe0eed98"
+     ]
+    },
+    {
+     "question": "When was Die Screaming, Marianne released?",
+     "answer": "1971",
+     "passages": [
+      "chk_aa6a3ebffbb4ab7af4ac"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_1dd0ae98a4f3fe0eed98",
+    "chk_aa6a3ebffbb4ab7af4ac"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director born later, Diary Of A Maniac or Return Of The Hero?",
+   "steps": [
+    {
+     "question": "Who directed Diary Of A Maniac?",
+     "answer": "Marco Ferreri",
+     "passages": [
+      "chk_66d1df86396131d9384f"
+     ]
+    },
+    {
+     "question": "Who directed Return Of The Hero?",
+     "answer": "Laurent Tirard",
+     "passages": [
+      "chk_3f08c341a67e6e879922"
+     ]
+    },
+    {
+     "question": "When was Marco Ferreri born?",
+     "answer": "11 May 1928",
+     "passages": [
+      "chk_4536587d25dab9dde13f"
+     ]
+    },
+    {
+     "question": "When was Laurent Tirard born?",
+     "answer": "18 February 1967",
+     "passages": [
+      "chk_c35eaf25f9918a1c8fb9"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_66d1df86396131d9384f",
+    "chk_4536587d25dab9dde13f",
+    "chk_3f08c341a67e6e879922",
+    "chk_c35eaf25f9918a1c8fb9"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director died later, Dahleez or The Lights Of Buenos Aires?",
+   "steps": [
+    {
+     "question": "Who directed Dahleez?",
+     "answer": "Ravi Chopra",
+     "passages": [
+      "chk_1600fd252d6da693336a"
+     ]
+    },
+    {
+     "question": "Who directed The Lights Of Buenos Aires?",
+     "answer": "Adelqui Millar",
+     "passages": [
+      "chk_d61cc70e25c128ef1839"
+     ]
+    },
+    {
+     "question": "Which of Ravi Chopra and Adelqui Millar died later?",
+     "answer": "Ravi Chopra",
+     "passages": [
+      "chk_f07919bcee389071ccde",
+      "chk_903203ba64fbccf1e9c6"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_d61cc70e25c128ef1839",
+    "chk_903203ba64fbccf1e9c6",
+    "chk_1600fd252d6da693336a",
+    "chk_f07919bcee389071ccde"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where was the husband of Ting-Xing Ye born?",
+   "steps": [
+    {
+     "question": "Who is the husband of Ting-Xing Ye?",
+     "answer": "William E. Bell",
+     "passages": [
+      "chk_9805b2a1822b4985192e"
+     ]
+    },
+    {
+     "question": "Where was William E. Bell born?",
+     "answer": "Toronto, Ontario",
+     "passages": [
+      "chk_3da4ad254db0b74ea76f"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_9805b2a1822b4985192e",
+    "chk_3da4ad254db0b74ea76f"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where was the composer of song By The Beautiful Sea (Song) born?",
+   "steps": [
+    {
+     "question": "Who composed \"By The Beautiful Sea (Song)\"?",
+     "answer": "Harry Carroll",
+     "passages": [
+      "chk_e3989823d48d126b1cee"
+     ]
+    },
+    {
+     "question": "Where was Harry Carroll born?",
+     "answer": "Atlantic City, New Jersey",
+     "passages": [
+      "chk_5c1eb0f5e1f621c3bd1f"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_e3989823d48d126b1cee",
+    "chk_5c1eb0f5e1f621c3bd1f"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What is the place of birth of the director of film The Trail Of The Lonesome Pine (1923 Film)?",
+   "steps": [
+    {
+     "question": "Who directed The Trail Of The Lonesome Pine (1923 Film)?",
+     "answer": "Charles Maigne",
+     "passages": [
+      "chk_49e589e9ffeac8292aec"
+     ]
+    },
+    {
+     "question": "Where was Charles Maigne born?",
+     "answer": "Richmond, Virginia",
+     "passages": [
+      "chk_d69b5e3be8dfbec615f2"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_49e589e9ffeac8292aec",
+    "chk_d69b5e3be8dfbec615f2"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who died first, Thomas Valentine Cooper or John Ellis Roosevelt?",
+   "steps": [
+    {
+     "question": "When did Thomas Valentine Cooper die?",
+     "answer": "December 19, 1909",
+     "passages": [
+      "chk_06cef72905b386371a2d"
+     ]
+    },
+    {
+     "question": "When did John Ellis Roosevelt die?",
+     "answer": "March 9, 1939",
+     "passages": [
+      "chk_c017061f0186ba2d897d"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_06cef72905b386371a2d",
+    "chk_c017061f0186ba2d897d"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where was the place of death of Edsel Ford's father?",
+   "steps": [
+    {
+     "question": "Who was Edsel Ford's father?",
+     "answer": "Henry Ford",
+     "passages": [
+      "chk_805f5d8a3b32e19abca1"
+     ]
+    },
+    {
+     "question": "Where did Henry Ford die?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": []
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film came out earlier, A Jester'S Tale or Ang Kwento Ni Mabuti?",
+   "steps": [
+    {
+     "question": "When was A Jester'S Tale released?",
+     "answer": "1964",
+     "passages": [
+      "chk_84a0ed4b0a358cf0dcad"
+     ]
+    },
+    {
+     "question": "When was Ang Kwento Ni Mabuti released?",
+     "answer": "2013",
+     "passages": [
+      "chk_1ef45c007acc5687ff54"
+     ]
+    },
+    {
+     "question": "Which film was released earlier, 1964 or 2013?",
+     "answer": "Romeo and Juliet",
+     "passages": [
+      "chk_3ef8ff73c422d86d53df"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_84a0ed4b0a358cf0dcad",
+    "chk_1ef45c007acc5687ff54"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director who was born later, The Sleeping City or The Lawful Cheater?",
+   "steps": [
+    {
+     "question": "Who directed The Sleeping City?",
+     "answer": "George Sherman",
+     "passages": [
+      "chk_1f1bc0a5b253b3d9fd88"
+     ]
+    },
+    {
+     "question": "Who directed The Lawful Cheater?",
+     "answer": "O\u2019Connor",
+     "passages": [
+      "chk_070c157b7ebb6becc301"
+     ]
+    },
+    {
+     "question": "Which of George Sherman and O\u2019Connor was born later?",
+     "answer": "George Sherman",
+     "passages": [
+      "chk_c5b50315c8f06d0b3208",
+      "chk_5ab59247135f9037b223"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_1f1bc0a5b253b3d9fd88",
+    "chk_c5b50315c8f06d0b3208",
+    "chk_070c157b7ebb6becc301",
+    "chk_5ab59247135f9037b223"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which country the director of film La Yuma is from?",
+   "steps": [
+    {
+     "question": "Who directed film La Yuma?",
+     "answer": "Florence Jaugey",
+     "passages": [
+      "chk_f0161e7c34cbc7bee91a"
+     ]
+    },
+    {
+     "question": "What country is Florence Jaugey from?",
+     "answer": "French",
+     "passages": [
+      "chk_0cb51c18b4d1ccfc226d"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_f0161e7c34cbc7bee91a",
+    "chk_0cb51c18b4d1ccfc226d"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Are both mountains, Allqamari and Juch'Uy Llallawa, located in the same country?",
+   "steps": [
+    {
+     "question": "What country is Allqamari located in?",
+     "answer": "Bolivia",
+     "passages": [
+      "chk_bddaf047f8e462ea7624"
+     ]
+    },
+    {
+     "question": "What country is Juch'Uy Llallawa located in?",
+     "answer": "Bolivia",
+     "passages": [
+      "chk_9e018c4d22947b505141"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_9e018c4d22947b505141",
+    "chk_bddaf047f8e462ea7624"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is Archduchess Maria Antonia Of Austria (1899\u20131977)'s maternal grandfather?",
+   "steps": [
+    {
+     "question": "Who was the mother of Archduchess Maria Antonia Of Austria (1899\u20131977)?",
+     "answer": "Infanta Blanca of Spain",
+     "passages": [
+      "chk_ceec465c3745a0dedf21"
+     ]
+    },
+    {
+     "question": "Who was the father of Infanta Blanca of Spain?",
+     "answer": "Carlos, Duke of Madrid",
+     "passages": [
+      "chk_c145b551e660562cda06"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_ceec465c3745a0dedf21",
+    "chk_c145b551e660562cda06"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which album was released first, Don'T Freak Me Out or Love & War (Barlowgirl Album)?",
+   "steps": [
+    {
+     "question": "When was Don'T Freak Me Out released?",
+     "answer": "1972",
+     "passages": [
+      "chk_bc9e6dc3194a463af163"
+     ]
+    },
+    {
+     "question": "When was Love & War (Barlowgirl Album) released?",
+     "answer": "September 8, 2009",
+     "passages": [
+      "chk_0de05bace5d384e3bd1a"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_bc9e6dc3194a463af163",
+    "chk_0de05bace5d384e3bd1a"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Was Ausaf Ali or Steven Perry born first?",
+   "steps": [
+    {
+     "question": "When was Ausaf Ali born?",
+     "answer": "11 May 1982",
+     "passages": [
+      "chk_343f2cf9c46fad2286d5"
+     ]
+    },
+    {
+     "question": "When was Steven Perry born?",
+     "answer": "September 7, 1988",
+     "passages": [
+      "chk_8d4c22a8c5cb6be40582"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_343f2cf9c46fad2286d5",
+    "chk_8d4c22a8c5cb6be40582"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the father of the director of film Summer Skin (Film)?",
+   "steps": [
+    {
+     "question": "Who directed Summer Skin (Film)?",
+     "answer": "Leopoldo Torre Nilsson",
+     "passages": [
+      "chk_ba912d376f6a59617592"
+     ]
+    },
+    {
+     "question": "Who is the father of Leopoldo Torre Nilsson?",
+     "answer": "Leopoldo Torres R\u00edos",
+     "passages": [
+      "chk_b05159b1061fc8fe98b3"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_ba912d376f6a59617592",
+    "chk_b05159b1061fc8fe98b3"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director who is older, A Better Tomorrow Iii: Love & Death In Saigon or Har Dil Jo Pyar Karega?",
+   "steps": [
+    {
+     "question": "Who directed A Better Tomorrow Iii: Love & Death In Saigon?",
+     "answer": "Tsui Hark",
+     "passages": [
+      "chk_59ee572a63d1c7892e8d"
+     ]
+    },
+    {
+     "question": "Who directed Har Dil Jo Pyar Karega?",
+     "answer": "Raj Kanwar",
+     "passages": [
+      "chk_352c335aef49751116e0"
+     ]
+    },
+    {
+     "question": "Which of Tsui Hark and Raj Kanwar is older?",
+     "answer": "Tsui Hark",
+     "passages": [
+      "chk_83c95033e7097acbc78a"
+     ]
+    },
+    {
+     "question": "Which film was directed by Tsui Hark?",
+     "answer": "A Better Tomorrow III: Love & Death in Saigon",
+     "passages": [
+      "chk_59ee572a63d1c7892e8d"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_59ee572a63d1c7892e8d",
+    "chk_83c95033e7097acbc78a",
+    "chk_352c335aef49751116e0",
+    "chk_bc28030ba7a0d12cadca"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film was released earlier, Flash Gordon Conquers The Universe or Siti Noerbaja?",
+   "steps": [
+    {
+     "question": "When was Flash Gordon Conquers The Universe released?",
+     "answer": "1940",
+     "passages": [
+      "chk_63f2cb753b2f9a2b4014"
+     ]
+    },
+    {
+     "question": "When was Siti Noerbaja released?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_63f2cb753b2f9a2b4014",
+    "chk_9b0f2097f30bad582966"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who was born first out of C. Maurice Patterson and Maj-Briht Bergstr\u00f6m-Walan?",
+   "steps": [
+    {
+     "question": "When was C. Maurice Patterson born?",
+     "answer": "24 December 1913",
+     "passages": [
+      "chk_08238af04f15ba5ecc59"
+     ]
+    },
+    {
+     "question": "When was Maj-Briht Bergstr\u00f6m-Walan born?",
+     "answer": "17 November 1924",
+     "passages": [
+      "chk_f35016e24266a2604a1f"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_08238af04f15ba5ecc59",
+    "chk_f35016e24266a2604a1f"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director who died later, Majhli Didi or Dream Of The Rhine?",
+   "steps": [
+    {
+     "question": "Who directed Majhli Didi?",
+     "answer": "Hrishikesh Mukherjee",
+     "passages": [
+      "chk_9fadd9e028d7d4f2eb41"
+     ]
+    },
+    {
+     "question": "Who directed Dream Of The Rhine?",
+     "answer": "Herbert Selpin",
+     "passages": [
+      "chk_24a0a908236d3edc4a08"
+     ]
+    },
+    {
+     "question": "When did Hrishikesh Mukherjee die?",
+     "answer": "27 August 2006",
+     "passages": [
+      "chk_a1d22093b04b4d5136c9"
+     ]
+    },
+    {
+     "question": "When did Herbert Selpin die?",
+     "answer": "1 August 1942",
+     "passages": [
+      "chk_52a252e69fd555a29e87"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_a1d22093b04b4d5136c9",
+    "chk_52a252e69fd555a29e87",
+    "chk_9fadd9e028d7d4f2eb41",
+    "chk_24a0a908236d3edc4a08"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Which film has the director who was born later, Tarzan'S Hidden Jungle or The Brink'S Job?",
+   "steps": [
+    {
+     "question": "When was the director of Tarzan'S Hidden Jungle born?",
+     "answer": "",
+     "passages": []
+    },
+    {
+     "question": "When was the director of The Brink'S Job born?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_a19bb69da6a8cb101ccc",
+    "chk_11b78b64c9ba4b3a313f"
+   ]
+  }
+ ]
+}

@@ -346,3 +346,56 @@ no call failed.
 
 **Limits:** one dataset, 100 check questions, one model. E9 makes several model calls per question against the
 control's one, so it buys its gain with more compute. Retrieval only; answers are not scored.
+
+## Run 11 — graph ablation of question splitting, MuSiQue (2026-12-12)
+
+Same systems with every graph component off (`NO_GRAPH`: no anchors, PPR, paths, pins or completeness). The steps never
+use the graph, so E8 could be compared on all 300 questions from cached replies (₹0); E9 on design questions 0–49.
+
+| system | n | R@2 | R@5 | MRR | R@2000fill | ctx_recall | irrelevant |
+|---|---|---|---|---|---|---|---|
+| E8 graph on | 300 | 0.486 | 0.722 | 0.812 | 0.828 | **0.731** | 0.535 |
+| E8g graph off | 300 | **0.609** | 0.728 | **0.907** | 0.830 | 0.707 | **0.462** |
+| E9 graph on | 50 | 0.625 | 0.783 | 0.905 | 0.862 | 0.763 | 0.247 |
+| E9g graph off | 50 | 0.677 | 0.798 | **0.977** | 0.862 | 0.748 | **0.166** |
+
+Graph on minus off, E8: R@2 −0.124 [−0.152, −0.095], MRR −0.095 [−0.127, −0.065], R@5 −0.006 (n.s.), ctx_recall +0.025
+[+0.014, +0.037].
+
+## Runs 12–13 — E8/E9 on HotpotQA and 2Wiki, 100 questions each (2026-12-12)
+
+Design frozen on MuSiQue; nothing tuned here. HotpotQA 200–299 was unused before. 2Wiki 100–199 is dev data on which E7
+had been checked, so it favours E7. E9g (run 13) was added after seeing run 12, with no settings changed.
+
+| dataset | system | R@2 | R@5 | AR@5 | MRR | ctx_recall | irrelevant | tokens |
+|---|---|---|---|---|---|---|---|---|
+| HotpotQA | vector | 0.650 | 0.820 | 0.64 | 0.946 | 0.915 | 0.885 | 1492 |
+| | hybrid | 0.610 | 0.840 | 0.69 | 0.917 | 0.930 | 0.879 | 1473 |
+| | E7 hops | 0.555 | 0.825 | 0.67 | 0.827 | **0.950** | 0.869 | 1478 |
+| | E0p control | 0.895 | 0.925 | 0.86 | **0.984** | 0.870 | 0.045 | 189 |
+| | E8 / E8g | 0.735 / 0.845 | 0.945 / 0.945 | 0.90 / 0.90 | 0.923 / 0.962 | 0.940 / 0.905 | 0.501 / 0.367 | 436 / 322 |
+| | E9 | 0.875 | **0.965** | **0.94** | 0.975 | **0.950** | 0.153 | 250 |
+| | **E9g** | **0.930** | **0.965** | **0.94** | 0.979 | 0.915 | **0.043** | 192 |
+| 2Wiki | vector | 0.618 | 0.695 | 0.39 | 0.963 | 0.760 | 0.834 | 1539 |
+| | hybrid | 0.650 | 0.710 | 0.41 | 0.947 | 0.753 | 0.821 | 1409 |
+| | E7 hops | 0.683 | 0.865 | 0.71 | 0.962 | 0.875 | 0.552 | 851 |
+| | E0p control | 0.730 | 0.770 | 0.51 | 0.978 | 0.748 | 0.154 | 462 |
+| | E8 / E8g | 0.818 / 0.833 | 0.940 / 0.950 | 0.86 / 0.88 | 0.992 / 1.000 | 0.935 / 0.935 | 0.246 / 0.248 | 459 / 437 |
+| | E9 | 0.833 | 0.950 | 0.89 | **1.000** | **0.953** | 0.039 | 345 |
+| | **E9g** | **0.843** | **0.960** | **0.91** | 0.995 | **0.953** | **0.029** | 332 |
+
+Paired bootstrap, R@5: E9 vs control +0.040 [+0.010, +0.075] (HotpotQA), +0.180 [+0.135, +0.228] (2Wiki); E9 vs E7 +0.140
+[+0.095, +0.190] and +0.085 [+0.040, +0.133]. E9g vs E9 on HotpotQA: R@2 +0.055 [+0.020, +0.090], irrelevant −0.110 [−0.150,
+−0.074], R@5 0.000, ctx_recall −0.035 [−0.065, −0.010]; on 2Wiki no significant difference.
+
+**Findings (runs 10–13)**
+1. Step-by-step adaptive retrieval with a final pick has the best R@5 on all three datasets and beats a same-model control
+   on each. The margin is small on HotpotQA, where one pick over hybrid results is nearly enough.
+2. **The central hypothesis holds for "query-aware, adaptive" but not for "graph".** With splitting on, the co-mention graph
+   gives no recall gain anywhere and hurts top ranking on MuSiQue and HotpotQA. Its only gain is slightly more gold in the
+   selected context (about +0.03 on MuSiQue and HotpotQA), paid for with more irrelevant text.
+3. This concerns the cheap graph (pattern extraction and co-mentions). A graph of LLM-extracted relations is untested.
+
+**Cost:** ₹17.93 of a separate ₹20 cap (estimate from token counts); ₹24.53 of the earlier ₹25.
+**Limits:** 100 questions per dataset, one model, public datasets the model may have seen in training. Retrieval only.
+E9 latencies reported in runs 12–13 reuse cached steps; uncached is roughly 7–9 s.

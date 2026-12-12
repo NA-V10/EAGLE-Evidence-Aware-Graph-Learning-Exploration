@@ -54,6 +54,9 @@ LEGACY = {"score_weights": {"hybrid": 0.35, "ppr": 0.35, "expansion": 0.3, "one_
           "max_rounds": 3}
 SPLIT = "E8_question_splitting"
 SPLIT_PICK = "E9_splitting_final_pick"  # E8, then the model orders the top passages for the whole question
+# ablations: the same two systems with every graph component off (the steps themselves never use the graph)
+SPLIT_NG, SPLIT_PICK_NG = "E8g_splitting_no_graph", "E9g_splitting_final_pick_no_graph"
+NO_GRAPH = AERFlags(False, False, False, False, False, False, use_hops=False)
 PICK = "E0p_hybrid_llm_pick"  # control: same model reads the top 20 hybrid passages, no question splitting
 PICK_DEPTH = 20
 SAME_BUDGET = "E0b_hybrid_E7_budget"  # control: hybrid cut, per query, to the tokens E7 used
@@ -110,9 +113,10 @@ class Experiment:
 
         if self.splitter is not None:
             def split(q: str, name: str = SPLIT):
-                n_pick = self.kb.config.split_pick if name == SPLIT_PICK else 0
+                n_pick = self.kb.config.split_pick if name in (SPLIT_PICK, SPLIT_PICK_NG) else 0
                 cfg = self.kb.config.model_copy(update={"split_pick": n_pick})
-                r = AdaptiveEvidenceRetriever(self.kb, splitter=self.splitter, config=cfg).retrieve(q)
+                flags = NO_GRAPH if name in (SPLIT_NG, SPLIT_PICK_NG) else AERFlags()
+                r = AdaptiveEvidenceRetriever(self.kb, splitter=self.splitter, config=cfg, flags=flags).retrieve(q)
                 self.split_log.append({"system": name, "question": q, **next(t for t in r.trace if t["stage"] == "question_splitting")})
                 if str(self.split_log[-1].get("fallback", "")).startswith("budget"):
                     # a run that silently switched to plain AER halfway would report a meaningless average
@@ -134,7 +138,8 @@ class Experiment:
                 return (ranked[:len(chosen)] or ranked[:n]), ranked, False
             out[PICK] = pick
             out[SPLIT] = split
-            out[SPLIT_PICK] = lambda q: split(q, SPLIT_PICK)
+            for name in (SPLIT_NG, SPLIT_PICK, SPLIT_PICK_NG):
+                out[name] = lambda q, name=name: split(q, name)
 
         def hybrid_same_budget(q: str):
             budget = sum(t for _, t in out["E7_hops"](q)[0])
@@ -150,7 +155,7 @@ class Experiment:
         return out
 
     def run(self, queries: list[BenchQuery], budgets=(1000, 2000), only: list[str] | None = None,
-            baselines: tuple[str, ...] = ("E0_vector", PICK, SPLIT, "E0h_hybrid", "E2_ppr", SAME_BUDGET),
+            baselines: tuple[str, ...] = ("E0_vector", PICK, SPLIT, SPLIT_NG, SPLIT_PICK_NG, "E0h_hybrid", "E2_ppr", SAME_BUDGET),
             test_metrics: tuple[str, ...] = ("R@2", "R@5", "MRR", "R@2000fill", "ctx_recall", "irrelevant_ratio", "tokens")) -> dict:
         per_query: dict[str, list[dict]] = {}
         summary: dict[str, dict] = {}
@@ -284,6 +289,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--split-budget-inr", type=float, default=None,
                     help="with --models env: also run E8 (LLM question splitting). Hard cap in rupees on its total "
                          "LLM spend across all runs")
+    ap.add_argument("--split-budget-name", default="question-splitting",
+                    help="which budget the spend counts towards; each name has its own running total")
     args = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -315,7 +322,7 @@ def main(argv: list[str] | None = None) -> None:
         from eagle.config import Settings
         from eagle.factory import build_splitter
 
-        splitter = build_splitter(Settings(), budget_inr=args.split_budget_inr)
+        splitter = build_splitter(Settings(), budget_inr=args.split_budget_inr, budget_name=args.split_budget_name)
         spent0 = splitter.ledger.spent()
     exp = Experiment(kb, uri_to_key, splitter)
     res = exp.run(queries, only=args.systems)
@@ -328,7 +335,7 @@ def main(argv: list[str] | None = None) -> None:
     if splitter is not None:
         res["split_log"] = exp.split_log
         meta["question_splitting"] = {
-            "cap_inr": splitter.ledger.limit, "spent_this_run_inr": round(splitter.ledger.spent() - spent0, 3),
+            "budget": args.split_budget_name, "cap_inr": splitter.ledger.limit, "spent_this_run_inr": round(splitter.ledger.spent() - spent0, 3),
             "spent_total_inr": round(splitter.ledger.spent(), 3), "llm_calls": splitter.llm.calls,
             "cached": splitter.llm.provider.hits,
             "fallbacks": sum("fallback" in x for x in exp.split_log)}

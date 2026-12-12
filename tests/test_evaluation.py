@@ -75,3 +75,27 @@ def test_question_splitting_and_its_control_run_in_the_ladder():
     assert res["per_query"][PICK][0]["retrieved"][0] == second  # the picked passage moves to the top
     assert res["per_query"][PICK][0]["tokens"] < res["per_query"]["E0h_hybrid"][0]["tokens"]
     assert len(exp.split_log) == 1
+
+
+def test_no_graph_ablation_never_touches_the_graph(monkeypatch):
+    import json
+
+    from eagle.evaluation.datasets import BenchQuery, Passage
+    from eagle.evaluation.runner import SPLIT_PICK_NG, Experiment, build_passage_kb
+    from eagle.llm.base import ScriptedLLM, StructuredLLM
+    from eagle.retrieval.aer import AdaptiveEvidenceRetriever
+    from eagle.retrieval.split import QuestionSplitter
+
+    def model(system, user):
+        if "Passages:" not in user:
+            return json.dumps({"steps": ["Who made Beta?"]})
+        return json.dumps({"answer": "x", "passages": [1]})
+
+    def used(*a, **k):
+        raise AssertionError("graph component used")
+    for name in ("_anchor", "_ppr", "_expand", "_paths", "_steiner_chunks", "_follow_hops"):
+        monkeypatch.setattr(AdaptiveEvidenceRetriever, name, used)
+    kb, u = build_passage_kb([Passage(key=k, text=f"{k}\n{k} was made in a town.") for k in ("Alpha", "Beta")])
+    exp = Experiment(kb, u, QuestionSplitter(StructuredLLM(ScriptedLLM(fn=model))))
+    res = exp.run([BenchQuery(id="1", question="Who made Beta?", gold={"Beta"})], only=[SPLIT_PICK_NG])
+    assert res["per_query"][SPLIT_PICK_NG][0]["R@2"] == 1.0

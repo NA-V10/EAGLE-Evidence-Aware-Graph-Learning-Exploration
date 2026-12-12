@@ -1,0 +1,5698 @@
+{
+ "meta": {
+  "dataset": "data/hipporag2/musique.json",
+  "n_queries": 50,
+  "offset": 0,
+  "eagle_version": "0.1.0",
+  "embedder": "openai_compatible:text-embedding-3-small-1536",
+  "text_extractors": [
+   "pattern@1",
+   "mention@1"
+  ],
+  "models": {
+   "embedder": "openai_compatible:text-embedding-3-small-1536",
+   "embedding_cache": {
+    "hits": 96750,
+    "misses": 0
+   },
+   "embedding_requests": 0,
+   "extraction": {
+    "deferred_extracted": 0,
+    "deferred_skipped_cap": 0,
+    "deferred_failed": 0,
+    "deferred_warnings": 0
+   }
+  },
+  "config": {
+   "candidates_per_retriever": 20,
+   "rrf_k": 60,
+   "retriever_weights": {
+    "dense": 1.0,
+    "lexical": 1.0,
+    "entity": 1.0
+   },
+   "ppr_alpha": 0.5,
+   "ppr_degree_normalize": true,
+   "ppr_max_iter": 100,
+   "ppr_tol": 1e-06,
+   "expansion": {
+    "semantic": 0.4,
+    "structural": 0.25,
+    "relation": 0.15,
+    "evidence": 0.1,
+    "redundancy": 0.05,
+    "cost": 0.05
+   },
+   "beam_width": 8,
+   "max_expansions": 200,
+   "min_expansion_score": 0.05,
+   "max_hops": 4,
+   "hub_degree_threshold": 50,
+   "max_paths": 10,
+   "max_path_len": 4,
+   "context_token_budget": 3000,
+   "max_chunks": 12,
+   "score_weights": {
+    "hybrid": 0.6,
+    "ppr": 0.2,
+    "expansion": 0.3,
+    "one_hop": 0.2,
+    "hop": 0.9,
+    "step": 1.5,
+    "pick": 3.0,
+    "boost": 1.0
+   },
+   "min_relative_score": 0.35,
+   "pinned_min_relative_score": 0.15,
+   "max_pinned_chunks": 4,
+   "max_pinned_paths": 3,
+   "path_entity_max_mentions": 50,
+   "hop_start_passages": 1,
+   "hop_fanout": 2,
+   "hop_max_gap": 80,
+   "split_max_steps": 4,
+   "split_read_passages": 6,
+   "split_read_batches": 2,
+   "split_pick": 12,
+   "max_rounds": 1,
+   "max_query_seconds": 20.0,
+   "coverage_threshold": 0.8,
+   "min_independent_sources": 1
+  },
+  "kb_stats": {
+   "documents": 11656,
+   "chunks": 11656,
+   "entities": 63960,
+   "facts": 21,
+   "claims": 145,
+   "evidence": 160,
+   "contradictions": 0,
+   "merge_proposals": 8271,
+   "graph_nodes": 99073,
+   "graph_edges": 311207
+  },
+  "index_seconds": 302.8,
+  "python": "3.14.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "timestamp": "2026-12-12T06:56:07.963194+00:00",
+  "question_splitting": {
+   "budget": "question-splitting",
+   "cap_inr": 25.0,
+   "spent_this_run_inr": 0.953,
+   "spent_total_inr": 24.527,
+   "llm_calls": 476,
+   "cached": 435,
+   "fallbacks": 0
+  }
+ },
+ "summary": {
+  "E9_splitting_final_pick": {
+   "n": 50,
+   "AR@5": 0.52,
+   "MRR": 0.905,
+   "P@5": 0.396,
+   "R@1000fill": 0.83,
+   "R@2": 0.625,
+   "R@2000fill": 0.8617,
+   "R@5": 0.7833,
+   "ctx_recall": 0.7633,
+   "irrelevant_ratio": 0.247,
+   "nDCG@10": 0.8055,
+   "latency_p50_ms": 852.04,
+   "latency_p95_ms": 1571.13,
+   "tokens_mean": 336.1,
+   "n_with_gold": 50,
+   "abstain_rate": 0.1
+  },
+  "E9g_splitting_final_pick_no_graph": {
+   "n": 50,
+   "AR@5": 0.58,
+   "MRR": 0.9767,
+   "P@5": 0.396,
+   "R@1000fill": 0.815,
+   "R@2": 0.6767,
+   "R@2000fill": 0.8617,
+   "R@5": 0.7983,
+   "ctx_recall": 0.7483,
+   "irrelevant_ratio": 0.1662,
+   "nDCG@10": 0.8362,
+   "latency_p50_ms": 2144.03,
+   "latency_p95_ms": 4363.76,
+   "tokens_mean": 277.4,
+   "n_with_gold": 50,
+   "abstain_rate": 0.0
+  }
+ },
+ "significance": {
+  "E9_splitting_final_pick vs E9g_splitting_final_pick_no_graph (R@2)": {
+   "delta": -0.051666666666666666,
+   "ci_low": -0.11666666666666665,
+   "ci_high": 0.01,
+   "p_value": 0.9464
+  },
+  "E9_splitting_final_pick vs E9g_splitting_final_pick_no_graph (R@5)": {
+   "delta": -0.015,
+   "ci_low": -0.055,
+   "ci_high": 0.02,
+   "p_value": 0.8216
+  },
+  "E9_splitting_final_pick vs E9g_splitting_final_pick_no_graph (MRR)": {
+   "delta": -0.07166666666666667,
+   "ci_low": -0.12833333333333333,
+   "ci_high": -0.023333333333333334,
+   "p_value": 1.0
+  },
+  "E9_splitting_final_pick vs E9g_splitting_final_pick_no_graph (R@2000fill)": {
+   "delta": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_value": 1.0
+  },
+  "E9_splitting_final_pick vs E9g_splitting_final_pick_no_graph (ctx_recall)": {
+   "delta": 0.015,
+   "ci_low": -0.015,
+   "ci_high": 0.045,
+   "p_value": 0.2202
+  },
+  "E9_splitting_final_pick vs E9g_splitting_final_pick_no_graph (irrelevant_ratio)": {
+   "delta": 0.08081959700138937,
+   "ci_low": 0.032267223225455964,
+   "ci_high": 0.1320169676136132,
+   "p_value": 0.0
+  },
+  "E9_splitting_final_pick vs E9g_splitting_final_pick_no_graph (tokens)": {
+   "delta": 58.76,
+   "ci_low": 31.38,
+   "ci_high": 88.4,
+   "p_value": 0.0
+  }
+ },
+ "per_query": {
+  "E9_splitting_final_pick": [
+   {
+    "id": "2hop__13548_13529",
+    "latency_ms": 5733.7114999536425,
+    "tokens": 533.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "FC Barcelona#1",
+     "FC Barcelona#5",
+     "FC Barcelona",
+     "List of international goals scored by Lionel Messi#1",
+     "Lionel Messi",
+     "FC Barcelona#7",
+     "FC Barcelona#4",
+     "Lionel Messi#1",
+     "List of international goals scored by Lionel Messi",
+     "Lionel Messi#2"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.9197207891481876,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.3227016885553471,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__9285_5188_23307",
+    "latency_ms": 693.6158000025898,
+    "tokens": 340.0,
+    "abstained": true,
+    "answerable": true,
+    "retrieved": [
+     "Warsaw Pact#5",
+     "Molotov\u2013Ribbentrop Pact",
+     "Warsaw Pact#1",
+     "Warsaw Pact#3",
+     "Warsaw Pact#10",
+     "Warsaw Pact#9",
+     "Warsaw Pact#7",
+     "Warsaw Pact",
+     "Warsaw Pact#2",
+     "Warsaw Pact#4"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 0.6666666666666666,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.7653606369886217,
+    "ctx_recall": 0.6666666666666666,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.6666666666666666,
+    "R@2000fill": 0.6666666666666666
+   },
+   {
+    "id": "2hop__766973_770570",
+    "latency_ms": 825.6649000104517,
+    "tokens": 92.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Erik Hort",
+     "Montebello, New York",
+     "L\u00e5nge Erik",
+     "Erik Jensen (American football)",
+     "Erik von Frenckell",
+     "Horicon, New York",
+     "Erikson's stages of psychosocial development",
+     "Eyolf Soot",
+     "Horton Park (Saint Paul, Minnesota)",
+     "Paulsdale"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__170823_120171",
+    "latency_ms": 885.3414000477642,
+    "tokens": 204.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Labyrinth (1984 video game)",
+     "Acornsoft",
+     "The Devil's Labyrinth",
+     "Minotaur: The Labyrinths of Crete",
+     "Looking for Alaska",
+     "Cr\u00f3nicas",
+     "Headwall Pond",
+     "Lord Loss",
+     "Minos",
+     "Someone in the Dark"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__511454_120259",
+    "latency_ms": 804.1695000138134,
+    "tokens": 115.0,
+    "abstained": true,
+    "answerable": true,
+    "retrieved": [
+     "Spalding Priory",
+     "Mercia",
+     "Lady Godiva Rides Again",
+     "Gunhilde",
+     "Beatrice of Ornacieux",
+     "Livinus",
+     "Catholic Church in England and Wales",
+     "Paulsdale",
+     "Glorious Revolution",
+     "Our Lady of Guadaloupe Church"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "4hop2__71753_648517_70784_79935",
+    "latency_ms": 1060.4163000825793,
+    "tokens": 411.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Battle of Qurah and Umm al Maradim",
+     "Qaruh Island",
+     "Israel#2",
+     "Umm al Kilab",
+     "Battle of Maroun al-Ras",
+     "Jordan",
+     "Route 888 (Israel)",
+     "North Gosford, New South Wales",
+     "Umm Ubays",
+     "Battle of Uhud"
+    ],
+    "R@2": 0.25,
+    "R@5": 0.25,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.3903800499921017,
+    "ctx_recall": 0.25,
+    "irrelevant_ratio": 0.8588807785888077,
+    "R@1000fill": 0.25,
+    "R@2000fill": 0.25
+   },
+   {
+    "id": "4hop1__94201_642284_131926_89261",
+    "latency_ms": 985.8752000145614,
+    "tokens": 332.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Southeast Library",
+     "Riverside Plaza",
+     "Gulf of Mexico",
+     "Cedar Bayou",
+     "Gulf of Mexico#2",
+     "Colorado River (Texas)",
+     "Gulf of Mexico#1",
+     "Dead Horse Bay",
+     "Mexico Beach, Florida",
+     "Mexico City#1"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.6366824387328317,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.3704819277108434,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "4hop1__152562_5274_458768_33633",
+    "latency_ms": 1546.994100091979,
+    "tokens": 314.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "The Right Stuff Records",
+     "Vilaiyaadu Mankatha",
+     "Sony Music",
+     "Sony Music#2",
+     "Sony Music#5",
+     "MCA Records",
+     "Equator Records (Canada)",
+     "Sleaszy Rider Records",
+     "Uthiripookkal",
+     "Jive Records"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.75,
+    "AR@5": 0.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 0.8318724637288826,
+    "ctx_recall": 0.75,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.75,
+    "R@2000fill": 0.75
+   },
+   {
+    "id": "3hop1__305282_282081_73772",
+    "latency_ms": 647.4406002089381,
+    "tokens": 63.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "III (Stanton Moore album)",
+     "Franco-Prussian War",
+     "Battle of Magenta",
+     "Battle of Sempach",
+     "Back to the Future Part III",
+     "Battle of Aspromonte",
+     "Modern history#1",
+     "Battle of Torgau",
+     "James III of Cyprus",
+     "Battle of Atapuerca"
+    ],
+    "R@2": 0.3333333333333333,
+    "R@5": 0.3333333333333333,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.46927872602275644,
+    "ctx_recall": 0.3333333333333333,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.3333333333333333,
+    "R@2000fill": 0.3333333333333333
+   },
+   {
+    "id": "2hop__655505_110949",
+    "latency_ms": 664.3737000413239,
+    "tokens": 135.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Till dom ensamma",
+     "Mauro Scocco",
+     "Clara Morris",
+     "Hem till Midg\u00e5rd",
+     "Hits (Mauro Scocco album)",
+     "Dominic Toretto",
+     "List of The Blacklist characters",
+     "L\u00e5nga n\u00e4tter",
+     "The Fate of the Furious",
+     "Du f\u00e5r g\u00f6ra som du vill"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__619265_45326",
+    "latency_ms": 1165.302700130269,
+    "tokens": 210.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "The Bag or the Bat",
+     "List of Ray Donovan episodes",
+     "The Sopranos (season 6)#1",
+     "The Sopranos (season 6)",
+     "Arrested Development (season 5)",
+     "Glee (season 5)",
+     "List of The Mindy Project episodes",
+     "The Wire",
+     "Full Bars",
+     "A Series of Unfortunate Events (TV series)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "4hop3__754156_88460_30152_20999",
+    "latency_ms": 852.0385001320392,
+    "tokens": 310.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Ottoman Empire",
+     "A Lim",
+     "Thailand",
+     "Coinage of India",
+     "Thailand#1",
+     "Somalis#1",
+     "Somalis#9",
+     "Somalis",
+     "Somalis#3",
+     "Mali"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.6366824387328317,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.5290322580645161,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "2hop__199513_801817",
+    "latency_ms": 1146.7695999890566,
+    "tokens": 145.0,
+    "abstained": true,
+    "answerable": true,
+    "retrieved": [
+     "S\u00e3o Jos\u00e9 dos Campos",
+     "S\u00e3o Jos\u00e9 dos Quatro Marcos",
+     "S\u00e3o Jos\u00e9 do Mantimento",
+     "Presidente Bernardes, S\u00e3o Paulo",
+     "Frank Campos",
+     "Juca de Oliveira",
+     "Sisters of St Joseph of Nazareth",
+     "Nova Alian\u00e7a",
+     "Campestre do Menino Deus",
+     "UDRA"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.8175295903539445,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__820301_720914_41132",
+    "latency_ms": 950.8522001560777,
+    "tokens": 738.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Crucifixion of Jesus",
+     "Crucifixion of Jesus#1",
+     "Crucifixion (Titian)",
+     "Black Death#3",
+     "Crucifixion of Jesus#2",
+     "The Crucifixion of St Julia",
+     "Crucifixion of Jesus#4",
+     "Crucifixion of Jesus#3",
+     "Black Death#9",
+     "Black Death#1"
+    ],
+    "R@2": 0.0,
+    "R@5": 0.6666666666666666,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 0.3333333333333333,
+    "nDCG@10": 0.4367467095119258,
+    "ctx_recall": 0.6666666666666666,
+    "irrelevant_ratio": 0.5487804878048781,
+    "R@1000fill": 0.6666666666666666,
+    "R@2000fill": 0.6666666666666666
+   },
+   {
+    "id": "3hop1__136129_87694_124169",
+    "latency_ms": 711.8583000265062,
+    "tokens": 96.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Mantua Cathedral",
+     "St. Peter's Basilica",
+     "Alatri Cathedral",
+     "Foligno Cathedral",
+     "Saint Peter",
+     "Sant'Eustachio",
+     "History of Rome",
+     "St. Peter's Basilica#1",
+     "Old St. Peter's Basilica",
+     "Cathedral Basilica of Lima"
+    ],
+    "R@2": 0.3333333333333333,
+    "R@5": 0.3333333333333333,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 0.5,
+    "nDCG@10": 0.2960819109658652,
+    "ctx_recall": 0.3333333333333333,
+    "irrelevant_ratio": 0.3854166666666667,
+    "R@1000fill": 0.3333333333333333,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__354635_174222",
+    "latency_ms": 675.1841998193413,
+    "tokens": 161.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Empire Sports Network",
+     "Windjammer Communications",
+     "Comcast Sports Southwest",
+     "NBCSN",
+     "Fox Sports West and Prime Ticket",
+     "Nova Sports",
+     "Fox Sports 1",
+     "EA Sports",
+     "Fox Sports 1#1",
+     "Arena Football League#1"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__849312_503371_21711",
+    "latency_ms": 1086.2710000947118,
+    "tokens": 250.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Gothic architecture",
+     "Perdiguera",
+     "Martin of Aragon",
+     "Museu d'Art Jaume Morera",
+     "Josep Dom\u00e8nech i Estap\u00e0",
+     "Palau G\u00fcell",
+     "Valencia#1",
+     "Crown of Aragon",
+     "Bellver Castle",
+     "Piedratajada"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__511296_577502",
+    "latency_ms": 664.7987999022007,
+    "tokens": 178.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Chr\u00e9tien DuBois",
+     "Terminator (character)",
+     "John Connor",
+     "Skynet (Terminator)",
+     "Edward Furlong",
+     "Lexa Doig",
+     "Arnold Schwarzenegger",
+     "Conan the Barbarian (1982 film)",
+     "Conan the Barbarian (1982 film)#1",
+     "Steven Spielberg#5"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__731956_126089",
+    "latency_ms": 693.7990000005811,
+    "tokens": 126.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Castricum",
+     "North Holland",
+     "Theo van den Boogaard",
+     "Campora",
+     "De Baarsjes",
+     "Dutch Reformed Church",
+     "Het Scheur",
+     "Jardin botanique de Bordeaux",
+     "Kastrat (settlement)",
+     "Dutch Republic#2"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__123545_47134",
+    "latency_ms": 692.588800098747,
+    "tokens": 166.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Randy Conrads",
+     "Benny Beaver",
+     "The Oregon Duck",
+     "Smokey (mascot)",
+     "Northwestern University",
+     "Missouri Western State University",
+     "Don Frye",
+     "Memorial Union (Oregon State University)",
+     "Leo Harris",
+     "Billiken"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__786632_831637_91775",
+    "latency_ms": 781.9462998304516,
+    "tokens": 151.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "USS Edsall (DE-129)",
+     "United States Navy SEALs#1",
+     "USS Kirkpatrick (DE-318)",
+     "USS Rhodes (DE-384)",
+     "USS Holder (DE-401)",
+     "Rudy Boesch",
+     "List of destroyer classes of the United States Navy",
+     "HMS Seal (1897)",
+     "United States Navy SEALs",
+     "Seal Online"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 0.6666666666666666,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.9217868789962071,
+    "ctx_recall": 0.6666666666666666,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__124412_402641",
+    "latency_ms": 716.5812999010086,
+    "tokens": 326.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Chiang Hsiao-wen",
+     "Chiang Ching-kuo",
+     "Chiang Hsiao-chang",
+     "Chiang Hsiao-wu",
+     "Cheng Ch'ing-wen",
+     "Jam Hsiao (album)",
+     "In the Heat of the Sun",
+     "Chai Ling",
+     "Princess Pei",
+     "Sun Moon Lake Wen Wu Temple"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.8772153153380493,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.6901840490797546,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__159215_779396",
+    "latency_ms": 898.3554001897573,
+    "tokens": 220.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Priestley Riots",
+     "Ernest Barnes",
+     "Richard Cory-Wright",
+     "Bernard Lowe",
+     "A Real Birmingham Family",
+     "The Delta Factor (film)",
+     "1967 Detroit riot",
+     "James Watt",
+     "Charleston, South Carolina#4",
+     "Rob Larter"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.8065735963827293,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.4772727272727273,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__59048_827343",
+    "latency_ms": 789.7018999792635,
+    "tokens": 174.0,
+    "abstained": true,
+    "answerable": true,
+    "retrieved": [
+     "Miracle on 34th Street",
+     "Miracle on 34th Street#1",
+     "Miracle on 34th Street#2",
+     "Mara Wilson",
+     "Miracle on 34th Street#3",
+     "Bit part",
+     "Eloise at Christmastime",
+     "The Miracle Child",
+     "James Remar",
+     "Chickasaw, Louisville"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.6131471927654584,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.5057471264367817,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "4hop1__726675_508773_85832_745702",
+    "latency_ms": 788.6487001087517,
+    "tokens": 303.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "C\u00e9sar Gaytan",
+     "John Cabot",
+     "Sebastian Cabot (explorer)",
+     "Exploration of North America",
+     "Portugal#1",
+     "History of the west coast of North America",
+     "Pedro \u00c1lvares Cabral#1",
+     "Vicente Y\u00e1\u00f1ez Pinz\u00f3n",
+     "Pedro \u00c1lvares Cabral",
+     "Giovanni Battista Caviglia"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.75,
+    "AR@5": 0.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 0.8318724637288826,
+    "ctx_recall": 0.75,
+    "irrelevant_ratio": 0.33993399339933994,
+    "R@1000fill": 0.75,
+    "R@2000fill": 0.75
+   },
+   {
+    "id": "2hop__693444_220151",
+    "latency_ms": 715.9447998274118,
+    "tokens": 153.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Young Man Luther",
+     "Erikson's stages of psychosocial development",
+     "Elisabeth Luther",
+     "Margaret Blair Young",
+     "Soul Fixin' Man",
+     "Young Adam",
+     "Roy Harrisville",
+     "Mary, mother of Jesus#2",
+     "Young Man Lake",
+     "Sonnet 110"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__108833_720914_41132",
+    "latency_ms": 1117.2879999503493,
+    "tokens": 252.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "The Bacchanal of the Andrians",
+     "Black Death#3",
+     "Black Death#7",
+     "Black Death#6",
+     "Black Death#4",
+     "Black Death#9",
+     "Black Death#2",
+     "Black Death#1",
+     "The Feast in the House of Levi",
+     "Black Death#10"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 0.6666666666666666,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.7653606369886217,
+    "ctx_recall": 0.6666666666666666,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.6666666666666666,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__347686_127399",
+    "latency_ms": 760.212899884209,
+    "tokens": 141.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Attics to Eden",
+     "Madina Lake",
+     "Eagles (band)",
+     "Eden, Utah",
+     "Eden Township, Benton County, Iowa",
+     "Take Me to Church",
+     "Jesus Egg That Wept",
+     "Eden Lake Township, Stearns County, Minnesota",
+     "Eden Creek",
+     "Friday Night Lights (Attic Lights album)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__33845_42197_18397",
+    "latency_ms": 1066.0310999955982,
+    "tokens": 922.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Central Intelligence Agency",
+     "Molotov\u2013Ribbentrop Pact#1",
+     "Imperialism#1",
+     "Korean War",
+     "Imperialism",
+     "Korean War#1",
+     "Korean War#2",
+     "Imperialism#2",
+     "Cornelius H. Charlton",
+     "Cuban War of Independence"
+    ],
+    "R@2": 0.3333333333333333,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 0.9060254355346823,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.2527114967462039,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__645448_77615",
+    "latency_ms": 797.2110998816788,
+    "tokens": 219.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Larry Alcala",
+     "Reserve Officers' Training Corps (Philippines)",
+     "Hello, Larry",
+     "Larry Richardson",
+     "Fort Irwin National Training Center",
+     "Tiberius Coruncanius",
+     "Larry Moffett",
+     "F\u00e9lix Enr\u00edquez Alcal\u00e1",
+     "Perfect Strangers (TV series)",
+     "Larry Norman"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "4hop3__524186_219173_638950_72134",
+    "latency_ms": 971.188300056383,
+    "tokens": 141.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Greenwood Laboratory School",
+     "The Poor Boob",
+     "Margaret Mayo (playwright)",
+     "Greenwood, Vernon County, Wisconsin",
+     "Marion Greenwood",
+     "Jacques Audiard",
+     "Lorain City School District",
+     "Monmouth-Roseville High School",
+     "Mud Run (Green Creek tributary)",
+     "Kentucky State Capitol"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.75,
+    "AR@5": 0.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 0.8318724637288826,
+    "ctx_recall": 0.75,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.75,
+    "R@2000fill": 0.75
+   },
+   {
+    "id": "2hop__734582_71302",
+    "latency_ms": 748.0206000618637,
+    "tokens": 145.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "The Good Shepherd (film)",
+     "Vito Corleone",
+     "Tom Hagen",
+     "Il figlioccio del padrino",
+     "Lenny Montana",
+     "Carlo Savina",
+     "Al Viola",
+     "Good Shepherd Convent, Chennai",
+     "The Godfather Part II",
+     "Philippe Lagu\u00e9rie"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.7977228895450266,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.7034482758620689,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__639955_834494_34099",
+    "latency_ms": 1231.1964000109583,
+    "tokens": 697.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Tucson, Arizona",
+     "San Diego",
+     "Ann Arbor, Michigan#3",
+     "Helvetia, Arizona",
+     "Tucson, Arizona#1",
+     "Richmond, Virginia#2",
+     "Hevel Eilot Regional Council",
+     "Bia\u0142ystok",
+     "Pima County Natural Resources, Parks and Recreation",
+     "Switzerland#4"
+    ],
+    "R@2": 0.3333333333333333,
+    "R@5": 0.6666666666666666,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.812653045383133,
+    "ctx_recall": 0.6666666666666666,
+    "irrelevant_ratio": 0.7532281205164992,
+    "R@1000fill": 0.6666666666666666,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "4hop2__9988_261673_70784_79935",
+    "latency_ms": 1076.1378998868167,
+    "tokens": 301.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Near East",
+     "Near East#3",
+     "Shamal (wind)",
+     "Umm al Kilab",
+     "Hertfordshire",
+     "North Gosford, New South Wales",
+     "Near East#2",
+     "Palus Epidemiarum",
+     "Geographical feature",
+     "Middle East"
+    ],
+    "R@2": 0.25,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.5855700749881525,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.48172757475083056,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "2hop__77233_33207",
+    "latency_ms": 645.4700999893248,
+    "tokens": 320.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Sati (practice)",
+     "Bengal Sati Regulation, 1829",
+     "Sati (film)",
+     "Nawabs of Bengal and Murshidabad",
+     "History of India",
+     "Harijan Sevak Sangh",
+     "Kurza, India",
+     "Lady Li (Wang Jipeng)",
+     "British Raj#1",
+     "Queen Victoria#9"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.6131471927654584,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.303125,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "2hop__84847_148696",
+    "latency_ms": 641.8809997849166,
+    "tokens": 358.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Governor-General of India#4",
+     "Warren Hastings",
+     "Governor-General of India#5",
+     "Governor-General of India",
+     "Governor-General of India#2",
+     "Governor-General of India#1",
+     "Governor-General of India#3",
+     "List of governors-general of India",
+     "Solicitor General of India",
+     "Impeachment of Warren Hastings"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 0.5,
+    "nDCG@10": 0.6052602440527057,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.7346368715083799,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__90327_83076_319330",
+    "latency_ms": 1571.1315001826733,
+    "tokens": 292.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Treaty of Versailles",
+     "Jessie Woodrow Wilson Sayre",
+     "Cabinet of the United States",
+     "Vance C. McCormick",
+     "Martin Van Buren",
+     "William Howard Taft",
+     "East African Community",
+     "Dwight D. Eisenhower#7",
+     "Military history of the United States#4",
+     "Dwight D. Eisenhower#6"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__998_25855",
+    "latency_ms": 586.093399906531,
+    "tokens": 424.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "IPod#2",
+     "USB#1",
+     "USB#2",
+     "USB",
+     "USB#3",
+     "Macintosh#1",
+     "IPod#12",
+     "IPod#4",
+     "IPod#1",
+     "IPod#7"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.2688679245283019,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__81659_52835",
+    "latency_ms": 673.8384000491351,
+    "tokens": 319.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Turn Me On (Mark Dinning song)",
+     "Come Away with Me",
+     "Feelin' the Same Way",
+     "Come Home with Me (song)",
+     "The One That Got Away (Katy Perry song)",
+     "Come on a Cone",
+     "Long Ago and Far Away (James Taylor song)",
+     "Come to My Window",
+     "If You Go Away",
+     "Me Too (Meghan Trainor song)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.2884012539184953,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "4hop1__88342_75218_128008_48717",
+    "latency_ms": 1450.2693000249565,
+    "tokens": 960.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Major League Baseball draft",
+     "Major League Baseball draft#1",
+     "1999 Major League Baseball draft",
+     "Major League Baseball Most Valuable Player Award",
+     "Miguel Cabrera",
+     "Major League Baseball All-Star Game Most Valuable Player Award",
+     "World Series Most Valuable Player Award",
+     "Super Bowl Most Valuable Player Award",
+     "Dustin Pedroia",
+     "NBA Most Valuable Player Award"
+    ],
+    "R@2": 0.0,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 0.3333333333333333,
+    "nDCG@10": 0.36331756126716835,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.49583333333333335,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "3hop1__144678_443779_52195",
+    "latency_ms": 1423.1865000911057,
+    "tokens": 554.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Bustami",
+     "Indonesia\u2013Timor Leste Commission of Truth and Friendship",
+     "East Timor",
+     "Mahmoud Ahmadinejad",
+     "Estanislau da Silva",
+     "Republic of the Congo#5",
+     "The Trouble with the Truth (song)",
+     "Central African Republic",
+     "The Truth About Men",
+     "Johan Ferrier"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__865961_159109",
+    "latency_ms": 745.8796999417245,
+    "tokens": 204.0,
+    "abstained": true,
+    "answerable": true,
+    "retrieved": [
+     "ISO 3166-2:CV",
+     "Cape Verde",
+     "ISO 3166-2:IN",
+     "ISO 3166-2:BY",
+     "ISO 3166-2:CH",
+     "ISO 3166-2:BE",
+     "ISO 3166-2:KM",
+     "ISO 3166-2:DM",
+     "ISO 3166-2:BT",
+     "ISO 3166-2:AI"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop2__127483_60649_10557",
+    "latency_ms": 776.2396999169141,
+    "tokens": 406.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Auctor",
+     "Holy Roman Empire",
+     "Middle Ages#1",
+     "Charlemagne#1",
+     "Charlemagne#2",
+     "Charlemagne",
+     "History of Germany",
+     "Toul",
+     "Holy Roman Emperor",
+     "Alsace"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__46862_68042",
+    "latency_ms": 1215.2797000017017,
+    "tokens": 366.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "First Party System",
+     "Thirteenth Amendment to the United States Constitution",
+     "Reconstruction era",
+     "2010 United States House of Representatives elections",
+     "Party leaders of the United States House of Representatives",
+     "American Civil War",
+     "African Americans in the United States Congress",
+     "Kansas\u2013Nebraska Act",
+     "Springfield Model 1861",
+     "2014 United States Senate elections"
+    ],
+    "R@2": 0.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 0.3333333333333333,
+    "nDCG@10": 0.5706417189553201,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.6612021857923497,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__78401_158262",
+    "latency_ms": 726.9181001465768,
+    "tokens": 834.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Confederate States Army#1",
+     "Chihuahua (state)",
+     "Military leadership in the American Civil War",
+     "Jefferson Davis",
+     "Jefferson Davis#1",
+     "Mexican\u2013American War",
+     "White House of the Confederacy",
+     "Military history of the United States#1",
+     "American Civil War",
+     "Chihuahua (state)#1"
+    ],
+    "R@2": 0.0,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 0.25,
+    "nDCG@10": 0.2640681225725909,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.8105515587529976,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "2hop__95970_152907",
+    "latency_ms": 900.1884001772851,
+    "tokens": 178.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Sous les pieds des femmes",
+     "Claudia Cardinale",
+     "Les Bonnes Femmes",
+     "Isabelle Carr\u00e9",
+     "Family Pack",
+     "Women's Games",
+     "Les Sous-dou\u00e9s en vacances",
+     "Suzanne Legrand",
+     "Pauvres Diables",
+     "Ma femme s'appelle Maurice"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__105837_160713_77246",
+    "latency_ms": 1277.4613997898996,
+    "tokens": 1070.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Mizraab",
+     "Hindus",
+     "History of India#1",
+     "Partition of India#2",
+     "Partition of India",
+     "Islam in India",
+     "History of India#2",
+     "2011 Census of India",
+     "Religion in Israel",
+     "Pakistan Declaration"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 0.9674679834891693,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.35887850467289717,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__179322_83289",
+    "latency_ms": 938.4466998744756,
+    "tokens": 463.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "One Last Time (Ariana Grande song)",
+     "Baby I",
+     "Baby Can I Hold You",
+     "One Last Time (Ariana Grande song)#1",
+     "...Baby One More Time (song)#1",
+     "...Baby One More Time (song)#2",
+     "...Baby One More Time (song)",
+     "I Won't Let You Down (OK Go song)",
+     "Baby Got Back",
+     "Baby Don't You Do It"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop2__87184_90327_76291",
+    "latency_ms": 941.2578002084047,
+    "tokens": 454.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Party leaders of the United States House of Representatives",
+     "Cabinet of the United States",
+     "Party leaders of the United States House of Representatives#1",
+     "2014 United States Senate elections",
+     "Majority leader",
+     "Party leaders of the United States House of Representatives#3",
+     "Speaker of the United States House of Representatives",
+     "2010 United States House of Representatives elections",
+     "Party leaders of the United States House of Representatives#4",
+     "United States House of Representatives#1"
+    ],
+    "R@2": 0.3333333333333333,
+    "R@5": 0.6666666666666666,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 0.5,
+    "nDCG@10": 0.49818925746641285,
+    "ctx_recall": 0.6666666666666666,
+    "irrelevant_ratio": 0.5748898678414097,
+    "R@1000fill": 0.6666666666666666,
+    "R@2000fill": 0.6666666666666666
+   },
+   {
+    "id": "4hop1__152146_5274_458768_33637",
+    "latency_ms": 1759.5609999261796,
+    "tokens": 541.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Miami",
+     "L\u00e5nga n\u00e4tter",
+     "Sony Music",
+     "Sony Music#5",
+     "Nothing Records",
+     "MCA Records",
+     "Rebelle Records",
+     "Sony Music#2",
+     "Jive Records",
+     "Equity Music Group"
+    ],
+    "R@2": 0.25,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 0.5,
+    "nDCG@10": 0.44149241373678083,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.634011090573013,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.75
+   }
+  ],
+  "E9g_splitting_final_pick_no_graph": [
+   {
+    "id": "2hop__13548_13529",
+    "latency_ms": 4287.0372999459505,
+    "tokens": 361.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "FC Barcelona",
+     "FC Barcelona#1",
+     "FC Barcelona#5",
+     "List of international goals scored by Lionel Messi#1",
+     "Lionel Messi",
+     "FC Barcelona#7",
+     "FC Barcelona#4",
+     "Lionel Messi#1",
+     "List of international goals scored by Lionel Messi",
+     "Lionel Messi#2"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__9285_5188_23307",
+    "latency_ms": 2845.628899987787,
+    "tokens": 340.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Molotov\u2013Ribbentrop Pact",
+     "Warsaw Pact#5",
+     "Warsaw Pact#1",
+     "Warsaw Pact#3",
+     "Warsaw Pact#10",
+     "Warsaw Pact#9",
+     "Warsaw Pact#7",
+     "Warsaw Pact",
+     "Warsaw Pact#2",
+     "Warsaw Pact#4"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 0.6666666666666666,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.7653606369886217,
+    "ctx_recall": 0.6666666666666666,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.6666666666666666,
+    "R@2000fill": 0.6666666666666666
+   },
+   {
+    "id": "2hop__766973_770570",
+    "latency_ms": 1809.689500136301,
+    "tokens": 92.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Erik Hort",
+     "Montebello, New York",
+     "L\u00e5nge Erik",
+     "Erik Jensen (American football)",
+     "Erik von Frenckell",
+     "Horicon, New York",
+     "Erikson's stages of psychosocial development",
+     "Eyolf Soot",
+     "Horton Park (Saint Paul, Minnesota)",
+     "Niels Juel"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__170823_120171",
+    "latency_ms": 1499.248299980536,
+    "tokens": 204.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Labyrinth (1984 video game)",
+     "Acornsoft",
+     "The Devil's Labyrinth",
+     "Minotaur: The Labyrinths of Crete",
+     "Looking for Alaska",
+     "Cr\u00f3nicas",
+     "Headwall Pond",
+     "Lord Loss",
+     "Someone in the Dark",
+     "Minos"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__511454_120259",
+    "latency_ms": 3251.086600124836,
+    "tokens": 47.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Mercia",
+     "Lady Godiva Rides Again",
+     "Spalding Priory",
+     "Gunhilde",
+     "Beatrice of Ornacieux",
+     "Livinus",
+     "Our Lady of the Rosary",
+     "Catholic Church in England and Wales",
+     "Paulsdale",
+     "Glorious Revolution"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.9197207891481876,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "4hop2__71753_648517_70784_79935",
+    "latency_ms": 3134.4155999831855,
+    "tokens": 270.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Battle of Qurah and Umm al Maradim",
+     "Israel#2",
+     "Qaruh Island",
+     "Umm al Kilab",
+     "Battle of Maroun al-Ras",
+     "Jordan",
+     "Route 888 (Israel)",
+     "North Gosford, New South Wales",
+     "Umm Ubays",
+     "Battle of Uhud"
+    ],
+    "R@2": 0.25,
+    "R@5": 0.25,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.3903800499921017,
+    "ctx_recall": 0.25,
+    "irrelevant_ratio": 0.7851851851851852,
+    "R@1000fill": 0.25,
+    "R@2000fill": 0.25
+   },
+   {
+    "id": "4hop1__94201_642284_131926_89261",
+    "latency_ms": 3776.269600028172,
+    "tokens": 85.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Southeast Library",
+     "Gulf of Mexico",
+     "Cedar Bayou",
+     "Gulf of Mexico#2",
+     "Colorado River (Texas)",
+     "Gulf of Mexico#1",
+     "Mexico Beach, Florida",
+     "Dead Horse Bay",
+     "Mexico City#1",
+     "Imperial Valley"
+    ],
+    "R@2": 0.25,
+    "R@5": 0.25,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.3903800499921017,
+    "ctx_recall": 0.25,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.25,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "4hop1__152562_5274_458768_33633",
+    "latency_ms": 3288.2019001990557,
+    "tokens": 406.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Sony Music",
+     "Miami",
+     "Vilaiyaadu Mankatha",
+     "Sony Music#2",
+     "Sony Music#5",
+     "MCA Records",
+     "Equator Records (Canada)",
+     "Sleaszy Rider Records",
+     "Uthiripookkal",
+     "Jive Records"
+    ],
+    "R@2": 0.25,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.5855700749881525,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.3374384236453202,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.75
+   },
+   {
+    "id": "3hop1__305282_282081_73772",
+    "latency_ms": 2966.8473000638187,
+    "tokens": 63.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "III (Stanton Moore album)",
+     "Franco-Prussian War",
+     "Battle of Magenta",
+     "Battle of Sempach",
+     "Back to the Future Part III",
+     "James III of Cyprus",
+     "Modern history#1",
+     "Battle of Aspromonte",
+     "Battle of Torgau",
+     "Robert Munford III"
+    ],
+    "R@2": 0.3333333333333333,
+    "R@5": 0.3333333333333333,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.46927872602275644,
+    "ctx_recall": 0.3333333333333333,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.3333333333333333,
+    "R@2000fill": 0.3333333333333333
+   },
+   {
+    "id": "2hop__655505_110949",
+    "latency_ms": 1361.6039000917226,
+    "tokens": 135.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Till dom ensamma",
+     "Mauro Scocco",
+     "Clara Morris",
+     "Hem till Midg\u00e5rd",
+     "Hits (Mauro Scocco album)",
+     "Dominic Toretto",
+     "List of The Blacklist characters",
+     "Du f\u00e5r g\u00f6ra som du vill",
+     "L\u00e5nga n\u00e4tter",
+     "The Fate of the Furious"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__619265_45326",
+    "latency_ms": 64.68810001388192,
+    "tokens": 210.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "The Bag or the Bat",
+     "List of Ray Donovan episodes",
+     "The Sopranos (season 6)#1",
+     "The Sopranos (season 6)",
+     "Arrested Development (season 5)",
+     "Glee (season 5)",
+     "List of The Mindy Project episodes",
+     "The Wire",
+     "Full Bars",
+     "A Series of Unfortunate Events (TV series)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "4hop3__754156_88460_30152_20999",
+    "latency_ms": 4552.566200029105,
+    "tokens": 310.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Ottoman Empire",
+     "A Lim",
+     "Thailand",
+     "Coinage of India",
+     "Thailand#1",
+     "Somalis#1",
+     "Somalis#9",
+     "Somalis",
+     "Somalis#3",
+     "Southern Europe#2"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.6366824387328317,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.5290322580645161,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "2hop__199513_801817",
+    "latency_ms": 2228.126500034705,
+    "tokens": 178.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "S\u00e3o Jos\u00e9 dos Campos",
+     "S\u00e3o Jos\u00e9 dos Quatro Marcos",
+     "S\u00e3o Jos\u00e9 do Mantimento",
+     "Presidente Bernardes, S\u00e3o Paulo",
+     "Frank Campos",
+     "Juca de Oliveira",
+     "Sisters of St Joseph of Nazareth",
+     "Campestre do Menino Deus",
+     "UDRA",
+     "Si mis campos hablaran"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.8175295903539445,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.1853932584269663,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__820301_720914_41132",
+    "latency_ms": 2690.874799853191,
+    "tokens": 333.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Crucifixion (Titian)",
+     "Black Death#3",
+     "Crucifixion of Jesus",
+     "Crucifixion of Jesus#1",
+     "Crucifixion of Jesus#2",
+     "The Crucifixion of St Julia",
+     "Crucifixion of Jesus#4",
+     "Crucifixion of Jesus#3",
+     "Black Death#9",
+     "Black Death#1"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 0.6666666666666666,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.7653606369886217,
+    "ctx_recall": 0.6666666666666666,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.6666666666666666,
+    "R@2000fill": 0.6666666666666666
+   },
+   {
+    "id": "3hop1__136129_87694_124169",
+    "latency_ms": 92.02479990199208,
+    "tokens": 96.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Mantua Cathedral",
+     "St. Peter's Basilica",
+     "Alatri Cathedral",
+     "Foligno Cathedral",
+     "Saint Peter",
+     "Sant'Eustachio",
+     "History of Rome",
+     "St. Peter's Basilica#1",
+     "Old St. Peter's Basilica",
+     "Cathedral Basilica of Lima"
+    ],
+    "R@2": 0.3333333333333333,
+    "R@5": 0.3333333333333333,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 0.5,
+    "nDCG@10": 0.2960819109658652,
+    "ctx_recall": 0.3333333333333333,
+    "irrelevant_ratio": 0.3854166666666667,
+    "R@1000fill": 0.3333333333333333,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__354635_174222",
+    "latency_ms": 55.505100172013044,
+    "tokens": 161.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Empire Sports Network",
+     "Windjammer Communications",
+     "Comcast Sports Southwest",
+     "NBCSN",
+     "Fox Sports West and Prime Ticket",
+     "Nova Sports",
+     "Fox Sports 1",
+     "EA Sports",
+     "Fox Sports 1#1",
+     "Arena Football League#1"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__849312_503371_21711",
+    "latency_ms": 2188.5798000730574,
+    "tokens": 250.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Martin of Aragon",
+     "Perdiguera",
+     "Gothic architecture",
+     "Palau G\u00fcell",
+     "Josep Dom\u00e8nech i Estap\u00e0",
+     "Museu d'Art Jaume Morera",
+     "Valencia#1",
+     "Crown of Aragon",
+     "Piedratajada",
+     "Bellver Castle"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__511296_577502",
+    "latency_ms": 31.641900073736906,
+    "tokens": 178.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Chr\u00e9tien DuBois",
+     "Terminator (character)",
+     "John Connor",
+     "Skynet (Terminator)",
+     "Edward Furlong",
+     "Lexa Doig",
+     "Arnold Schwarzenegger",
+     "Conan the Barbarian (1982 film)",
+     "Conan the Barbarian (1982 film)#1",
+     "Steven Spielberg#5"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__731956_126089",
+    "latency_ms": 1561.4982000552118,
+    "tokens": 126.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Castricum",
+     "North Holland",
+     "Theo van den Boogaard",
+     "Campora",
+     "De Baarsjes",
+     "Het Scheur",
+     "Dutch Reformed Church",
+     "Kastrat (settlement)",
+     "Dutch Republic#2",
+     "Jardin botanique de Bordeaux"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__123545_47134",
+    "latency_ms": 1043.4171999804676,
+    "tokens": 166.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Randy Conrads",
+     "Benny Beaver",
+     "The Oregon Duck",
+     "Smokey (mascot)",
+     "Northwestern University",
+     "Missouri Western State University",
+     "Don Frye",
+     "Memorial Union (Oregon State University)",
+     "Leo Harris",
+     "Billiken"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__786632_831637_91775",
+    "latency_ms": 2261.404799995944,
+    "tokens": 151.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "USS Edsall (DE-129)",
+     "United States Navy SEALs#1",
+     "USS Kirkpatrick (DE-318)",
+     "USS Rhodes (DE-384)",
+     "Rudy Boesch",
+     "USS Holder (DE-401)",
+     "List of destroyer classes of the United States Navy",
+     "HMS Seal (1897)",
+     "United States Navy SEALs",
+     "Seal Online"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 0.6666666666666666,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.9217868789962071,
+    "ctx_recall": 0.6666666666666666,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__124412_402641",
+    "latency_ms": 1981.8596001714468,
+    "tokens": 203.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Chiang Hsiao-wen",
+     "Chiang Hsiao-chang",
+     "Chiang Ching-kuo",
+     "Chiang Hsiao-wu",
+     "Cheng Ch'ing-wen",
+     "Jam Hsiao (album)",
+     "In the Heat of the Sun",
+     "Chai Ling",
+     "Princess Pei",
+     "Sun Moon Lake Wen Wu Temple"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.8772153153380493,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.5024630541871922,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__159215_779396",
+    "latency_ms": 2476.075300015509,
+    "tokens": 222.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Priestley Riots",
+     "James Watt",
+     "Ernest Barnes",
+     "Richard Cory-Wright",
+     "A Real Birmingham Family",
+     "Bernard Lowe",
+     "The Delta Factor (film)",
+     "1967 Detroit riot",
+     "Charleston, South Carolina#4",
+     "Rob Larter"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__59048_827343",
+    "latency_ms": 2795.168799813837,
+    "tokens": 86.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Miracle on 34th Street",
+     "Miracle on 34th Street#1",
+     "Miracle on 34th Street#2",
+     "Mara Wilson",
+     "Miracle on 34th Street#3",
+     "Bit part",
+     "Eloise at Christmastime",
+     "Chickasaw, Louisville",
+     "Sloane House YMCA",
+     "The Miracle Child"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.6131471927654584,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "4hop1__726675_508773_85832_745702",
+    "latency_ms": 1866.0220999736339,
+    "tokens": 303.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "C\u00e9sar Gaytan",
+     "John Cabot",
+     "Sebastian Cabot (explorer)",
+     "Exploration of North America",
+     "Portugal#1",
+     "History of the west coast of North America",
+     "Pedro \u00c1lvares Cabral#1",
+     "Vicente Y\u00e1\u00f1ez Pinz\u00f3n",
+     "Pedro \u00c1lvares Cabral",
+     "Josiane Balasko"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.75,
+    "AR@5": 0.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 0.8318724637288826,
+    "ctx_recall": 0.75,
+    "irrelevant_ratio": 0.33993399339933994,
+    "R@1000fill": 0.75,
+    "R@2000fill": 0.75
+   },
+   {
+    "id": "2hop__693444_220151",
+    "latency_ms": 1849.10160000436,
+    "tokens": 153.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Young Man Luther",
+     "Erikson's stages of psychosocial development",
+     "Elisabeth Luther",
+     "Margaret Blair Young",
+     "Soul Fixin' Man",
+     "Young Adam",
+     "Roy Harrisville",
+     "Mary, mother of Jesus#2",
+     "Young Man Lake",
+     "Sonnet 110"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__108833_720914_41132",
+    "latency_ms": 1018.3353000320494,
+    "tokens": 252.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "The Bacchanal of the Andrians",
+     "Black Death#3",
+     "Black Death#7",
+     "Black Death#6",
+     "Black Death#4",
+     "Black Death#9",
+     "Black Death#2",
+     "Black Death#1",
+     "The Feast in the House of Levi",
+     "Crucifixion (Titian)"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 0.6666666666666666,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.7653606369886217,
+    "ctx_recall": 0.6666666666666666,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.6666666666666666,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__347686_127399",
+    "latency_ms": 1408.2516999915242,
+    "tokens": 141.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Attics to Eden",
+     "Madina Lake",
+     "Eagles (band)",
+     "Take Me to Church",
+     "Eden Township, Benton County, Iowa",
+     "Jesus Egg That Wept",
+     "Eden Creek",
+     "Carried Away (band)",
+     "Eden Lake Township, Stearns County, Minnesota",
+     "Friday Night Lights (Attic Lights album)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__33845_42197_18397",
+    "latency_ms": 93.68940000422299,
+    "tokens": 689.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Central Intelligence Agency",
+     "Imperialism#1",
+     "Korean War",
+     "Molotov\u2013Ribbentrop Pact#1",
+     "Imperialism",
+     "Korean War#1",
+     "Korean War#2",
+     "Imperialism#2",
+     "Cornelius H. Charlton",
+     "Cuban War of Independence"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__645448_77615",
+    "latency_ms": 1944.0174999181181,
+    "tokens": 219.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Larry Alcala",
+     "Reserve Officers' Training Corps (Philippines)",
+     "Hello, Larry",
+     "Larry Richardson",
+     "Fort Irwin National Training Center",
+     "Larry Moffett",
+     "Tiberius Coruncanius",
+     "F\u00e9lix Enr\u00edquez Alcal\u00e1",
+     "Perfect Strangers (TV series)",
+     "Larry Norman"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "4hop3__524186_219173_638950_72134",
+    "latency_ms": 2439.4202998373657,
+    "tokens": 141.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Greenwood Laboratory School",
+     "The Poor Boob",
+     "Margaret Mayo (playwright)",
+     "Greenwood, Vernon County, Wisconsin",
+     "Marion Greenwood",
+     "Jacques Audiard",
+     "Lorain City School District",
+     "Mud Run (Green Creek tributary)",
+     "Kentucky State Capitol",
+     "Coles Bashford"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.75,
+    "AR@5": 0.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 0.8318724637288826,
+    "ctx_recall": 0.75,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 0.75,
+    "R@2000fill": 0.75
+   },
+   {
+    "id": "2hop__734582_71302",
+    "latency_ms": 2426.044700201601,
+    "tokens": 145.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "The Good Shepherd (film)",
+     "Vito Corleone",
+     "Tom Hagen",
+     "Il figlioccio del padrino",
+     "The Godfather Part II",
+     "Lenny Montana",
+     "Carlo Savina",
+     "Al Viola",
+     "Good Will Hunting",
+     "Good Shepherd Convent, Chennai"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.8503449055347546,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.7034482758620689,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__639955_834494_34099",
+    "latency_ms": 3167.7429999690503,
+    "tokens": 369.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Tucson, Arizona",
+     "Helvetia, Arizona",
+     "Tucson, Arizona#1",
+     "San Diego",
+     "Ann Arbor, Michigan#3",
+     "Richmond, Virginia#2",
+     "Bia\u0142ystok",
+     "Hevel Eilot Regional Council",
+     "Pima County Natural Resources, Parks and Recreation",
+     "Lake Helena"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 0.6666666666666666,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.9066276098484507,
+    "ctx_recall": 0.6666666666666666,
+    "irrelevant_ratio": 0.5338753387533876,
+    "R@1000fill": 0.6666666666666666,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "4hop2__9988_261673_70784_79935",
+    "latency_ms": 4363.758199848235,
+    "tokens": 264.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Near East",
+     "Shamal (wind)",
+     "Geographical feature",
+     "Middle East",
+     "Near East#3",
+     "Umm al Kilab",
+     "Hertfordshire",
+     "North Gosford, New South Wales",
+     "Near East#2",
+     "Palus Epidemiarum"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.6366824387328317,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.4090909090909091,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "2hop__77233_33207",
+    "latency_ms": 1197.9352999478579,
+    "tokens": 320.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Sati (practice)",
+     "Bengal Sati Regulation, 1829",
+     "Sati (film)",
+     "Nawabs of Bengal and Murshidabad",
+     "History of India",
+     "Harijan Sevak Sangh",
+     "British Raj#1",
+     "Lady Li (Wang Jipeng)",
+     "Untouchability",
+     "Kurza, India"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.6131471927654584,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.303125,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "2hop__84847_148696",
+    "latency_ms": 49.227199982851744,
+    "tokens": 246.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Warren Hastings",
+     "Governor-General of India#5",
+     "Governor-General of India",
+     "Governor-General of India#2",
+     "Governor-General of India#1",
+     "Governor-General of India#4",
+     "Governor-General of India#3",
+     "List of governors-general of India",
+     "Solicitor General of India",
+     "Impeachment of Warren Hastings"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.8503449055347546,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.6138211382113821,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__90327_83076_319330",
+    "latency_ms": 2144.0304000861943,
+    "tokens": 292.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Treaty of Versailles",
+     "Jessie Woodrow Wilson Sayre",
+     "Cabinet of the United States",
+     "Vance C. McCormick",
+     "Martin Van Buren",
+     "William Howard Taft",
+     "East African Community",
+     "Dwight D. Eisenhower#7",
+     "Treaty#1",
+     "Military history of the United States#4"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__998_25855",
+    "latency_ms": 2006.0743000358343,
+    "tokens": 424.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "USB#1",
+     "USB#2",
+     "IPod#2",
+     "USB",
+     "IPod#1",
+     "IPod#4",
+     "IPod#12",
+     "USB#3",
+     "IPod#10",
+     "IPod#7"
+    ],
+    "R@2": 0.5,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.9197207891481876,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.2688679245283019,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__81659_52835",
+    "latency_ms": 1371.298999991268,
+    "tokens": 227.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Turn Me On (Mark Dinning song)",
+     "Come Away with Me",
+     "Feelin' the Same Way",
+     "Come Home with Me (song)",
+     "The One That Got Away (Katy Perry song)",
+     "Come on a Cone",
+     "Long Ago and Far Away (James Taylor song)",
+     "Come to My Window",
+     "If You Go Away",
+     "Me Too (Meghan Trainor song)"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "4hop1__88342_75218_128008_48717",
+    "latency_ms": 2662.999599939212,
+    "tokens": 885.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "1999 Major League Baseball draft",
+     "Major League Baseball All-Star Game Most Valuable Player Award",
+     "Miguel Cabrera",
+     "Major League Baseball draft#1",
+     "World Series Most Valuable Player Award",
+     "Major League Baseball draft",
+     "Super Bowl Most Valuable Player Award",
+     "Dustin Pedroia",
+     "Major League Baseball Most Valuable Player Award",
+     "NBA Most Valuable Player Award"
+    ],
+    "R@2": 0.25,
+    "R@5": 0.25,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 1.0,
+    "nDCG@10": 0.5078961547485289,
+    "ctx_recall": 0.25,
+    "irrelevant_ratio": 0.5581920903954802,
+    "R@1000fill": 0.25,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "3hop1__144678_443779_52195",
+    "latency_ms": 4749.23299998045,
+    "tokens": 554.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Indonesia\u2013Timor Leste Commission of Truth and Friendship",
+     "Bustami",
+     "East Timor",
+     "Mahmoud Ahmadinejad",
+     "Estanislau da Silva",
+     "Republic of the Congo#5",
+     "The Trouble with the Truth (song)",
+     "Central African Republic",
+     "The Truth About Men",
+     "Tajikistan#2"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__865961_159109",
+    "latency_ms": 1295.531400013715,
+    "tokens": 204.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "ISO 3166-2:CV",
+     "Cape Verde",
+     "ISO 3166-2:IN",
+     "ISO 3166-2:BY",
+     "ISO 3166-2:CH",
+     "ISO 3166-2:BE",
+     "ISO 3166-2:KM",
+     "ISO 3166-2:DM",
+     "ISO 3166-2:BT",
+     "ISO 3166-2:GR"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop2__127483_60649_10557",
+    "latency_ms": 2969.4727000314742,
+    "tokens": 406.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Auctor",
+     "Middle Ages#1",
+     "Holy Roman Empire",
+     "Charlemagne#1",
+     "Charlemagne#2",
+     "Charlemagne",
+     "History of Germany",
+     "Toul",
+     "Holy Roman Emperor",
+     "Alsace"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__46862_68042",
+    "latency_ms": 2066.6282000020146,
+    "tokens": 124.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Reconstruction era",
+     "2010 United States House of Representatives elections",
+     "First Party System",
+     "Thirteenth Amendment to the United States Constitution",
+     "Party leaders of the United States House of Representatives",
+     "Kansas\u2013Nebraska Act",
+     "2014 United States Senate elections",
+     "American Civil War",
+     "1946 United States House of Representatives elections",
+     "Springfield Model 1861"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__78401_158262",
+    "latency_ms": 2304.584600031376,
+    "tokens": 549.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Confederate States Army#1",
+     "Mexican\u2013American War",
+     "Jefferson Davis",
+     "Jefferson Davis#1",
+     "White House of the Confederacy",
+     "Military leadership in the American Civil War",
+     "Military history of the United States#1",
+     "Chihuahua (state)",
+     "American Civil War",
+     "Chihuahua (state)#1"
+    ],
+    "R@2": 0.0,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.2,
+    "MRR": 0.3333333333333333,
+    "nDCG@10": 0.3065735963827292,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.7122040072859745,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.5
+   },
+   {
+    "id": "2hop__95970_152907",
+    "latency_ms": 36.34759993292391,
+    "tokens": 178.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Sous les pieds des femmes",
+     "Claudia Cardinale",
+     "Les Bonnes Femmes",
+     "Isabelle Carr\u00e9",
+     "Family Pack",
+     "Women's Games",
+     "Les Sous-dou\u00e9s en vacances",
+     "Suzanne Legrand",
+     "Pauvres Diables",
+     "Ma femme s'appelle Maurice"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop1__105837_160713_77246",
+    "latency_ms": 81.96749980561435,
+    "tokens": 898.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Partition of India#2",
+     "Mizraab",
+     "Hindus",
+     "Partition of India",
+     "History of India#1",
+     "Islam in India",
+     "History of India#2",
+     "2011 Census of India",
+     "Religion in Israel",
+     "Pakistan Declaration"
+    ],
+    "R@2": 0.6666666666666666,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.6,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.23608017817371937,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "2hop__179322_83289",
+    "latency_ms": 67.55919987335801,
+    "tokens": 463.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "One Last Time (Ariana Grande song)",
+     "Baby I",
+     "Baby Can I Hold You",
+     "One Last Time (Ariana Grande song)#1",
+     "...Baby One More Time (song)#1",
+     "...Baby One More Time (song)#2",
+     "...Baby One More Time (song)",
+     "I Won't Let You Down (OK Go song)",
+     "Baby Got Back",
+     "Baby Don't You Do It"
+    ],
+    "R@2": 1.0,
+    "R@5": 1.0,
+    "AR@5": 1.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 1.0,
+    "ctx_recall": 1.0,
+    "irrelevant_ratio": 0.0,
+    "R@1000fill": 1.0,
+    "R@2000fill": 1.0
+   },
+   {
+    "id": "3hop2__87184_90327_76291",
+    "latency_ms": 2717.7307999227196,
+    "tokens": 291.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "Cabinet of the United States",
+     "Party leaders of the United States House of Representatives#1",
+     "2014 United States Senate elections",
+     "Party leaders of the United States House of Representatives",
+     "Majority leader",
+     "Speaker of the United States House of Representatives",
+     "Party leaders of the United States House of Representatives#3",
+     "2010 United States House of Representatives elections",
+     "Party leaders of the United States House of Representatives#4",
+     "United States House of Representatives#1"
+    ],
+    "R@2": 0.3333333333333333,
+    "R@5": 0.6666666666666666,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.7039180890341347,
+    "ctx_recall": 0.6666666666666666,
+    "irrelevant_ratio": 0.33676975945017185,
+    "R@1000fill": 0.6666666666666666,
+    "R@2000fill": 0.6666666666666666
+   },
+   {
+    "id": "4hop1__152146_5274_458768_33637",
+    "latency_ms": 3176.472800085321,
+    "tokens": 459.0,
+    "abstained": false,
+    "answerable": true,
+    "retrieved": [
+     "L\u00e5nga n\u00e4tter",
+     "Sony Music",
+     "Miami",
+     "Somalis#12",
+     "Sony Music#5",
+     "Nothing Records",
+     "MCA Records",
+     "Sony Music#2",
+     "Rebelle Records",
+     "Jive Records"
+    ],
+    "R@2": 0.5,
+    "R@5": 0.5,
+    "AR@5": 0.0,
+    "P@5": 0.4,
+    "MRR": 1.0,
+    "nDCG@10": 0.6366824387328317,
+    "ctx_recall": 0.5,
+    "irrelevant_ratio": 0.5686274509803921,
+    "R@1000fill": 0.5,
+    "R@2000fill": 0.75
+   }
+  ]
+ },
+ "split_log": [
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "When was the person who Messi's goals in Copa del Rey compared to get signed by Barcelona?",
+   "steps": [
+    {
+     "question": "Who were Messi's goals in the Copa del Rey compared to?",
+     "answer": "Diego Maradona's goal of the century",
+     "passages": [
+      "chk_6e1e109988189e29ac98"
+     ]
+    },
+    {
+     "question": "When was Diego Maradona's goal of the century signed by Barcelona?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_6e1e109988189e29ac98",
+    "chk_9712218ed9f75e556796"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "What month did the Tripartite discussions begin between Britain, France, and the country where, despite being headquartered in the nation called the nobilities commonwealth, the top-ranking Warsaw Pact operatives originated?",
+   "steps": [
+    {
+     "question": "What country did the top-ranking Warsaw Pact operatives originate from?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 2 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_81011ea9f6c5dd486b09",
+    "chk_0db7ecfe1c353aec4943"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "What county is Erik Hort's birthplace a part of?",
+   "steps": [
+    {
+     "question": "Where was Erik Hort born?",
+     "answer": "Montebello, New York",
+     "passages": [
+      "chk_23a39558a3d10f0d7bc9"
+     ]
+    },
+    {
+     "question": "What county is Montebello, New York part of?",
+     "answer": "Rockland County",
+     "passages": [
+      "chk_cc9c04473e84c4d5957c"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_23a39558a3d10f0d7bc9",
+    "chk_cc9c04473e84c4d5957c"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "What year did the publisher of Labyrinth end?",
+   "steps": [
+    {
+     "question": "Who published Labyrinth?",
+     "answer": "Acornsoft",
+     "passages": [
+      "chk_20dc0a31907513b3c907"
+     ]
+    },
+    {
+     "question": "In what year did Acornsoft cease operations?",
+     "answer": "1986",
+     "passages": [
+      "chk_b445ba48318cf2a9a4d9"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_20dc0a31907513b3c907",
+    "chk_b445ba48318cf2a9a4d9"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "When was Lady Godiva's birthplace abolished?",
+   "steps": [
+    {
+     "question": "Where was Lady Godiva born?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 2 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_a46e539172e362b9afc7",
+    "chk_cf7029912e6d70246ccc"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "When was the region immediately north of the region where Israel is located and the location of the Battle of Qurah and Umm al Maradim created?",
+   "steps": [
+    {
+     "question": "What region is immediately north of the region where Israel is located?",
+     "answer": "Lebanon",
+     "passages": [
+      "chk_ef9e6bd3932c60b00d98"
+     ]
+    },
+    {
+     "question": "Where did the Battle of Qurah and Umm al Maradim take place?",
+     "answer": "the islands off the coast of Kuwait in the Persian Gulf",
+     "passages": [
+      "chk_d4c35161bf5721b79699"
+     ]
+    },
+    {
+     "question": "When was Lebanon, the location identified in the islands off the coast of Kuwait in the Persian Gulf, created?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_d4c35161bf5721b79699",
+    "chk_ef9e6bd3932c60b00d98"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Where does the body of water by the city where the Southeast Library designer died empty into the Gulf of Mexico?",
+   "steps": [
+    {
+     "question": "Who designed the Southeast Library?",
+     "answer": "Ralph Rapson",
+     "passages": [
+      "chk_1ad8123d65379811b3b9"
+     ]
+    },
+    {
+     "question": "In what city did Ralph Rapson die?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 3 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_1ad8123d65379811b3b9",
+    "chk_0d8717b425aeb0bb7862",
+    "chk_183c499728e54089c309"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "When did the explorer reach the city where the headquarters of the only group larger than Vilaiyaadu Mankatha's record label is located?",
+   "steps": [
+    {
+     "question": "Which record label released Vilaiyaadu Mankatha?",
+     "answer": "Sony Music Entertainment",
+     "passages": [
+      "chk_9c3b3d2fa7363d1d5f82"
+     ]
+    },
+    {
+     "question": "Which group is the only one larger than Sony Music Entertainment?",
+     "answer": "Universal Music Group",
+     "passages": [
+      "chk_4a59cbd8a1dbd717f0fc"
+     ]
+    },
+    {
+     "question": "In which city is Universal Music Group headquartered?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 4 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_9c3b3d2fa7363d1d5f82",
+    "chk_4a59cbd8a1dbd717f0fc",
+    "chk_643fb17b8a77891213eb"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "When was the start of the battle of the birthplace of the performer of III?",
+   "steps": [
+    {
+     "question": "Who performed III?",
+     "answer": "Stanton Moore",
+     "passages": [
+      "chk_f3af3f71e60c4009f27c"
+     ]
+    },
+    {
+     "question": "Where was Stanton Moore born?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 3 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": []
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "What is the Till dom ensamma performer's birth date?",
+   "steps": [
+    {
+     "question": "Who is the performer of \u201cTill dom ensamma\u201d?",
+     "answer": "Mauro Scocco",
+     "passages": [
+      "chk_d3bfe7dc478a929a8db1"
+     ]
+    },
+    {
+     "question": "What is Mauro Scocco's birth date?",
+     "answer": "11 September 1962",
+     "passages": [
+      "chk_4eed56f92388d8431ca5"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_d3bfe7dc478a929a8db1",
+    "chk_4eed56f92388d8431ca5"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "How many episodes are in season 5 of the series with The Bag or the Bat?",
+   "steps": [
+    {
+     "question": "What series has an episode titled \u201cThe Bag or the Bat\u201d?",
+     "answer": "Ray Donovan",
+     "passages": [
+      "chk_126fa8d8aa94e88fed79"
+     ]
+    },
+    {
+     "question": "How many episodes are in season 5 of Ray Donovan?",
+     "answer": "12",
+     "passages": [
+      "chk_34b54c15dac30ebfc607"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_126fa8d8aa94e88fed79",
+    "chk_34b54c15dac30ebfc607"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "How were the people from whom new coins were a proclamation of independence by the Somali Muslim Ajuran Empire expelled from the country between Thailand and A Lim's country?",
+   "steps": [
+    {
+     "question": "What country is A Lim from?",
+     "answer": "Laos",
+     "passages": [
+      "chk_614628a78dd584ef0978"
+     ]
+    },
+    {
+     "question": "What country lies between Thailand and Laos?",
+     "answer": "",
+     "passages": []
+    },
+    {
+     "question": "From whom did the Ajuran Empire\u2019s new coins proclaim independence?",
+     "answer": "the Portuguese",
+     "passages": [
+      "chk_60033733131d5cf04e3e"
+     ]
+    }
+   ],
+   "stopped": "step 4 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_60033733131d5cf04e3e",
+    "chk_614628a78dd584ef0978",
+    "chk_7b2d486c930bdb8678bd"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "What is the birthplace of the person after whom S\u00e3o Jos\u00e9 dos Campos was named?",
+   "steps": [
+    {
+     "question": "Who was S\u00e3o Jos\u00e9 dos Campos named after?",
+     "answer": "Saint Joseph",
+     "passages": [
+      "chk_3be2f16135afa1c65afb"
+     ]
+    },
+    {
+     "question": "Where was Saint Joseph born?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_3be2f16135afa1c65afb"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "How many times did plague occur in the place where Crucifixion's creator died?",
+   "steps": [
+    {
+     "question": "Who created Crucifixion?",
+     "answer": "Titian",
+     "passages": [
+      "chk_7ffa59aad6ef7233b173"
+     ]
+    },
+    {
+     "question": "Where did Titian die?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 3 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_7ffa59aad6ef7233b173",
+    "chk_65e5f39e26b38d2e1f46"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "What year did the Governor of the city where the basilica named after the same saint as the one that Mantua Cathedral is dedicated to die?",
+   "steps": [
+    {
+     "question": "Which saint is Mantua Cathedral dedicated to?",
+     "answer": "Saint Peter",
+     "passages": [
+      "chk_60c64f6034a5c9d9ef04"
+     ]
+    },
+    {
+     "question": "What city contains a basilica named after Saint Peter?",
+     "answer": "Rome",
+     "passages": [
+      "chk_fe954a663ec86574ffda"
+     ]
+    },
+    {
+     "question": "Who was the governor of Rome?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 4 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_60c64f6034a5c9d9ef04",
+    "chk_fe954a663ec86574ffda"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "What company succeeded the owner of Empire Sports Network?",
+   "steps": [
+    {
+     "question": "Who owned Empire Sports Network?",
+     "answer": "Adelphia Communications Corporation",
+     "passages": [
+      "chk_91a5e7deed24958aa65d"
+     ]
+    },
+    {
+     "question": "What company succeeded Adelphia Communications Corporation?",
+     "answer": "Time Warner Cable",
+     "passages": [
+      "chk_b45869838f280a9d7f97"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_91a5e7deed24958aa65d",
+    "chk_b45869838f280a9d7f97"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "When was the Palau de la Generalitat constructed in the city where Martin from the region where Perdiguera is located died?",
+   "steps": [
+    {
+     "question": "Which region is Perdiguera located in?",
+     "answer": "Aragon",
+     "passages": [
+      "chk_22630963c06275dc158e"
+     ]
+    },
+    {
+     "question": "Who is Martin from Aragon?",
+     "answer": "Martin the Humane",
+     "passages": [
+      "chk_6d412f0d11a79454aabe"
+     ]
+    },
+    {
+     "question": "In what city did Martin the Humane die?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 4 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_22630963c06275dc158e",
+    "chk_6d412f0d11a79454aabe",
+    "chk_88c6335b4a35da4b77b9"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Who married the actor from Terminator?",
+   "steps": [
+    {
+     "question": "Who played the Terminator in Terminator?",
+     "answer": "Arnold Schwarzenegger",
+     "passages": [
+      "chk_1a11578c8b6c4f62e21e"
+     ]
+    },
+    {
+     "question": "Who married Arnold Schwarzenegger?",
+     "answer": "Maria Shriver",
+     "passages": [
+      "chk_4dce0186be7f78709a94"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_4dce0186be7f78709a94"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Who was in charge of the place where Castricum is located?",
+   "steps": [
+    {
+     "question": "Where is Castricum located?",
+     "answer": "the province of North Holland",
+     "passages": [
+      "chk_90918a646a7ac7817a27"
+     ]
+    },
+    {
+     "question": "Who was in charge of the province of North Holland?",
+     "answer": "Johan Remkes",
+     "passages": [
+      "chk_2fe09c26e4bddb61fca4"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_90918a646a7ac7817a27",
+    "chk_2fe09c26e4bddb61fca4"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Who is the mascot of the university related to Randy Conrads?",
+   "steps": [
+    {
+     "question": "Which university is Randy Conrads associated with?",
+     "answer": "Oregon State University",
+     "passages": [
+      "chk_1f226ad48006914f1ae5"
+     ]
+    },
+    {
+     "question": "What is the mascot of Oregon State University?",
+     "answer": "Benny Beaver",
+     "passages": [
+      "chk_76a9dd5bca3ea529142c"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_1f226ad48006914f1ae5",
+    "chk_76a9dd5bca3ea529142c"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "What does seal stand for in the U.S. military branch that operates destroyers, as well as the USS Edsall?",
+   "steps": [
+    {
+     "question": "Which U.S. military branch operates destroyers and the USS Edsall?",
+     "answer": "United States Navy",
+     "passages": [
+      "chk_e5216bf7ded5ec3ad5ca"
+     ]
+    },
+    {
+     "question": "What does SEAL stand for in United States Navy?",
+     "answer": "Sea, Air, and Land",
+     "passages": [
+      "chk_5f8815f4e24ca5620b43"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_5f8815f4e24ca5620b43",
+    "chk_e5216bf7ded5ec3ad5ca"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Who is the child of Chiang Hsiao-wen's father?",
+   "steps": [
+    {
+     "question": "Who is Chiang Hsiao-wen's father?",
+     "answer": "Chiang Ching-kuo",
+     "passages": [
+      "chk_6647f9a8f4685bbdcf4f"
+     ]
+    },
+    {
+     "question": "Who is a child of Chiang Ching-kuo?",
+     "answer": "Chiang Hsiao-chang",
+     "passages": [
+      "chk_b258360a7418badf9b86"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_6647f9a8f4685bbdcf4f",
+    "chk_bdd4441c71e50936d0de"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Where was the person who wrote about the rioting being a dividing factor in Birmingham educated?",
+   "steps": [
+    {
+     "question": "Who wrote that the rioting was a dividing factor in Birmingham?",
+     "answer": "James Watt",
+     "passages": [
+      "chk_d070caacaa1175e2fcec"
+     ]
+    },
+    {
+     "question": "Where was James Watt educated?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": []
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Whose sister played Susie in miracle on 34th street?",
+   "steps": [
+    {
+     "question": "Who played Susie in miracle on 34th street?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 2 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_cf9bc271083953771b21"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Who is the child of the Italian navigator who explored the eastern coast of the continent C\u00e9sar Gaytan was born in for the English?",
+   "steps": [
+    {
+     "question": "Where was C\u00e9sar Gaytan born?",
+     "answer": "Guadalajara, Jalisco, Mexico",
+     "passages": [
+      "chk_951741003e2d0a36900e"
+     ]
+    },
+    {
+     "question": "Which Italian navigator explored the eastern coast of the continent where Guadalajara, Jalisco, Mexico was born for the English?",
+     "answer": "John Cabot",
+     "passages": [
+      "chk_6d483c5ee6066df0a36e",
+      "chk_b3e7cdc1c709f2f77779"
+     ]
+    },
+    {
+     "question": "Who is a child of John Cabot?",
+     "answer": "Sebastian Cabot",
+     "passages": [
+      "chk_4994b531a2d1f69c88ee"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_951741003e2d0a36900e",
+    "chk_b3e7cdc1c709f2f77779",
+    "chk_4994b531a2d1f69c88ee"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Who is the spouse of Young Man Luther's author?",
+   "steps": [
+    {
+     "question": "Who wrote Young Man Luther?",
+     "answer": "Erik Erikson",
+     "passages": [
+      "chk_275ea039978b66b3dc50"
+     ]
+    },
+    {
+     "question": "Who is the spouse of Erik Erikson?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_275ea039978b66b3dc50",
+    "chk_bd5d326131d4a0b4aaa8"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "How many times did the plague occur in the city where the painter of The Bacchanal of the Andrians died?",
+   "steps": [
+    {
+     "question": "Who painted The Bacchanal of the Andrians?",
+     "answer": "Titian",
+     "passages": [
+      "chk_0623d0b0f9d2ba0dba4f"
+     ]
+    },
+    {
+     "question": "In what city did Titian die?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 3 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_0623d0b0f9d2ba0dba4f",
+    "chk_65e5f39e26b38d2e1f46"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "In what year was the group who performed Attics To Eden formed?",
+   "steps": [
+    {
+     "question": "Which group performed Attics To Eden?",
+     "answer": "Madina Lake",
+     "passages": [
+      "chk_2d62b6372e24b8da4e01"
+     ]
+    },
+    {
+     "question": "In what year was Madina Lake formed?",
+     "answer": "2005",
+     "passages": [
+      "chk_dfc004ad2cf4c43e5974"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_2d62b6372e24b8da4e01",
+    "chk_dfc004ad2cf4c43e5974"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Where did the arguer that the country Directive 10/2 called for actions against had become an imperialist power declare he would intervene in the Korean conflict?",
+   "steps": [
+    {
+     "question": "Which country did Directive 10/2 call for actions against?",
+     "answer": "USSR",
+     "passages": [
+      "chk_0f4b5a6ce8a09b5487bd"
+     ]
+    },
+    {
+     "question": "Who argued that USSR had become an imperialist power?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 3 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_0f4b5a6ce8a09b5487bd",
+    "chk_a4c0e0ea05342e72d88c",
+    "chk_c7decdfedc8376df2820"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "When did military instruction start at the place where Larry Alcala was educated?",
+   "steps": [
+    {
+     "question": "Where was Larry Alcala educated?",
+     "answer": "University of the Philippines",
+     "passages": [
+      "chk_b0f7f914ac8b6cb07ba8"
+     ]
+    },
+    {
+     "question": "When did military instruction start at University of the Philippines?",
+     "answer": "1912",
+     "passages": [
+      "chk_7400f9f01eeecfd6a641"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_b0f7f914ac8b6cb07ba8",
+    "chk_7400f9f01eeecfd6a641"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "When did the city where Greenwood Laboratory School is located become capitol of the state where the screenwriter of The Poor Boob was born?",
+   "steps": [
+    {
+     "question": "What city is Greenwood Laboratory School located in?",
+     "answer": "Springfield, Missouri",
+     "passages": [
+      "chk_ff0201438b82e0cd194f"
+     ]
+    },
+    {
+     "question": "Who was the screenwriter of The Poor Boob?",
+     "answer": "Margaret Mayo, Z. Wall Covington and Gardner Hunting",
+     "passages": [
+      "chk_88a9995fc94728a00857"
+     ]
+    },
+    {
+     "question": "In what state was Margaret Mayo, Z. Wall Covington and Gardner Hunting born?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 4 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_ff0201438b82e0cd194f",
+    "chk_88a9995fc94728a00857",
+    "chk_f1d3cef3ef4eafdcb760"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Who is played by the director of The Good Shepherd in The Godfather?",
+   "steps": [
+    {
+     "question": "Who directed The Good Shepherd?",
+     "answer": "Robert De Niro",
+     "passages": [
+      "chk_15340244537b0f170eea"
+     ]
+    },
+    {
+     "question": "What character does Robert De Niro play in The Godfather?",
+     "answer": "Vito Corleone",
+     "passages": [
+      "chk_7dd35503132d5d4c168e"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_15340244537b0f170eea",
+    "chk_7dd35503132d5d4c168e"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "How long are the council terms of the city that shares a county with Helvetia?",
+   "steps": [
+    {
+     "question": "What county is Helvetia in?",
+     "answer": "Pima County",
+     "passages": [
+      "chk_6b4483cb3ecfb54d94d0"
+     ]
+    },
+    {
+     "question": "What city is in the same county as Pima County?",
+     "answer": "Tucson",
+     "passages": [
+      "chk_8e66d792fa5d79578418"
+     ]
+    },
+    {
+     "question": "How long are the council terms in Tucson?",
+     "answer": "four-year",
+     "passages": [
+      "chk_3058b0217ca6a55e1c10"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_3058b0217ca6a55e1c10",
+    "chk_8e66d792fa5d79578418",
+    "chk_6b4483cb3ecfb54d94d0"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "When was the region immediately north of the region that prevailed with the disgrace of Near East and the terrain feature on which shamal is located created?",
+   "steps": [
+    {
+     "question": "What region came to prevail as the term Near East fell out of use?",
+     "answer": "Middle East",
+     "passages": [
+      "chk_1f5dbb5cc14107867e4e"
+     ]
+    },
+    {
+     "question": "What region lies immediately north of Middle East?",
+     "answer": "",
+     "passages": []
+    },
+    {
+     "question": "What terrain feature is shamal located on?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 4 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_1f5dbb5cc14107867e4e",
+    "chk_c6ccef3da08a4adc79a1"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "How did did the people fare during the reign of the abolisher of sati partha in India?",
+   "steps": [
+    {
+     "question": "Who abolished sati in India?",
+     "answer": "Ram Mohan Roy",
+     "passages": [
+      "chk_16aedf7ca6e0fb492589"
+     ]
+    },
+    {
+     "question": "How did people fare during the reign of Ram Mohan Roy?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_16aedf7ca6e0fb492589",
+    "chk_9c818e631b3a9b652349"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "What is the position of the 1st governor general of India?",
+   "steps": [
+    {
+     "question": "Who was the 1st governor general of India?",
+     "answer": "Warren Hastings",
+     "passages": [
+      "chk_6c1d960348be70894bfa"
+     ]
+    },
+    {
+     "question": "What position did Warren Hastings hold?",
+     "answer": "first Governor-General of India",
+     "passages": [
+      "chk_c69686e1d50a3ee9a2ef"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_c69686e1d50a3ee9a2ef",
+    "chk_80cbdc48ef8e4a2d38d5"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Who is the child of the president who suffered a major defeat when the body which approves members of the American cabinet refused to ratify the Versailles treaty?",
+   "steps": [
+    {
+     "question": "Which president suffered a major defeat when the body that approves members of the American cabinet refused to ratify the Versailles treaty?",
+     "answer": "Woodrow Wilson",
+     "passages": [
+      "chk_5c6fba0e12c4c5b49e74"
+     ]
+    },
+    {
+     "question": "Who is a child of Woodrow Wilson?",
+     "answer": "Jessie Woodrow Wilson Sayre",
+     "passages": [
+      "chk_acad89ae54b45390ce72"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_acad89ae54b45390ce72",
+    "chk_5c6fba0e12c4c5b49e74",
+    "chk_149cd9b345c38e6851b9"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "What does dell call the feature letting the interface replacing FireWire in later iterations of the iPod drives to remain powered when the computer is off?",
+   "steps": [
+    {
+     "question": "What does Dell call the feature that keeps USB ports powered when the computer is off?",
+     "answer": "PowerShare",
+     "passages": [
+      "chk_338bb9189a34bac53bc3"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_338bb9189a34bac53bc3",
+    "chk_ef1ed8e8ac0caafb5f44"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Who wrote Turn Me On by the singer of Come Away with Me?",
+   "steps": [
+    {
+     "question": "Who is the singer of Come Away with Me?",
+     "answer": "Norah Jones",
+     "passages": [
+      "chk_01647a86e3c9de929515"
+     ]
+    },
+    {
+     "question": "Who wrote Turn Me On as performed by Norah Jones?",
+     "answer": "John D. Loudermilk",
+     "passages": [
+      "chk_b99e36a4892d6fc9e874"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_b99e36a4892d6fc9e874",
+    "chk_01647a86e3c9de929515"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Who was second pick in the 1999 draft of the league that has a competition where they give out the MLB MVP award after it?",
+   "steps": [
+    {
+     "question": "What league holds the competition after which the MLB MVP award is given?",
+     "answer": "Major League Baseball",
+     "passages": [
+      "chk_9a808ae405f87e69d999"
+     ]
+    },
+    {
+     "question": "Who was the second pick in the 1999 draft of Major League Baseball?",
+     "answer": "Josh Beckett",
+     "passages": [
+      "chk_91014a15256996c9ff0e"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_91014a15256996c9ff0e",
+    "chk_65d73f7d4b9825bea85c"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "The Commission of Truth and Friendship established governments for Bustami's birth country and a second country that had who as president after declaring independence?",
+   "steps": [
+    {
+     "question": "What country was Bustami born in?",
+     "answer": "Indonesia",
+     "passages": [
+      "chk_cbadee8b408a14d06e2e"
+     ]
+    },
+    {
+     "question": "Which other country jointly established the Commission of Truth and Friendship with Indonesia?",
+     "answer": "East Timor",
+     "passages": [
+      "chk_c62d789872a8e5c2e08c"
+     ]
+    },
+    {
+     "question": "Who was president of East Timor after it declared independence?",
+     "answer": "Francisco Guterres",
+     "passages": [
+      "chk_d5902767f631127b7974"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_cbadee8b408a14d06e2e",
+    "chk_c62d789872a8e5c2e08c",
+    "chk_d5902767f631127b7974"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Where is the country with ISO code ISO 3166-2:CV located?",
+   "steps": [
+    {
+     "question": "Which country has the ISO code ISO 3166-2:CV?",
+     "answer": "Cabo Verde",
+     "passages": [
+      "chk_0c4583ed482132764f89"
+     ]
+    },
+    {
+     "question": "Where is Cabo Verde located?",
+     "answer": "central Atlantic Ocean",
+     "passages": [
+      "chk_4ea25da88f0bbe8af119"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_0c4583ed482132764f89",
+    "chk_4ea25da88f0bbe8af119"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "What was the form of the language Auctor is in, used in the era of the Frankish king who created the Holy Roman Empire, later known as?",
+   "steps": [
+    {
+     "question": "What Frankish king created the Holy Roman Empire?",
+     "answer": "Charlemagne",
+     "passages": [
+      "chk_7e31630e36aa85fc5da9"
+     ]
+    },
+    {
+     "question": "What language is Auctor in?",
+     "answer": "Latin",
+     "passages": [
+      "chk_2d6b5ffa98544e12e8fd"
+     ]
+    },
+    {
+     "question": "What form of Latin was used during Charlemagne\u2019s era?",
+     "answer": "Medieval Latin",
+     "passages": [
+      "chk_ff8c372f9a03eaeb8021"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_2d6b5ffa98544e12e8fd",
+    "chk_ff8c372f9a03eaeb8021",
+    "chk_7e31630e36aa85fc5da9"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "When did the political party that favored harsh punishment of southern states after the Civil War, gain control of the House?",
+   "steps": [
+    {
+     "question": "Which political party favored harsh punishment of southern states after the Civil War?",
+     "answer": "Radical Republicans",
+     "passages": [
+      "chk_7df8abc76683a7483e57"
+     ]
+    },
+    {
+     "question": "When did Radical Republicans gain control of the House?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_7df8abc76683a7483e57"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "When did the person chosen to be president of the confederacy end his fight in the Mexican-American war?",
+   "steps": [
+    {
+     "question": "Who was chosen to be president of the confederacy?",
+     "answer": "Jefferson Davis",
+     "passages": [
+      "chk_5280c9fb2822693674e7"
+     ]
+    },
+    {
+     "question": "When did Jefferson Davis end his fight in the Mexican-American war?",
+     "answer": "1848",
+     "passages": [
+      "chk_2ca331d91b8fa5e90afa"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_5280c9fb2822693674e7",
+    "chk_e946587fcc560b183c70"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "What city is the star of Sous les pieds des femmes from?",
+   "steps": [
+    {
+     "question": "Who is the star of Sous les pieds des femmes?",
+     "answer": "Claudia Cardinale",
+     "passages": [
+      "chk_28dafa0b3d8d00807ebc"
+     ]
+    },
+    {
+     "question": "What city is Claudia Cardinale from?",
+     "answer": "Tunis",
+     "passages": [
+      "chk_4b54404b38b5432f8d40"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_28dafa0b3d8d00807ebc",
+    "chk_4b54404b38b5432f8d40"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "what is meaning of the word that is a majority religion of the area that became India when the country origin of Mizraab was created in Arabic dictionary?",
+   "steps": [
+    {
+     "question": "What country is Mizraab from?",
+     "answer": "Pakistan",
+     "passages": [
+      "chk_7025743616e7d0a8640b"
+     ]
+    },
+    {
+     "question": "When was Pakistan created?",
+     "answer": "14 -- 15 August 1947",
+     "passages": [
+      "chk_43601ee5a5456d1512f9"
+     ]
+    },
+    {
+     "question": "What religion was the majority religion in the area that became India when Pakistan was created?",
+     "answer": "Hindu",
+     "passages": [
+      "chk_c20e1abcd0e2467b2c0e"
+     ]
+    },
+    {
+     "question": "What is the meaning of Hindu in an Arabic dictionary?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_58803a6a70b6e4497256",
+    "chk_c20e1abcd0e2467b2c0e",
+    "chk_7025743616e7d0a8640b",
+    "chk_43601ee5a5456d1512f9"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "Who stars in the video \"One Last Time\" by the performer of Baby I?",
+   "steps": [
+    {
+     "question": "Who performs \u201cBaby I\u201d?",
+     "answer": "Ariana Grande",
+     "passages": [
+      "chk_0320e592c11f446678cc"
+     ]
+    },
+    {
+     "question": "Who stars in the video \u201cOne Last Time\u201d by Ariana Grande?",
+     "answer": "Matt Bennett",
+     "passages": [
+      "chk_94859f4894dac2e64139"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_94859f4894dac2e64139",
+    "chk_0320e592c11f446678cc"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "When did the majority party in the House of Representatives gain control of the body which approves members of the Cabinet?",
+   "steps": [
+    {
+     "question": "Which party holds the majority in the House of Representatives?",
+     "answer": "Republicans",
+     "passages": [
+      "chk_7954432e809d08df1f2e"
+     ]
+    },
+    {
+     "question": "Which body approves members of the Cabinet?",
+     "answer": "Senate",
+     "passages": [
+      "chk_149cd9b345c38e6851b9"
+     ]
+    },
+    {
+     "question": "When did Republicans gain control of Senate?",
+     "answer": "January 2015",
+     "passages": [
+      "chk_4230e1f74c3017f64590"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_149cd9b345c38e6851b9",
+    "chk_4230e1f74c3017f64590",
+    "chk_7954432e809d08df1f2e"
+   ]
+  },
+  {
+   "system": "E9_splitting_final_pick",
+   "question": "How many ethnic minorities were looked at differently in the city where the headquarters of the only group larger than L\u00e5nga n\u00e4tter's record label is located?",
+   "steps": [
+    {
+     "question": "What record label released L\u00e5nga n\u00e4tter?",
+     "answer": "Sony Music Entertainment",
+     "passages": [
+      "chk_653e49da93487d59bbe3"
+     ]
+    },
+    {
+     "question": "Which group is the only group larger than Sony Music Entertainment?",
+     "answer": "Universal Music Group",
+     "passages": [
+      "chk_4a59cbd8a1dbd717f0fc"
+     ]
+    },
+    {
+     "question": "Where is Universal Music Group headquartered?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 4 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_653e49da93487d59bbe3",
+    "chk_4a59cbd8a1dbd717f0fc",
+    "chk_5b178ed3b9c848abc370"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When was the person who Messi's goals in Copa del Rey compared to get signed by Barcelona?",
+   "steps": [
+    {
+     "question": "Who were Messi's goals in the Copa del Rey compared to?",
+     "answer": "Diego Maradona's goal of the century",
+     "passages": [
+      "chk_6e1e109988189e29ac98"
+     ]
+    },
+    {
+     "question": "When was Diego Maradona's goal of the century signed by Barcelona?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_6e1e109988189e29ac98",
+    "chk_9712218ed9f75e556796"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What month did the Tripartite discussions begin between Britain, France, and the country where, despite being headquartered in the nation called the nobilities commonwealth, the top-ranking Warsaw Pact operatives originated?",
+   "steps": [
+    {
+     "question": "What country did the top-ranking Warsaw Pact operatives originate from?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 2 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_0db7ecfe1c353aec4943",
+    "chk_81011ea9f6c5dd486b09"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What county is Erik Hort's birthplace a part of?",
+   "steps": [
+    {
+     "question": "Where was Erik Hort born?",
+     "answer": "Montebello, New York",
+     "passages": [
+      "chk_23a39558a3d10f0d7bc9"
+     ]
+    },
+    {
+     "question": "What county is Montebello, New York part of?",
+     "answer": "Rockland County",
+     "passages": [
+      "chk_cc9c04473e84c4d5957c"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_23a39558a3d10f0d7bc9",
+    "chk_cc9c04473e84c4d5957c"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What year did the publisher of Labyrinth end?",
+   "steps": [
+    {
+     "question": "Who published Labyrinth?",
+     "answer": "Acornsoft",
+     "passages": [
+      "chk_20dc0a31907513b3c907"
+     ]
+    },
+    {
+     "question": "In what year did Acornsoft cease operations?",
+     "answer": "1986",
+     "passages": [
+      "chk_b445ba48318cf2a9a4d9"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_20dc0a31907513b3c907",
+    "chk_b445ba48318cf2a9a4d9"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When was Lady Godiva's birthplace abolished?",
+   "steps": [
+    {
+     "question": "Where was Lady Godiva born?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 2 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_a46e539172e362b9afc7"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When was the region immediately north of the region where Israel is located and the location of the Battle of Qurah and Umm al Maradim created?",
+   "steps": [
+    {
+     "question": "What region is immediately north of the region where Israel is located?",
+     "answer": "Lebanon",
+     "passages": [
+      "chk_ef9e6bd3932c60b00d98"
+     ]
+    },
+    {
+     "question": "Where did the Battle of Qurah and Umm al Maradim take place?",
+     "answer": "the islands off the coast of Kuwait in the Persian Gulf",
+     "passages": [
+      "chk_d4c35161bf5721b79699"
+     ]
+    },
+    {
+     "question": "When was Lebanon, the location identified in the islands off the coast of Kuwait in the Persian Gulf, created?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_d4c35161bf5721b79699",
+    "chk_ef9e6bd3932c60b00d98"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where does the body of water by the city where the Southeast Library designer died empty into the Gulf of Mexico?",
+   "steps": [
+    {
+     "question": "Who designed the Southeast Library?",
+     "answer": "Ralph Rapson",
+     "passages": [
+      "chk_1ad8123d65379811b3b9"
+     ]
+    },
+    {
+     "question": "In what city did Ralph Rapson die?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 3 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": []
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When did the explorer reach the city where the headquarters of the only group larger than Vilaiyaadu Mankatha's record label is located?",
+   "steps": [
+    {
+     "question": "Which record label released Vilaiyaadu Mankatha?",
+     "answer": "Sony Music Entertainment",
+     "passages": [
+      "chk_9c3b3d2fa7363d1d5f82"
+     ]
+    },
+    {
+     "question": "Which group is the only one larger than Sony Music Entertainment?",
+     "answer": "Universal Music Group",
+     "passages": [
+      "chk_4a59cbd8a1dbd717f0fc"
+     ]
+    },
+    {
+     "question": "In which city is Universal Music Group headquartered?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 4 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_4a59cbd8a1dbd717f0fc",
+    "chk_5b178ed3b9c848abc370"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When was the start of the battle of the birthplace of the performer of III?",
+   "steps": [
+    {
+     "question": "Who performed III?",
+     "answer": "Stanton Moore",
+     "passages": [
+      "chk_f3af3f71e60c4009f27c"
+     ]
+    },
+    {
+     "question": "Where was Stanton Moore born?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 3 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_f3af3f71e60c4009f27c"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What is the Till dom ensamma performer's birth date?",
+   "steps": [
+    {
+     "question": "Who is the performer of \u201cTill dom ensamma\u201d?",
+     "answer": "Mauro Scocco",
+     "passages": [
+      "chk_d3bfe7dc478a929a8db1"
+     ]
+    },
+    {
+     "question": "What is Mauro Scocco's birth date?",
+     "answer": "11 September 1962",
+     "passages": [
+      "chk_4eed56f92388d8431ca5"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_d3bfe7dc478a929a8db1",
+    "chk_4eed56f92388d8431ca5"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "How many episodes are in season 5 of the series with The Bag or the Bat?",
+   "steps": [
+    {
+     "question": "What series has an episode titled \u201cThe Bag or the Bat\u201d?",
+     "answer": "Ray Donovan",
+     "passages": [
+      "chk_126fa8d8aa94e88fed79"
+     ]
+    },
+    {
+     "question": "How many episodes are in season 5 of Ray Donovan?",
+     "answer": "12",
+     "passages": [
+      "chk_34b54c15dac30ebfc607"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_126fa8d8aa94e88fed79",
+    "chk_34b54c15dac30ebfc607"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "How were the people from whom new coins were a proclamation of independence by the Somali Muslim Ajuran Empire expelled from the country between Thailand and A Lim's country?",
+   "steps": [
+    {
+     "question": "What country is A Lim from?",
+     "answer": "Laos",
+     "passages": [
+      "chk_614628a78dd584ef0978"
+     ]
+    },
+    {
+     "question": "What country lies between Thailand and Laos?",
+     "answer": "",
+     "passages": []
+    },
+    {
+     "question": "From whom did the Ajuran Empire\u2019s new coins proclaim independence?",
+     "answer": "the Portuguese",
+     "passages": [
+      "chk_60033733131d5cf04e3e"
+     ]
+    }
+   ],
+   "stopped": "step 4 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_60033733131d5cf04e3e",
+    "chk_614628a78dd584ef0978",
+    "chk_7b2d486c930bdb8678bd"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What is the birthplace of the person after whom S\u00e3o Jos\u00e9 dos Campos was named?",
+   "steps": [
+    {
+     "question": "Who was S\u00e3o Jos\u00e9 dos Campos named after?",
+     "answer": "Saint Joseph",
+     "passages": [
+      "chk_3be2f16135afa1c65afb"
+     ]
+    },
+    {
+     "question": "Where was Saint Joseph born?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": []
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "How many times did plague occur in the place where Crucifixion's creator died?",
+   "steps": [
+    {
+     "question": "Who created Crucifixion?",
+     "answer": "Titian",
+     "passages": [
+      "chk_7ffa59aad6ef7233b173"
+     ]
+    },
+    {
+     "question": "Where did Titian die?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 3 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_7ffa59aad6ef7233b173",
+    "chk_65e5f39e26b38d2e1f46"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What year did the Governor of the city where the basilica named after the same saint as the one that Mantua Cathedral is dedicated to die?",
+   "steps": [
+    {
+     "question": "Which saint is Mantua Cathedral dedicated to?",
+     "answer": "Saint Peter",
+     "passages": [
+      "chk_60c64f6034a5c9d9ef04"
+     ]
+    },
+    {
+     "question": "What city contains a basilica named after Saint Peter?",
+     "answer": "Rome",
+     "passages": [
+      "chk_fe954a663ec86574ffda"
+     ]
+    },
+    {
+     "question": "Who was the governor of Rome?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 4 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_60c64f6034a5c9d9ef04",
+    "chk_fe954a663ec86574ffda"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What company succeeded the owner of Empire Sports Network?",
+   "steps": [
+    {
+     "question": "Who owned Empire Sports Network?",
+     "answer": "Adelphia Communications Corporation",
+     "passages": [
+      "chk_91a5e7deed24958aa65d"
+     ]
+    },
+    {
+     "question": "What company succeeded Adelphia Communications Corporation?",
+     "answer": "Time Warner Cable",
+     "passages": [
+      "chk_b45869838f280a9d7f97"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_91a5e7deed24958aa65d",
+    "chk_b45869838f280a9d7f97"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When was the Palau de la Generalitat constructed in the city where Martin from the region where Perdiguera is located died?",
+   "steps": [
+    {
+     "question": "Which region is Perdiguera located in?",
+     "answer": "Aragon",
+     "passages": [
+      "chk_22630963c06275dc158e"
+     ]
+    },
+    {
+     "question": "Who is Martin from Aragon?",
+     "answer": "Martin the Humane",
+     "passages": [
+      "chk_6d412f0d11a79454aabe"
+     ]
+    },
+    {
+     "question": "In what city did Martin the Humane die?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 4 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_88c6335b4a35da4b77b9",
+    "chk_6d412f0d11a79454aabe",
+    "chk_22630963c06275dc158e"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who married the actor from Terminator?",
+   "steps": [
+    {
+     "question": "Who played the Terminator in Terminator?",
+     "answer": "Arnold Schwarzenegger",
+     "passages": [
+      "chk_1a11578c8b6c4f62e21e"
+     ]
+    },
+    {
+     "question": "Who married Arnold Schwarzenegger?",
+     "answer": "Maria Shriver",
+     "passages": [
+      "chk_4dce0186be7f78709a94"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_4dce0186be7f78709a94"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who was in charge of the place where Castricum is located?",
+   "steps": [
+    {
+     "question": "Where is Castricum located?",
+     "answer": "the province of North Holland",
+     "passages": [
+      "chk_90918a646a7ac7817a27"
+     ]
+    },
+    {
+     "question": "Who was in charge of the province of North Holland?",
+     "answer": "Johan Remkes",
+     "passages": [
+      "chk_2fe09c26e4bddb61fca4"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_90918a646a7ac7817a27",
+    "chk_2fe09c26e4bddb61fca4"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the mascot of the university related to Randy Conrads?",
+   "steps": [
+    {
+     "question": "Which university is Randy Conrads associated with?",
+     "answer": "Oregon State University",
+     "passages": [
+      "chk_1f226ad48006914f1ae5"
+     ]
+    },
+    {
+     "question": "What is the mascot of Oregon State University?",
+     "answer": "Benny Beaver",
+     "passages": [
+      "chk_76a9dd5bca3ea529142c"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_1f226ad48006914f1ae5",
+    "chk_76a9dd5bca3ea529142c"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What does seal stand for in the U.S. military branch that operates destroyers, as well as the USS Edsall?",
+   "steps": [
+    {
+     "question": "Which U.S. military branch operates destroyers and the USS Edsall?",
+     "answer": "United States Navy",
+     "passages": [
+      "chk_e5216bf7ded5ec3ad5ca"
+     ]
+    },
+    {
+     "question": "What does SEAL stand for in United States Navy?",
+     "answer": "Sea, Air, and Land",
+     "passages": [
+      "chk_5f8815f4e24ca5620b43"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_5f8815f4e24ca5620b43",
+    "chk_e5216bf7ded5ec3ad5ca"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the child of Chiang Hsiao-wen's father?",
+   "steps": [
+    {
+     "question": "Who is Chiang Hsiao-wen's father?",
+     "answer": "Chiang Ching-kuo",
+     "passages": [
+      "chk_6647f9a8f4685bbdcf4f"
+     ]
+    },
+    {
+     "question": "Who is a child of Chiang Ching-kuo?",
+     "answer": "Chiang Hsiao-chang",
+     "passages": [
+      "chk_b258360a7418badf9b86"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_6647f9a8f4685bbdcf4f"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where was the person who wrote about the rioting being a dividing factor in Birmingham educated?",
+   "steps": [
+    {
+     "question": "Who wrote that the rioting was a dividing factor in Birmingham?",
+     "answer": "James Watt",
+     "passages": [
+      "chk_d070caacaa1175e2fcec"
+     ]
+    },
+    {
+     "question": "Where was James Watt educated?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_d070caacaa1175e2fcec",
+    "chk_a56196f81bce30809a22"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Whose sister played Susie in miracle on 34th street?",
+   "steps": [
+    {
+     "question": "Who played Susie in miracle on 34th street?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 2 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_cf9bc271083953771b21"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the child of the Italian navigator who explored the eastern coast of the continent C\u00e9sar Gaytan was born in for the English?",
+   "steps": [
+    {
+     "question": "Where was C\u00e9sar Gaytan born?",
+     "answer": "Guadalajara, Jalisco, Mexico",
+     "passages": [
+      "chk_951741003e2d0a36900e"
+     ]
+    },
+    {
+     "question": "Which Italian navigator explored the eastern coast of the continent where Guadalajara, Jalisco, Mexico was born for the English?",
+     "answer": "John Cabot",
+     "passages": [
+      "chk_6d483c5ee6066df0a36e",
+      "chk_b3e7cdc1c709f2f77779"
+     ]
+    },
+    {
+     "question": "Who is a child of John Cabot?",
+     "answer": "Sebastian Cabot",
+     "passages": [
+      "chk_4994b531a2d1f69c88ee"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_951741003e2d0a36900e",
+    "chk_b3e7cdc1c709f2f77779",
+    "chk_4994b531a2d1f69c88ee"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the spouse of Young Man Luther's author?",
+   "steps": [
+    {
+     "question": "Who wrote Young Man Luther?",
+     "answer": "Erik Erikson",
+     "passages": [
+      "chk_275ea039978b66b3dc50"
+     ]
+    },
+    {
+     "question": "Who is the spouse of Erik Erikson?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_275ea039978b66b3dc50",
+    "chk_bd5d326131d4a0b4aaa8"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "How many times did the plague occur in the city where the painter of The Bacchanal of the Andrians died?",
+   "steps": [
+    {
+     "question": "Who painted The Bacchanal of the Andrians?",
+     "answer": "Titian",
+     "passages": [
+      "chk_0623d0b0f9d2ba0dba4f"
+     ]
+    },
+    {
+     "question": "In what city did Titian die?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 3 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_0623d0b0f9d2ba0dba4f",
+    "chk_65e5f39e26b38d2e1f46"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "In what year was the group who performed Attics To Eden formed?",
+   "steps": [
+    {
+     "question": "Which group performed Attics To Eden?",
+     "answer": "Madina Lake",
+     "passages": [
+      "chk_2d62b6372e24b8da4e01"
+     ]
+    },
+    {
+     "question": "In what year was Madina Lake formed?",
+     "answer": "2005",
+     "passages": [
+      "chk_dfc004ad2cf4c43e5974"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_2d62b6372e24b8da4e01",
+    "chk_dfc004ad2cf4c43e5974"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where did the arguer that the country Directive 10/2 called for actions against had become an imperialist power declare he would intervene in the Korean conflict?",
+   "steps": [
+    {
+     "question": "Which country did Directive 10/2 call for actions against?",
+     "answer": "USSR",
+     "passages": [
+      "chk_0f4b5a6ce8a09b5487bd"
+     ]
+    },
+    {
+     "question": "Who argued that USSR had become an imperialist power?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 3 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_0f4b5a6ce8a09b5487bd",
+    "chk_a4c0e0ea05342e72d88c",
+    "chk_c7decdfedc8376df2820"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When did military instruction start at the place where Larry Alcala was educated?",
+   "steps": [
+    {
+     "question": "Where was Larry Alcala educated?",
+     "answer": "University of the Philippines",
+     "passages": [
+      "chk_b0f7f914ac8b6cb07ba8"
+     ]
+    },
+    {
+     "question": "When did military instruction start at University of the Philippines?",
+     "answer": "1912",
+     "passages": [
+      "chk_7400f9f01eeecfd6a641"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_b0f7f914ac8b6cb07ba8",
+    "chk_7400f9f01eeecfd6a641"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When did the city where Greenwood Laboratory School is located become capitol of the state where the screenwriter of The Poor Boob was born?",
+   "steps": [
+    {
+     "question": "What city is Greenwood Laboratory School located in?",
+     "answer": "Springfield, Missouri",
+     "passages": [
+      "chk_ff0201438b82e0cd194f"
+     ]
+    },
+    {
+     "question": "Who was the screenwriter of The Poor Boob?",
+     "answer": "Margaret Mayo, Z. Wall Covington and Gardner Hunting",
+     "passages": [
+      "chk_88a9995fc94728a00857"
+     ]
+    },
+    {
+     "question": "In what state was Margaret Mayo, Z. Wall Covington and Gardner Hunting born?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 4 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_ff0201438b82e0cd194f",
+    "chk_88a9995fc94728a00857",
+    "chk_f1d3cef3ef4eafdcb760"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is played by the director of The Good Shepherd in The Godfather?",
+   "steps": [
+    {
+     "question": "Who directed The Good Shepherd?",
+     "answer": "Robert De Niro",
+     "passages": [
+      "chk_15340244537b0f170eea"
+     ]
+    },
+    {
+     "question": "What character does Robert De Niro play in The Godfather?",
+     "answer": "Vito Corleone",
+     "passages": [
+      "chk_7dd35503132d5d4c168e"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_15340244537b0f170eea",
+    "chk_7dd35503132d5d4c168e"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "How long are the council terms of the city that shares a county with Helvetia?",
+   "steps": [
+    {
+     "question": "What county is Helvetia in?",
+     "answer": "Pima County",
+     "passages": [
+      "chk_6b4483cb3ecfb54d94d0"
+     ]
+    },
+    {
+     "question": "What city is in the same county as Pima County?",
+     "answer": "Tucson",
+     "passages": [
+      "chk_8e66d792fa5d79578418"
+     ]
+    },
+    {
+     "question": "How long are the council terms in Tucson?",
+     "answer": "four-year",
+     "passages": [
+      "chk_3058b0217ca6a55e1c10"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_3058b0217ca6a55e1c10",
+    "chk_8e66d792fa5d79578418",
+    "chk_6b4483cb3ecfb54d94d0"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When was the region immediately north of the region that prevailed with the disgrace of Near East and the terrain feature on which shamal is located created?",
+   "steps": [
+    {
+     "question": "What region came to prevail as the term Near East fell out of use?",
+     "answer": "Middle East",
+     "passages": [
+      "chk_1f5dbb5cc14107867e4e"
+     ]
+    },
+    {
+     "question": "What region lies immediately north of Middle East?",
+     "answer": "",
+     "passages": []
+    },
+    {
+     "question": "What terrain feature is shamal located on?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 4 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_1f5dbb5cc14107867e4e",
+    "chk_c6ccef3da08a4adc79a1",
+    "chk_c6c46d371cffe4ce9dfd",
+    "chk_01ee80626c4ccf21498f"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "How did did the people fare during the reign of the abolisher of sati partha in India?",
+   "steps": [
+    {
+     "question": "Who abolished sati in India?",
+     "answer": "Ram Mohan Roy",
+     "passages": [
+      "chk_16aedf7ca6e0fb492589"
+     ]
+    },
+    {
+     "question": "How did people fare during the reign of Ram Mohan Roy?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_16aedf7ca6e0fb492589",
+    "chk_9c818e631b3a9b652349"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What is the position of the 1st governor general of India?",
+   "steps": [
+    {
+     "question": "Who was the 1st governor general of India?",
+     "answer": "Warren Hastings",
+     "passages": [
+      "chk_6c1d960348be70894bfa"
+     ]
+    },
+    {
+     "question": "What position did Warren Hastings hold?",
+     "answer": "first Governor-General of India",
+     "passages": [
+      "chk_c69686e1d50a3ee9a2ef"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_c69686e1d50a3ee9a2ef",
+    "chk_80cbdc48ef8e4a2d38d5"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who is the child of the president who suffered a major defeat when the body which approves members of the American cabinet refused to ratify the Versailles treaty?",
+   "steps": [
+    {
+     "question": "Which president suffered a major defeat when the body that approves members of the American cabinet refused to ratify the Versailles treaty?",
+     "answer": "Woodrow Wilson",
+     "passages": [
+      "chk_5c6fba0e12c4c5b49e74"
+     ]
+    },
+    {
+     "question": "Who is a child of Woodrow Wilson?",
+     "answer": "Jessie Woodrow Wilson Sayre",
+     "passages": [
+      "chk_acad89ae54b45390ce72"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_5c6fba0e12c4c5b49e74",
+    "chk_acad89ae54b45390ce72",
+    "chk_149cd9b345c38e6851b9"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What does dell call the feature letting the interface replacing FireWire in later iterations of the iPod drives to remain powered when the computer is off?",
+   "steps": [
+    {
+     "question": "What does Dell call the feature that keeps USB ports powered when the computer is off?",
+     "answer": "PowerShare",
+     "passages": [
+      "chk_338bb9189a34bac53bc3"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_338bb9189a34bac53bc3",
+    "chk_ef1ed8e8ac0caafb5f44",
+    "chk_27cd3c2295e7cfdb93dd"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who wrote Turn Me On by the singer of Come Away with Me?",
+   "steps": [
+    {
+     "question": "Who is the singer of Come Away with Me?",
+     "answer": "Norah Jones",
+     "passages": [
+      "chk_01647a86e3c9de929515"
+     ]
+    },
+    {
+     "question": "Who wrote Turn Me On as performed by Norah Jones?",
+     "answer": "John D. Loudermilk",
+     "passages": [
+      "chk_b99e36a4892d6fc9e874"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_b99e36a4892d6fc9e874",
+    "chk_01647a86e3c9de929515"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who was second pick in the 1999 draft of the league that has a competition where they give out the MLB MVP award after it?",
+   "steps": [
+    {
+     "question": "What league holds the competition after which the MLB MVP award is given?",
+     "answer": "Major League Baseball",
+     "passages": [
+      "chk_9a808ae405f87e69d999"
+     ]
+    },
+    {
+     "question": "Who was the second pick in the 1999 draft of Major League Baseball?",
+     "answer": "Josh Beckett",
+     "passages": [
+      "chk_91014a15256996c9ff0e"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_91014a15256996c9ff0e",
+    "chk_c149c34e3e37a0eb12a1"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "The Commission of Truth and Friendship established governments for Bustami's birth country and a second country that had who as president after declaring independence?",
+   "steps": [
+    {
+     "question": "What country was Bustami born in?",
+     "answer": "Indonesia",
+     "passages": [
+      "chk_cbadee8b408a14d06e2e"
+     ]
+    },
+    {
+     "question": "Which other country jointly established the Commission of Truth and Friendship with Indonesia?",
+     "answer": "East Timor",
+     "passages": [
+      "chk_c62d789872a8e5c2e08c"
+     ]
+    },
+    {
+     "question": "Who was president of East Timor after it declared independence?",
+     "answer": "Francisco Guterres",
+     "passages": [
+      "chk_d5902767f631127b7974"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_c62d789872a8e5c2e08c",
+    "chk_cbadee8b408a14d06e2e",
+    "chk_d5902767f631127b7974"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Where is the country with ISO code ISO 3166-2:CV located?",
+   "steps": [
+    {
+     "question": "Which country has the ISO code ISO 3166-2:CV?",
+     "answer": "Cabo Verde",
+     "passages": [
+      "chk_0c4583ed482132764f89"
+     ]
+    },
+    {
+     "question": "Where is Cabo Verde located?",
+     "answer": "central Atlantic Ocean",
+     "passages": [
+      "chk_4ea25da88f0bbe8af119"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_0c4583ed482132764f89",
+    "chk_4ea25da88f0bbe8af119"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What was the form of the language Auctor is in, used in the era of the Frankish king who created the Holy Roman Empire, later known as?",
+   "steps": [
+    {
+     "question": "What Frankish king created the Holy Roman Empire?",
+     "answer": "Charlemagne",
+     "passages": [
+      "chk_7e31630e36aa85fc5da9"
+     ]
+    },
+    {
+     "question": "What language is Auctor in?",
+     "answer": "Latin",
+     "passages": [
+      "chk_2d6b5ffa98544e12e8fd"
+     ]
+    },
+    {
+     "question": "What form of Latin was used during Charlemagne\u2019s era?",
+     "answer": "Medieval Latin",
+     "passages": [
+      "chk_ff8c372f9a03eaeb8021"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_2d6b5ffa98544e12e8fd",
+    "chk_ff8c372f9a03eaeb8021",
+    "chk_7e31630e36aa85fc5da9"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When did the political party that favored harsh punishment of southern states after the Civil War, gain control of the House?",
+   "steps": [
+    {
+     "question": "Which political party favored harsh punishment of southern states after the Civil War?",
+     "answer": "Radical Republicans",
+     "passages": [
+      "chk_7df8abc76683a7483e57"
+     ]
+    },
+    {
+     "question": "When did Radical Republicans gain control of the House?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_7df8abc76683a7483e57"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When did the person chosen to be president of the confederacy end his fight in the Mexican-American war?",
+   "steps": [
+    {
+     "question": "Who was chosen to be president of the confederacy?",
+     "answer": "Jefferson Davis",
+     "passages": [
+      "chk_5280c9fb2822693674e7"
+     ]
+    },
+    {
+     "question": "When did Jefferson Davis end his fight in the Mexican-American war?",
+     "answer": "1848",
+     "passages": [
+      "chk_2ca331d91b8fa5e90afa"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_5280c9fb2822693674e7",
+    "chk_7192bcbd8e11ebdd8045"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "What city is the star of Sous les pieds des femmes from?",
+   "steps": [
+    {
+     "question": "Who is the star of Sous les pieds des femmes?",
+     "answer": "Claudia Cardinale",
+     "passages": [
+      "chk_28dafa0b3d8d00807ebc"
+     ]
+    },
+    {
+     "question": "What city is Claudia Cardinale from?",
+     "answer": "Tunis",
+     "passages": [
+      "chk_4b54404b38b5432f8d40"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_28dafa0b3d8d00807ebc",
+    "chk_4b54404b38b5432f8d40"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "what is meaning of the word that is a majority religion of the area that became India when the country origin of Mizraab was created in Arabic dictionary?",
+   "steps": [
+    {
+     "question": "What country is Mizraab from?",
+     "answer": "Pakistan",
+     "passages": [
+      "chk_7025743616e7d0a8640b"
+     ]
+    },
+    {
+     "question": "When was Pakistan created?",
+     "answer": "14 -- 15 August 1947",
+     "passages": [
+      "chk_43601ee5a5456d1512f9"
+     ]
+    },
+    {
+     "question": "What religion was the majority religion in the area that became India when Pakistan was created?",
+     "answer": "Hindu",
+     "passages": [
+      "chk_c20e1abcd0e2467b2c0e"
+     ]
+    },
+    {
+     "question": "What is the meaning of Hindu in an Arabic dictionary?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_58803a6a70b6e4497256",
+    "chk_c20e1abcd0e2467b2c0e",
+    "chk_7025743616e7d0a8640b",
+    "chk_43601ee5a5456d1512f9"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "Who stars in the video \"One Last Time\" by the performer of Baby I?",
+   "steps": [
+    {
+     "question": "Who performs \u201cBaby I\u201d?",
+     "answer": "Ariana Grande",
+     "passages": [
+      "chk_0320e592c11f446678cc"
+     ]
+    },
+    {
+     "question": "Who stars in the video \u201cOne Last Time\u201d by Ariana Grande?",
+     "answer": "Matt Bennett",
+     "passages": [
+      "chk_94859f4894dac2e64139"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_94859f4894dac2e64139",
+    "chk_0320e592c11f446678cc"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "When did the majority party in the House of Representatives gain control of the body which approves members of the Cabinet?",
+   "steps": [
+    {
+     "question": "Which party holds the majority in the House of Representatives?",
+     "answer": "Republicans",
+     "passages": [
+      "chk_7954432e809d08df1f2e"
+     ]
+    },
+    {
+     "question": "Which body approves members of the Cabinet?",
+     "answer": "Senate",
+     "passages": [
+      "chk_149cd9b345c38e6851b9"
+     ]
+    },
+    {
+     "question": "When did Republicans gain control of Senate?",
+     "answer": "January 2015",
+     "passages": [
+      "chk_4230e1f74c3017f64590"
+     ]
+    }
+   ],
+   "stage": "question_splitting",
+   "picked": [
+    "chk_149cd9b345c38e6851b9",
+    "chk_4230e1f74c3017f64590",
+    "chk_7954432e809d08df1f2e"
+   ]
+  },
+  {
+   "system": "E9g_splitting_final_pick_no_graph",
+   "question": "How many ethnic minorities were looked at differently in the city where the headquarters of the only group larger than L\u00e5nga n\u00e4tter's record label is located?",
+   "steps": [
+    {
+     "question": "What record label released L\u00e5nga n\u00e4tter?",
+     "answer": "Sony Music Entertainment",
+     "passages": [
+      "chk_653e49da93487d59bbe3"
+     ]
+    },
+    {
+     "question": "Which group is the only group larger than Sony Music Entertainment?",
+     "answer": "Universal Music Group",
+     "passages": [
+      "chk_4a59cbd8a1dbd717f0fc"
+     ]
+    },
+    {
+     "question": "Where is Universal Music Group headquartered?",
+     "answer": "",
+     "passages": []
+    }
+   ],
+   "stopped": "step 4 depends on an unanswered step",
+   "stage": "question_splitting",
+   "picked": [
+    "chk_653e49da93487d59bbe3",
+    "chk_4a59cbd8a1dbd717f0fc",
+    "chk_5b178ed3b9c848abc370",
+    "chk_8f1162d7f6b56c85cbbd"
+   ]
+  }
+ ]
+}
