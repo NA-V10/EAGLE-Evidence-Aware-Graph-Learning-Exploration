@@ -2,6 +2,15 @@
 
 Format: context → decision → consequences. Newest first.
 
+## ADR-019 · Planner understands roles, properties and choice questions (rules@2) (2026-12-12)
+**Context:** The planner knew only software relations. On 200 2Wiki dev questions it recognised a relation in 0, split or truncated many names (apostrophes, accents, "(Film)"), and for "A or B?" questions required a connection between A and B that normally does not exist, so E4/E5 searched for bridges without cause.
+**Decision:**
+- Role vocabulary (director, father, spouse, owner…) and property vocabulary (born, country, released…), each with the wordings used in facts and text. The role *next to* the named entity is its first hop.
+- Choice and "same/both" questions are comparisons: each option needs its own evidence, with no path between them.
+- Names keep accents, inner apostrophes, numbers, initials, subtitles and noble titles. Disambiguators such as "(1982 film)" are dropped. Words inside names are masked before question words are read.
+**Evidence (dev only; designed on 0–99, checked on 100–199):** names extracted whole 104 → 142 of 152; relation recognised 0 → 96 of 100; A–B path demanded 74 → 6 of 100. Retrieval effect not yet measured.
+**Consequences:** Entity extraction feeds graph seeds, so E1–E6 all change; results before and after rules@2 are not comparable. Only the first hop becomes a requirement: for "birthplace of the director of X", finding the director's own page is still left to graph propagation. Vocabulary is English and finite. "(1982 film)" is discarded, not used to separate namesakes.
+
 ## ADR-018 · Extracted relations are normalized in code; values are claims; namesakes are not conflicts (2026-12-12)
 **Context:** On the 300-passage pilot, the LLM produced 554 distinct predicates for 1,604 facts, with inverse pairs (DIRECTED / DIRECTED_BY) stored as unrelated facts. Some objects were values ("46 films", "1989"). All 4 reported conflicts were false: 3 were namesakes merged into one entity and 1 was a person with two titles.
 **Decision:**

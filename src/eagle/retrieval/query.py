@@ -57,11 +57,25 @@ class QueryPlan(BaseModel):
     answer_type: str = "text"
     complexity: str = "simple"  # simple | multi_step
     requirements: list[Requirement] = Field(default_factory=list)
-    planner: str = "rules@1"
+    planner: str = "rules@2"
 
 
-_QUOTED = re.compile(r"[\"'`“”‘’]([^\"'`“”‘’]{2,80})[\"'`“”‘’]")
-_CAPSEQ = re.compile(r"\b([A-Z][\w\-\.]*[A-Za-z0-9](?:\s+(?:of|the|for|de|von)?\s*[A-Z][\w\-\.]*[A-Za-z0-9])*)")
+# an apostrophe only opens/closes a quotation at a word boundary ("Wallop's" and "God'S" are not quotes)
+_QUOTED = re.compile(r"[\"`“‘]([^\"`“”‘’]{2,80})[\"`”’]|(?<!\w)'([^']{2,80})'(?!\w)")
+_UP = "A-ZÀ-ÖØ-ÞĀĂĄĆČĎĐĒĘĚĞĢĪĮİĶĹĽŁŃŅŇŌŐŒŘŚŞŠŢŤŪŮŰŲŹŻŽ"
+# word characters, inner dots/hyphens and apostrophes (O'Brien), but not the possessive 's
+_WORD = rf"[{_UP}](?:\w|[.\-]+(?=\w)|['’](?!s\b)(?=\w))+"
+_HONORIFIC = r"(?:Prince(?:ss)?|King|Queen|Emperor|Empress|Duke|Duchess|Count(?:ess)?|Earl|Baron(?:ess)?|Lord|Lady|Sultan|Margrave|\d+(?:st|nd|rd|th)\s+[A-Z])"
+_NEXT = (rf"(?:\s+(?:(?:of|the|for|de|von|van|del|della)\s+)*(?:{_WORD}|[{_UP}]\.?(?!\w)|\d+(?:th|st|nd|rd)?(?![\w.]))"
+         rf"|:\s+(?=[{_UP}])(?:{_WORD}|[{_UP}]\b)|,\s+(?=(?i:{_HONORIFIC}))[\w\-]+)")
+_CAPSEQ = re.compile(rf"(?<!\w)((?:{_WORD}|[{_UP}](?=\s+[{_UP}]))(?:{_NEXT})*)")
+# "(2017 Film)", "(Song)", "(1620–1659)" tell namesakes apart; they are not entities themselves
+_DISAMBIG = re.compile(r"\s*\((?:[^()]*\b(?:film|movie|song|album|novel|book|play|series|band|singer|actor|actress|"
+                       r"director|politician|criminal|footballer|musician|writer)\b[^()]*|[^()]*\d{4}[^()]*)\)", re.I)
+# "which film came out first, A or B?" / "who was born first out of A and B?"
+_ALTERNATIVES = re.compile(r"^(?:[Ww]hich|[Ww]ho|[Ww]hat)\b[^,?]*?\b[a-z]+(?:,\s+|\s+(?:out of|between)\s+)(?P<tail>.+?)\s*\?*$")
+_CONTRAST = re.compile(r"\b(first|earlier|earliest|later|latest|last|older|younger|longer|shorter|larger|smaller|"
+                       r"more|less|same|both)\b", re.I)
 _IDENT = re.compile(r"\b([A-Za-z]+(?:[A-Z][a-z0-9]+)+|[a-z]+(?:_[a-z0-9]+)+)\b")  # CamelCase / snake_case
 _YEAR = re.compile(r"\b(1[89]\d{2}|20\d{2})\b")
 _LEADING_STOP = {"What", "Which", "Who", "Whom", "How", "Why", "When", "Where", "Does", "Do", "Did", "Is", "Are",
@@ -75,25 +89,100 @@ _GLOBAL = re.compile(r"\b(overall|main themes?|summari[sz]e|overview|across all|
 _RELATION_WORDS = re.compile(r"\b(depends? on|uses?|calls?|implements?|imports?|connects?|relat(?:es|ed|ionship)|"
                              r"stores?|owns?|maintains?|inherits?|part of|replaces?|supersedes?)\b", re.I)
 
+# Roles link the named entity to ANOTHER entity (one hop); properties describe the entity itself.
+# surface form -> wordings under which the relation appears in facts and in text
+_ROLES: dict[str, list[str]] = {
+    "director": ["director", "directed"], "performer": ["performer", "performed", "recorded", "singer", "sung"],
+    "singer": ["singer", "performed", "recorded", "sung"], "composer": ["composer", "composed"],
+    "author": ["author", "wrote", "written"], "writer": ["writer", "wrote", "written"],
+    "screenwriter": ["screenwriter", "wrote", "written"], "producer": ["producer", "produced"],
+    "founder": ["founder", "founded"], "creator": ["creator", "created"], "inventor": ["inventor", "invented"],
+    "editor": ["editor", "edited"], "publisher": ["publisher", "published"], "owner": ["owner", "owned"],
+    "father": ["father", "parent", "son", "daughter"], "mother": ["mother", "parent", "son", "daughter"],
+    "parent": ["parent", "father", "mother", "son", "daughter"],
+    "child": ["child", "children", "son", "daughter", "parent"], "son": ["son", "parent"],
+    "daughter": ["daughter", "parent"], "husband": ["husband", "spouse", "married", "wife"],
+    "wife": ["wife", "spouse", "married", "husband"], "spouse": ["spouse", "married", "wife", "husband"],
+    "sibling": ["sibling", "brother", "sister"], "brother": ["brother", "sibling"], "sister": ["sister", "sibling"],
+    # two hops: the direct relation if stated, otherwise the first hop towards it
+    "grandfather": ["grandfather", "father", "parent", "son", "daughter"],
+    "grandmother": ["grandmother", "mother", "parent", "son", "daughter"],
+    "father-in-law": ["father-in-law", "spouse", "married", "wife", "husband"],
+    "mother-in-law": ["mother-in-law", "spouse", "married", "wife", "husband"],
+}
+_PROPERTIES: list[tuple[re.Pattern, list[str]]] = [
+    (re.compile(r"\b(?:born|birth|birthplace|birthday|older|younger|oldest|youngest)\b", re.I), ["born", "birth"]),
+    (re.compile(r"\b(?:die[ds]?|death|deceased)\b", re.I), ["died", "death"]),
+    (re.compile(r"\blived? (?:longer|shorter)\b", re.I), ["born", "died"]),
+    (re.compile(r"\b(?:country|nationality|nation)\b", re.I), ["country", "nationality"]),
+    (re.compile(r"\b(?:released?|came out|come out)\b", re.I), ["released", "release"]),
+    (re.compile(r"\b(?:founded|established|formed)\b", re.I), ["founded", "established", "formed"]),
+    (re.compile(r"\b(?:located|location)\b", re.I), ["located", "location"]),
+    (re.compile(r"\b(?:award|awards|prize)\b", re.I), ["award", "won", "prize"]),
+    (re.compile(r"\b(?:stud(?:y|ied)|educated|graduated?)\b", re.I), ["studied", "educated", "graduated"]),
+]
+_ROLE_RE = re.compile(r"\b(" + "|".join(sorted(map(re.escape, _ROLES), key=len, reverse=True)) + r")s?\b(?!-)", re.I)
+
+
+def _mask(query: str, entities: list[str]) -> str:
+    """Blank out entity names (same length), so words inside titles ("When The Stars Go Blue") are not read
+    as question words."""
+    for e in sorted(entities, key=len, reverse=True):
+        query = re.sub(re.escape(e), lambda m: "\x00" * len(m[0]), query)
+    return query
+
+
+def role_of(query: str, masked: str, entity: str) -> list[str]:
+    """The role adjacent to ``entity``: 'X's father' -> father; 'the father of the director of film X' -> director."""
+    i = query.find(entity)
+    roles = [(m.start(), m.group(1).lower()) for m in _ROLE_RE.finditer(masked)]
+    if i < 0 or not roles:
+        return _ROLES[roles[-1][1]] if roles else []
+    end = i + len(entity)
+    if re.match(r"(?:\s*\([^()]*\))?['’]s?\b", query[end:]):
+        after = [r for pos, r in roles if pos >= end]
+        if after:
+            return _ROLES[after[0]]
+    before = [r for pos, r in roles if pos < i]
+    return _ROLES[(before or [roles[0][1]])[-1]]
+
+
+def _alternatives(query: str) -> list[str]:
+    """Options of a choice question. Split structurally, so commas, digits and 'And' inside titles survive."""
+    m = _ALTERNATIVES.match(query.strip())
+    if not m:
+        return []
+    parts = re.split(r",?\s+or\s+", m["tail"]) if re.search(r"\sor\s", m["tail"]) else re.split(r"\s+and\s+", m["tail"])
+    parts = [x.strip(" ,;") for x in parts]
+    return parts if len(parts) >= 2 and all(p and len(p.split()) <= 20 for p in parts) else []
+
 
 def extract_query_entities(query: str, lexicon: Callable[[str], list[str]] | None = None) -> list[str]:
     found: list[str] = []
 
-    def add(s: str) -> None:
+    def add(s: str, stop: set[str] = _LEADING_STOP) -> None:
         s = s.strip(" ?.,;:")
         words = s.split()
-        while words and words[0] in _LEADING_STOP:
+        while words and words[0] in stop:
             words = words[1:]
-        s = " ".join(words)
+        s = s[s.find(words[0]):] if words else ""
         if len(s) >= 2 and normalize_name(s) not in {normalize_name(f) for f in found}:
             found.append(s)
 
+    query = _DISAMBIG.sub("", query)
+    options = _alternatives(query)
+    if options:
+        for o in options:
+            add(o)
+        return found
     for m in _QUOTED.finditer(query):
-        add(m.group(1))
+        add(m.group(1) or m.group(2))
     for m in _IDENT.finditer(query):
         add(m.group(1))
     for m in _CAPSEQ.finditer(query):
-        add(m.group(1))
+        # question words are only noise at the start; later they belong to a name ("song When The Stars Go Blue")
+        single = " " not in m.group(1)
+        add(m.group(1), _LEADING_STOP if m.start() == 0 or single else {"The", "A", "An"})
     if lexicon is not None:
         for name in lexicon(query):
             add(name)
@@ -109,18 +198,28 @@ class RuleBasedPlanner:
     def plan(self, query: str) -> QueryPlan:
         ents = extract_query_entities(query, self.lexicon)
         q = query.strip()
+        text = _mask(q, ents)  # the question without the entity names
+        words = [m.group(1).lower() for m in _RELATION_WORDS.finditer(text)]
+        props = [t for pat, terms in _PROPERTIES if pat.search(text) for t in terms]
+        has_role = bool(_ROLE_RE.search(text))
+        # A and B are options or peers: each needs its own evidence; a connection between them is not expected
+        contrast = len(ents) >= 2 and not words and bool(_alternatives(_DISAMBIG.sub("", q)) or _CONTRAST.search(text))
         intent = Intent.LOOKUP
-        if _GLOBAL.search(q):
+        if _GLOBAL.search(text):
             intent = Intent.GLOBAL
-        elif _COMPARE.search(q):
+        elif _COMPARE.search(text) or contrast:
             intent = Intent.COMPARISON
-        elif _CAUSAL.search(q):
+        elif _CAUSAL.search(text):
             intent = Intent.CAUSAL
-        elif _TEMPORAL.search(q) or _YEAR.search(q):
+        elif _TEMPORAL.search(text) or _YEAR.search(text):
             intent = Intent.TEMPORAL
-        elif len(ents) >= 2 or _RELATION_WORDS.search(q):
+        elif len(ents) >= 2 or words or has_role:
             intent = Intent.MULTI_HOP
-        rel_terms = [m.group(1).lower() for m in _RELATION_WORDS.finditer(q)]
+
+        def terms_for(e: str) -> list[str]:
+            return words or role_of(q, text, e) or props
+
+        rel_terms = list(dict.fromkeys([*words, *(t for e in ents for t in terms_for(e)), *props]))
         temporal = {"years": ",".join(_YEAR.findall(q))} if _YEAR.search(q) else {}
         reqs: list[Requirement] = []
 
@@ -128,7 +227,8 @@ class RuleBasedPlanner:
             reqs.append(Requirement(id=stable_id("req", q, kind.value, desc, length=10), kind=kind,
                                     description=desc, **kw))
 
-        attr_m = _ATTR.search(q)
+        # "place of birth of the director of X" is not an attribute of X: the role is the first hop
+        attr_m = None if has_role else _ATTR.search(q)
         dims: list[str] = []
         if attr_m:
             attr, subj = attr_m.group(1).strip(), attr_m.group(2).strip(" `?")
@@ -139,7 +239,7 @@ class RuleBasedPlanner:
             if subj_ents[0] not in ents:
                 ents.append(subj_ents[0])
         if intent == Intent.COMPARISON:
-            dim_m = re.search(r"\b(?:in terms of|by|on|regarding)\s+([\w\s\-]{2,40})\??$", q, re.I)
+            dim_m = re.search(r"\b(?:in terms of|by|on|regarding)\s+([\w\s\-]{2,40})\??$", text, re.I)
             if dim_m:
                 dims = [dim_m.group(1).strip()]
             for e in ents:
@@ -147,14 +247,17 @@ class RuleBasedPlanner:
                     req(ReqKind.ATTRIBUTE, f"'{dims[0]}' of {e}", entities=[e], attribute=dims[0], terms=tokenize(dims[0]))
                 else:
                     req(ReqKind.ENTITY, f"evidence describing {e}", entities=[e])
+                    if terms_for(e):
+                        req(ReqKind.RELATION, f"evidenced '{terms_for(e)[0]}' relation of {e}", entities=[e],
+                            terms=terms_for(e), weight=1.5)
         else:
             for e in ents:
                 if not any(r.kind == ReqKind.ATTRIBUTE and e in r.entities for r in reqs):
                     req(ReqKind.ENTITY, f"evidence describing {e}", entities=[e])
-            if len(ents) == 1 and rel_terms and intent != Intent.GLOBAL:
+            if len(ents) == 1 and terms_for(ents[0]) and not attr_m and intent != Intent.GLOBAL:
                 # open relation: "what does X depend on?" -> X must have an evidenced relation of that kind
-                req(ReqKind.RELATION, f"evidenced '{rel_terms[0]}' relation of {ents[0]}", entities=[ents[0]],
-                    terms=rel_terms, weight=1.5)
+                req(ReqKind.RELATION, f"evidenced '{terms_for(ents[0])[0]}' relation of {ents[0]}", entities=[ents[0]],
+                    terms=terms_for(ents[0]), weight=1.5)
             if len(ents) >= 2 and intent != Intent.GLOBAL:
                 for a, b in zip(ents, ents[1:]):
                     req(ReqKind.RELATION, f"evidenced connection between {a} and {b}", entities=[a, b],

@@ -3,7 +3,7 @@
 Last updated: 2026-12-12. Legend: ✅ implemented and covered by tests · 🟡 implemented, partial or untested ·
 ⬜ not started. "MVP" = works and is tested, but simpler than the research-grade target.
 
-Test suite: `pytest` → 88 passed, 1 skipped (Neo4j integration test needs `EAGLE_NEO4J_TEST_URI`). Windows 11, Python 3.14.6. No external services or network are required: tests force offline providers and never read `.env`.
+Test suite: `pytest` → 100 passed, 1 skipped (Neo4j integration test needs `EAGLE_NEO4J_TEST_URI`). Windows 11, Python 3.14.6. No external services or network are required: tests force offline providers and never read `.env`.
 
 ## Milestones
 
