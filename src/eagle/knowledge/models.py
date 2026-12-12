@@ -156,6 +156,12 @@ class Fact(BaseModel):
     def is_current(self) -> bool:
         return self.superseded_by is None and self.valid_until is None
 
+    @property
+    def relation_text(self) -> str:
+        """Canonical predicate plus the original wordings, for matching against query terms."""
+        names = dict.fromkeys([self.predicate, *self.attributes.get("raw_predicates", [])])
+        return " ".join(names).replace("_", " ").lower()
+
 
 class Claim(BaseModel):
     """A natural-language assertion attributed to a source (may be false)."""
@@ -175,6 +181,7 @@ class Claim(BaseModel):
     valid_from: datetime | None = None
     valid_until: datetime | None = None
     qualifiers: dict[str, str] = Field(default_factory=dict)  # environment, version, unit, ...
+    multi_valued: bool = False  # several values can hold at once ("released X", "released Y"): never a conflict
     workspace_id: str = "default"
 
 

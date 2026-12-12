@@ -2,6 +2,15 @@
 
 Format: context → decision → consequences. Newest first.
 
+## ADR-018 · Extracted relations are normalized in code; values are claims; namesakes are not conflicts (2026-12-12)
+**Context:** On the 300-passage pilot, the LLM produced 554 distinct predicates for 1,604 facts, with inverse pairs (DIRECTED / DIRECTED_BY) stored as unrelated facts. Some objects were values ("46 films", "1989"). All 4 reported conflicts were false: 3 were namesakes merged into one entity and 1 was a person with two titles.
+**Decision:**
+- `knowledge/predicates.py`: an explicit table plus one passive rule (`XED_BY` → `XED`, swapped). Look-alikes stay apart (DIRECTOR_OF ≠ DIRECTED, in-laws, half-siblings). Runs after extraction, so cached LLM replies stay valid.
+- The original wording is kept in `Fact.attributes["raw_predicates"]` and used for query matching (`relation_text`), because PARENT_OF loses "daughter".
+- Dates, quantities and lowercase descriptions become `multi_valued` claims on the subject, keeping quote and evidence.
+- New contradiction kinds: `multi_valued` and `namesake` (birth/death/release years ≥ 10 years apart, across sources). Both are still reported but do not count as conflicts.
+**Consequences:** Pilot (cache only): 271 facts rewritten, 7 merged from several wordings, 28 values moved to claims, 506 distinct predicates, 0 false conflicts. The long tail of one-off predicates remains. Namesakes are *detected, not split*: entity ids derive from the name, so facts of different people with one name still share a node. The 10-year threshold is a heuristic and can mislabel a large genuine date disagreement.
+
 ## ADR-017 · Providers are built from Settings in one factory; remote calls are batched, cached and opt-in for evaluation (2026-12-11)
 **Context:** `.env` now configures OpenAI `text-embedding-3-small` (1536-d) and `gpt-6-luna`. Before this, no code read the provider settings. Index-time embedding was one call per entity (~34k calls on 2Wiki). LLM extraction was sequential (hours for 6k passages). An HTTP 400/401 crashed or was swallowed inconsistently. Newer OpenAI models reject `max_tokens` and `temperature=0`.
 **Decision:**

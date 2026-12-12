@@ -263,6 +263,10 @@ class KnowledgeBase:
                 if sid not in existing.source_ids:
                     existing.source_ids.append(sid)
             existing.source_versions.update(f.source_versions)
+            for raw in f.attributes.get("raw_predicates", []):
+                raws = existing.attributes.setdefault("raw_predicates", [])
+                if raw not in raws:
+                    raws.append(raw)
             existing.extraction_confidence = max(existing.extraction_confidence, f.extraction_confidence)
             f = existing
         else:
@@ -270,8 +274,9 @@ class KnowledgeBase:
             self.facts[fid] = f
         self.graph.upsert_edge(s, o, f.predicate, key=fid, fact_id=fid, confidence=f.extraction_confidence,
                                verification=f.verification_status.value, evidence_ids=f.evidence_ids,
-                               n_sources=len(f.source_ids), description=f.description[:300])
-        self.fact_bm25.add(fid, f"{self._name(s)} {f.predicate.replace('_', ' ').lower()} {self._name(o)} {f.description}",
+                               n_sources=len(f.source_ids), description=f.description[:300],
+                               relation_text=f.relation_text)
+        self.fact_bm25.add(fid, f"{self._name(s)} {f.relation_text} {self._name(o)} {f.description}",
                            f.workspace_id)
 
     def _add_claim(self, c: Claim) -> None:

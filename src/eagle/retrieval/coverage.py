@@ -244,7 +244,7 @@ class CompletenessEngine:
         want = self._stems(t for term in r.terms for t in tokenize(term))
         selected = set(st.chunk_ids)
         for f in st.anchor_facts:
-            if (f["subject_id"] in ids or f["object_id"] in ids) and                     want & self._stems(tokenize(f["predicate"].replace("_", " ").lower())):
+            if (f["subject_id"] in ids or f["object_id"] in ids) and                     want & self._stems(tokenize(f.get("relation_text") or f["predicate"].replace("_", " ").lower())):
                 ev = [c for c in f["chunk_ids"] if c in selected]
                 if ev:
                     return self._result(r, ReqStatus.SATISFIED, f"fact {f['predicate']} with selected evidence", st,

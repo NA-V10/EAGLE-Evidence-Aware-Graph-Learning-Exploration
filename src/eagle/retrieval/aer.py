@@ -413,7 +413,7 @@ class AdaptiveEvidenceRetriever:
         t = str(d.get("type", ""))
         if t in STRUCTURAL_EDGES:
             return {EdgeType.MENTIONS: 0.6, EdgeType.CONTAINS: 0.3}.get(t, 0.4)
-        words = set(tokenize(t.replace("_", " ")))
+        words = set(tokenize(d.get("relation_text") or t.replace("_", " ")))
         return 1.0 if words & plan_terms else 0.7
 
     # ===================================================================== PPR
@@ -600,7 +600,8 @@ class AdaptiveEvidenceRetriever:
             for eid in anchors[req.entities[0]]:
                 for nb, ed in self.kb.graph.neighbors(eid):
                     fid = ed.get("fact_id")
-                    pred = {w[:5] for w in tokenize(str(ed.get("type", "")).replace("_", " ").lower()) if len(w) >= 3}
+                    pred = {w[:5] for w in tokenize(ed.get("relation_text") or str(ed.get("type", "")).replace("_", " ").lower())
+                            if len(w) >= 3}
                     if fid and want & pred:
                         out.extend(self._fact_chunks(fid))
         return list(dict.fromkeys(out))
@@ -697,7 +698,8 @@ class AdaptiveEvidenceRetriever:
                 if fid and fid in self.kb.facts:
                     f = self.kb.facts[fid]
                     st.anchor_facts.append({"id": fid, "subject_id": f.subject_id, "object_id": f.object_id,
-                                            "predicate": f.predicate, "chunk_ids": self._fact_chunks(fid)})
+                                            "predicate": f.predicate, "relation_text": f.relation_text,
+                                            "chunk_ids": self._fact_chunks(fid)})
             for nb, _ in self.kb.graph.neighbors(eid, [EdgeType.HAS_ATTRIBUTE]):
                 c = self.kb.claims.get(nb)
                 if c:

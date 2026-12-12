@@ -1,9 +1,9 @@
 # Implementation Status
 
-Last updated: 2026-12-11. Legend: ✅ implemented and covered by tests · 🟡 implemented, partial or untested ·
+Last updated: 2026-12-12. Legend: ✅ implemented and covered by tests · 🟡 implemented, partial or untested ·
 ⬜ not started. "MVP" = works and is tested, but simpler than the research-grade target.
 
-Test suite: `pytest` → 65 passed, 1 skipped (Neo4j integration test needs `EAGLE_NEO4J_TEST_URI`). Windows 11, Python 3.14.6. No external services or network are required: tests force offline providers and never read `.env`.
+Test suite: `pytest` → 88 passed, 1 skipped (Neo4j integration test needs `EAGLE_NEO4J_TEST_URI`). Windows 11, Python 3.14.6. No external services or network are required: tests force offline providers and never read `.env`.
 
 ## Milestones
 
@@ -54,6 +54,6 @@ Test suite: `pytest` → 65 passed, 1 skipped (Neo4j integration test needs `EAG
 ## Known issues
 
 1. On 2Wiki dev (offline), PPR (E2) beats hybrid on R@5, R@2000fill and context size, but E3–E5 do not improve on E2 (run 3). E5 p95 is 3.9 s.
-2. With the LLM extractor, the fixture corpus shows 4 contradictions (1 with offline extractors). Not yet reviewed; some may be spurious.
+2. Entities that share a name are merged into one node (ids derive from the name). Likely cases are reported as `namesake` contradictions but not split (ADR-018).
 3. Entity nodes are workspace-wide. Restricted-only entities can influence ranking (not content) for unauthorized callers.
 4. `retrieve()` keeps per-call state on the retriever instance, so it is not thread-safe. The API creates one retriever per request.

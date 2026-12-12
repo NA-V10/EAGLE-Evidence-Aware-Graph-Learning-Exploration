@@ -26,6 +26,7 @@ from eagle.knowledge.models import (
     Fact,
     VerificationStatus,
 )
+from eagle.knowledge.predicates import SYMMETRIC, clean_predicate, is_literal, normalize_predicate
 from eagle.llm.base import LLMError, StructuredLLM, wrap_data
 
 
@@ -138,6 +139,8 @@ class LLMExtractor:
             return ents[key]
 
         for e in out.entities:
+            if is_literal(e.name):
+                continue  # a date, quantity or description is a value, not a node
             if find_quote(e.name, chunk.text) is None:
                 res.warnings.append(f"{chunk.id}: entity '{e.name}' not found verbatim in text (kept, unverified)")
             ent(e.name, e.type, e.description)
@@ -146,17 +149,30 @@ class LLMExtractor:
             if span is None:
                 res.warnings.append(f"{chunk.id}: dropped relation {r.subject}-{r.predicate}-{r.object}: quote not in source")
                 continue
-            s, o = ent(r.subject), ent(r.object)
+            raw = clean_predicate(r.predicate)
             ev = _make_evidence(chunk, chunk.text[span[0]:span[1]], span, quality=0.8)
-            pred = re.sub(r"[^A-Z0-9_]", "_", r.predicate.upper()) or "RELATED_TO"
             res.evidence.append(ev)
+            if is_literal(r.object):  # keep the statement, as a claim: "directed 46 films" has no object entity
+                s = ent(r.subject)
+                res.claims.append(Claim(
+                    id=stable_id("clm", chunk.source_id, s.id, "rel", raw, normalize_name(r.object)),
+                    text=ev.quote, subject_id=s.id, attribute=normalize_name(raw.replace("_", " ")),
+                    value=r.object.strip(), entity_ids=[s.id], evidence_ids=[ev.id], source_id=chunk.source_id,
+                    source_version=chunk.source_version, extractor=self.name, extraction_confidence=r.confidence,
+                    multi_valued=True, workspace_id=ws))
+                continue
+            pred, swap = normalize_predicate(raw)
+            s, o = (ent(r.object), ent(r.subject)) if swap else (ent(r.subject), ent(r.object))
+            if pred in SYMMETRIC and normalize_name(o.name) < normalize_name(s.name):
+                s, o = o, s
             res.facts.append(Fact(
                 id=stable_id("fact", s.id, pred, o.id), subject_id=s.id, predicate=pred, object_id=o.id,
                 description=ev.quote, evidence_ids=[ev.id], source_ids=[chunk.source_id],
                 source_versions={chunk.source_id: chunk.source_version}, extractor=self.name,
                 extraction_confidence=r.confidence,
                 # quote found => the span exists; entailment of the relation is NOT verified here
-                verification_status=VerificationStatus.UNVERIFIED, workspace_id=ws))
+                verification_status=VerificationStatus.UNVERIFIED, workspace_id=ws,
+                attributes={"raw_predicates": [raw]}))
         for c in out.claims:
             span = find_quote(c.quote, chunk.text)
             if span is None:
