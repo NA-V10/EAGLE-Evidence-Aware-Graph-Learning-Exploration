@@ -12,7 +12,7 @@ import re
 from html.parser import HTMLParser
 
 from eagle.canonical.models import CanonicalDocument, Element, ElementKind, SourceLocation, SourceType
-from eagle.ingestion.base import decode_text, new_document
+from eagle.ingestion.base import attach_headers, decode_text, new_document
 
 _PARA_SPLIT = re.compile(r"\n\s*\n")
 
@@ -96,6 +96,7 @@ class _HtmlToElements(HTMLParser):
         self.links: list[dict[str, str]] = []
         self.table: Element | None = None
         self.row: Element | None = None
+        self.spans = False  # the current table has merged cells
         self.title: str | None = None
         self._in_title = False
 
@@ -104,11 +105,16 @@ class _HtmlToElements(HTMLParser):
             self.skip_depth += 1
             return
         line = self.getpos()[0]
+        if tag in self._BLOCK and self.block and self.block[0] in ("td", "th") and self._has_header():
+            self.buf.append("\n")  # <td><p>..</p></td>: still the cell's own text
+            return
         if tag == "title":
             self._in_title = True
         elif re.fullmatch(r"h[1-6]", tag) or tag in self._BLOCK or tag in ("td", "th"):
             self._flush()
             self.block = (tag, line)
+            if tag in ("td", "th") and any(k in ("colspan", "rowspan") and v != "1" for k, v in attrs):
+                self.spans = True
         elif tag == "a":
             href = dict(attrs).get("href")
             if href:
@@ -117,6 +123,7 @@ class _HtmlToElements(HTMLParser):
             self._flush()
             self.table = self.b.make(ElementKind.TABLE, location=SourceLocation(line_start=line))
             self.stack[-1][1].children.append(self.table)
+            self.spans = False
         elif tag == "tr" and self.table is not None:
             self.row = self.b.make(ElementKind.ROW, location=SourceLocation(line_start=line))
             self.table.children.append(self.row)
@@ -132,10 +139,21 @@ class _HtmlToElements(HTMLParser):
         elif self.block and tag == self.block[0]:
             self._flush()
         elif tag == "tr" and self.row is not None:
+            if self.block and self.block[0] in ("td", "th"):  # </td> may be left out in HTML
+                self._flush()
             self.row.text = " | ".join(c.text for c in self.row.children)
             self.row = None
         elif tag == "table":
+            # merged cells, or a first row that is not all headers (<th>Name</th><td>..</td>), give no reliable
+            # column names: such tables stay as they are rather than getting wrong ones
+            if self.table is not None and self.table.children and not self.spans and all(
+                    c.attributes.get("header") for c in self.table.children[0].children):
+                attach_headers(self.table)
             self.table = None
+
+    def _has_header(self) -> bool:
+        return (self.block is not None and self.block[0] == "th") or (self.table is not None and any(
+            c.attributes.get("header") for r in self.table.children for c in r.children))
 
     def handle_data(self, data):
         if self.skip_depth:
@@ -158,9 +176,10 @@ class _HtmlToElements(HTMLParser):
         loc = SourceLocation(line_start=line, line_end=self.getpos()[0])
         attrs = {"links": self.links} if self.links else {}
         self.links = []
-        if not text:
+        is_cell = tag in ("td", "th") and self.row is not None
+        if not text and not (is_cell and (tag == "th" or self._has_header())):  # an empty data cell keeps its column
             return
-        if tag in ("td", "th") and self.row is not None:
+        if is_cell:
             self.row.children.append(self.b.make(ElementKind.CELL, text, location=loc,
                                                  attributes={"header": tag == "th"}))
         elif tag.startswith("h") and len(tag) == 2:
@@ -178,7 +197,7 @@ class _HtmlToElements(HTMLParser):
 class HtmlAdapter:
     """Static HTML only. Scripts are skipped, never executed. Remote resources are never fetched."""
 
-    name = "eagle.html@1"
+    name = "eagle.html@2"
     source_type = SourceType.HTML
     extensions = (".html", ".htm")
 

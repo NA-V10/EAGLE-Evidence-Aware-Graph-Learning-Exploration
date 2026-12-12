@@ -257,7 +257,7 @@ def _client(monkeypatch, tmp_path, model=_model, **over):
     monkeypatch.setenv("EAGLE_LLM_PROVIDER", "openai_compatible")
     monkeypatch.setattr("eagle.llm.providers.OpenAICompatibleProvider", lambda *a, **k: P())
     cfg = dict(env="dev", data_dir=str(tmp_path), llm_provider="openai_compatible", llm_model="m", llm_api_key="k1",
-               question_splitting=True, question_splitting_budget_inr=5.0, llm_input_usd_per_m=0.1,
+               question_splitting=True, model_pick=True, api_llm_budget_inr=5.0, llm_input_usd_per_m=0.1,
                llm_output_usd_per_m=0.5)
     c = TestClient(create_app(Settings(**{**cfg, **over})))
     for name, text in DOCS.items():
@@ -285,7 +285,7 @@ def test_api_refuses_when_not_enabled(monkeypatch, tmp_path):
 
 
 def test_api_answers_normally_after_the_cap(monkeypatch, tmp_path):
-    r = _ask(_client(monkeypatch, tmp_path, question_splitting_budget_inr=0.001), split_questions=True)
+    r = _ask(_client(monkeypatch, tmp_path, api_llm_budget_inr=0.001), split_questions=True)
     assert r.status_code == 200 and _info(r)["fallback"].startswith("budget") and r.json()["chunks"]
 
 
@@ -298,7 +298,103 @@ def test_api_hides_provider_configuration_errors(monkeypatch, tmp_path):
     assert r.status_code == 502 and "sk-secret" not in r.text
 
 
-@pytest.mark.parametrize("missing", ["question_splitting_budget_inr", "llm_input_usd_per_m"])
-def test_server_does_not_start_without_cap_or_prices(monkeypatch, tmp_path, missing):
+@pytest.mark.parametrize("missing", ["api_llm_budget_inr", "llm_input_usd_per_m"])
+@pytest.mark.parametrize("off", ["model_pick", "question_splitting"])
+def test_server_does_not_start_without_cap_or_prices(monkeypatch, tmp_path, missing, off):
     with pytest.raises(ValueError):
-        _client(monkeypatch, tmp_path, **{missing: None})
+        _client(monkeypatch, tmp_path, **{missing: None, off: False})
+
+
+# ------------------------------------------------------------------ one model pick (no splitting)
+Q = "Where did the writer of Silent Harbor grow up?"
+
+
+def _picks(*wanted):
+    """A model that picks the passages containing the given words, in that order."""
+    def model(system, user):
+        assert _is_pick(system), "only the one pick call is allowed"
+        blocks = user.split("<data>")[1].split("\n\n[")
+        return json.dumps({"passages": [int(b.strip().lstrip("[").split("]")[0]) for w in wanted for b in blocks if w in b]})
+    return model
+
+
+def _one_pick(fn, kb=None, principal=None):
+    llm = ScriptedLLM(fn=fn)
+    r = AdaptiveEvidenceRetriever(kb or _kb(), picker=QuestionSplitter(StructuredLLM(llm))).retrieve(Q, principal)
+    return r, next(t for t in r.trace if t["stage"] == "model_pick")
+
+
+@pytest.mark.parametrize("order", [("grew up in Kestrel", "written by Tilda"), ("written by Tilda", "grew up in Kestrel")])
+def test_pick_returns_the_chosen_passages_in_the_models_order(order):
+    r, info = _one_pick(_picks(*order))
+    uris = {"grew up in Kestrel": "vance.txt", "written by Tilda": "opus.txt"}
+    assert [c.uri for c in r.chunks] == [uris[o] for o in order]  # only what the model chose
+    assert info["picked"] == [c.chunk_id for c in r.chunks] == r.ranked_candidates[:2]
+    assert len(r.ranked_candidates) > 2 and r.coverage is not None  # the rest stays ranked; reports survive
+
+
+@pytest.mark.parametrize("error", [LLMError("down"), CostCapReached("cap"), None])
+def test_pick_failure_or_empty_pick_gives_the_normal_result(error):
+    def model(system, user):
+        if error:
+            raise error
+        return '{"passages": []}'
+    kb = _kb()
+    r, info = _one_pick(model, kb)
+    plain = AdaptiveEvidenceRetriever(kb).retrieve(Q)
+    assert [(c.chunk_id, c.score) for c in r.chunks] == [(c.chunk_id, c.score) for c in plain.chunks]
+    assert ("pick_error" in info, "fallback" in info) == (type(error) is LLMError, type(error) is CostCapReached)
+
+
+def test_pick_never_shows_the_model_what_the_user_cannot_read():
+    seen = []
+
+    def model(system, user):
+        seen.append(user)
+        return '{"passages": [1]}'
+    r, _ = _one_pick(model, _kb({"vance.txt": ["admins"]}), Principal())
+    assert seen and not any("Kestrel" in u for u in seen)
+    assert all(c.uri != "vance.txt" for c in r.chunks)
+
+
+def _pick_info(r):
+    return next((t for t in r.json()["trace"] if t["stage"] == "model_pick"), None)
+
+
+def test_api_pick(monkeypatch, tmp_path):
+    c = _client(monkeypatch, tmp_path, model=_picks("grew up in Kestrel"), question_splitting=False)
+    assert _pick_info(_ask(c)) is None
+    r = _ask(c, pick_passages=True)
+    assert [k["uri"] for k in r.json()["chunks"]] == ["vance.txt"] and _info(r) is None
+    assert _ask(c, split_questions=True).status_code == 400  # each option is enabled on its own
+
+
+def test_api_pick_refused_when_off_and_normal_after_the_cap(monkeypatch, tmp_path):
+    assert _ask(_client(monkeypatch, tmp_path, model_pick=False), pick_passages=True).status_code == 400
+    r = _ask(_client(monkeypatch, tmp_path, api_llm_budget_inr=0.001), pick_passages=True)
+    assert r.status_code == 200 and _pick_info(r)["fallback"].startswith("budget") and r.json()["chunks"]
+
+
+def test_api_splitting_wins_when_both_are_asked(monkeypatch, tmp_path):
+    r = _ask(_client(monkeypatch, tmp_path), pick_passages=True, split_questions=True)
+    assert _info(r)["steps"] and _pick_info(r) is None
+
+
+def test_pick_sees_the_same_passages_as_the_measured_control():
+    from eagle.evaluation.runner import PICK, Experiment
+
+    kb = KnowledgeBase()
+    for i in range(60):  # enough near-matches that a shallow search would give another top 20
+        words = " ".join(w for j, w in enumerate(("writer", "silent", "harbor", "grow", "town", "novel")) if (i + 1) >> j & 1)
+        kb.ingest_bytes(f"Note {i} {words} {'filler ' * (i % 7)}".encode(), f"n{i}.txt", finalize=False)
+    kb.finalize()
+    shown = []
+
+    class Picker:
+        def pick(self, question, passages):
+            shown.append(passages)
+            return [3, 0]
+    context, _, _ = Experiment(kb, {}, Picker()).systems()[PICK](Q)
+    r = AdaptiveEvidenceRetriever(kb, picker=Picker()).retrieve(Q)
+    assert shown[0] == shown[1] and len(shown[0]) == 20
+    assert [k for k, _ in context] == [c.uri for c in r.chunks]

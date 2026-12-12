@@ -2,6 +2,15 @@
 
 Format: context → decision → consequences. Newest first.
 
+## ADR-024 · Table rows carry their column names; one model pick is the main LLM option in the API (2026-12-12)
+**Context:** Run 16 (own documents): most splitting errors came from Markdown table rows that reached the model as bare values (`E5 | 0.505 | 0.635`). On the same questions, one model pick over hybrid results answered as well as splitting, at a fraction of the calls.
+**Decision:**
+- Markdown and HTML table rows keep their exact text for citations (`text`) and get `labelled_text` (`System: E5; R@2: 0.505; ...`), which is what search indexes and models read. HTML tables with merged cells or without a full header row stay unlabelled rather than risk wrong names. HTML tables with headers now also produce claims, like Markdown and CSV.
+- API: `"pick_passages": true` (server: `EAGLE_MODEL_PICK`) makes one LLM call that chooses up to 5 of the top 20 hybrid passages; only those are returned. If nothing is picked, the model fails or the cap is reached, normal retrieval answers. `"split_questions"` stays for questions that chain several facts, and wins if both are set.
+- Both options share one cap, `EAGLE_API_LLM_BUDGET_INR`. It replaces `EAGLE_QUESTION_SPLITTING_BUDGET_INR`; a server that enables an option without it does not start.
+**Evidence:** With a deterministic stand-in for the model, the API pick shows it the same 20 passages and returns the same context as the measured control (`E0p_hybrid_llm_pick`) on 300 of 300 MuSiQue questions. On the own documents, all evidence was in the top 12 of keyword search alone for 10 of 13 table questions, before 4 of 13.
+**Consequences:** Answer quality after the table fix is not measured yet, and those questions are the ones that exposed the bug, so a re-run only confirms the fix. The pick uses the graph for coverage, facts and contradictions, not for ranking; on 2Wiki-style questions the free default (E7) found more evidence than the pick (R@5 0.865 vs 0.770). LLM extraction still reads bare rows, because its quotes must match the source. Documents must be ingested again to get column names.
+
 ## ADR-023 · With question splitting, the graph reports but does not rank; splitting is available in the API (2026-12-12)
 **Context:** Runs 11–13: with splitting on, the co-mention graph added no recall on any dataset and significantly worsened top ranking on MuSiQue and HotpotQA. Removing it completely would also remove the coverage check, facts and contradiction reports.
 **Decision:**

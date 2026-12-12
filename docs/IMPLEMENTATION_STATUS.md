@@ -3,7 +3,7 @@
 Last updated: 2026-12-12. Legend: ✅ implemented and covered by tests · 🟡 implemented, partial or untested ·
 ⬜ not started. "MVP" = works and is tested, but simpler than the research-grade target.
 
-Test suite: `pytest` → 135 passed, 1 skipped (Neo4j integration test needs `EAGLE_NEO4J_TEST_URI`). Windows 11, Python 3.14.6. No external services or network are required: tests force offline providers and never read `.env`.
+Test suite: `pytest` → 154 passed, 1 skipped (Neo4j integration test needs `EAGLE_NEO4J_TEST_URI`). Windows 11, Python 3.14.6. No external services or network are required: tests force offline providers and never read `.env`.
 
 ## Milestones
 
@@ -24,7 +24,7 @@ Test suite: `pytest` → 135 passed, 1 skipped (Neo4j integration test needs `EA
 | Component | State | Limitations |
 |---|---|---|
 | Canonical document model | ✅ | Deterministic ids, `SourceLocation.cite()` |
-| Markdown adapter | ✅ | Exact line ranges, sections, tables, links, code fences |
+| Markdown adapter | ✅ | Exact line ranges, sections, tables (rows carry column names), links, code fences |
 | CSV / XLSX adapters | ✅ | Cell ranges, formulas. First row is assumed to be the header (flagged `header_inferred`) |
 | PDF adapter (pypdf) | ✅ MVP | Page and paragraph only. No layout, tables or OCR. Docling ⬜ |
 | HTML adapter | ✅ MVP | Static HTML only. No URL fetching connector yet (SSRF guard exists) |

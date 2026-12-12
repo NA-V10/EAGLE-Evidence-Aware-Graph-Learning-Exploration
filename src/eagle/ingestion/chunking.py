@@ -3,8 +3,8 @@
 Rules:
 - A chunk never crosses a section, table, page or code-symbol boundary.
 - Consecutive prose elements in the same section are packed up to ``max_tokens``.
-- Each table data row is its own chunk (rows are self-describing via header->value maps),
-  so evidence can be cited at row/cell granularity.
+- Each table data row is its own chunk. Its text is the exact row; the same row with its column names is in
+  metadata["labelled"] (see Chunk.labelled_text), so evidence can be cited at row/cell granularity.
 - Each function / method is its own chunk; classes contribute a header chunk (signature + docstring);
   modules contribute a docstring+imports chunk.
 """
@@ -74,8 +74,11 @@ class StructuralChunker:
             for row in el.children:
                 if row.attributes.get("is_header") or (cols and row is el.children[0] and not row.attributes.get("values")):
                     continue
+                if row.children and not any(c.text.strip() for c in row.children):
+                    continue
                 self._emit(doc, out, [row], row.text, path + ([el.title] if el.title else []), "table_row",
-                           {"values": row.attributes.get("values", {}), "columns": cols or []})
+                           {"values": row.attributes.get("values", {}), "columns": cols or [],
+                            **({"labelled": row.attributes["labelled"]} if row.attributes.get("labelled") else {})})
         elif el.kind == ElementKind.MODULE:
             imports = [c for c in el.children if c.kind == ElementKind.IMPORT]
             text = "\n".join(filter(None, [f"module {el.title}", el.text, *[i.text for i in imports]]))

@@ -98,17 +98,21 @@ class Chunk(BaseModel):
     acl: list[str] = Field(default_factory=list)
     metadata: dict[str, Any] = Field(default_factory=dict)
 
+    def labelled_text(self) -> str:
+        """The text, with column names if it is a table row; ``text`` stays the exact source for citations."""
+        return self.metadata.get("labelled") or self.text
+
     def context_text(self) -> str:
         """Text with breadcrumb prefix — used for indexing."""
         prefix = " > ".join(self.section_path)
-        return f"{prefix}\n{self.text}" if prefix else self.text
+        return f"{prefix}\n{self.labelled_text()}" if prefix else self.labelled_text()
 
     def reading_text(self) -> str:
         """What a model should read: the text with its file and headings, without which "ADR-006" or the project a
         paragraph belongs to is unknown. Documents without headings (plain text) are passed as they are."""
         uri = str(self.metadata.get("uri", ""))
         has_headings = any(h != uri.rsplit("/", 1)[-1] for h in self.section_path)  # plain text is titled by file name
-        return f"{uri}: {self.context_text()}" if has_headings else self.text
+        return f"{uri}: {self.context_text()}" if has_headings else self.labelled_text()
 
 
 class Evidence(BaseModel):

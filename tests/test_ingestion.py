@@ -140,3 +140,51 @@ def test_idempotent_and_versioned_ingestion(kb):
 def test_rejected_and_unsupported(kb):
     assert kb.ingest_bytes(b"garbage", "x.pdf").status == "rejected"
     assert kb.ingest_bytes(b"data", "x.unknownext").status == "unsupported"
+
+
+# ------------------------------------------------------------------ tables carry their column names
+def _rows(adapter, text, uri):
+    doc = adapter.parse(text.encode(), uri)
+    return [c for c in StructuralChunker().chunk(doc) if c.kind == "table_row"]
+
+
+def test_markdown_rows_are_searched_and_read_with_column_names_but_cited_exactly():
+    rows = _rows(MarkdownAdapter(), "# Runs\n\n| System | R@2 | R@5 |\n|---|---|---|\n| E5 | 0.505 | 0.635 |\n", "r.md")
+    assert len(rows) == 1
+    c = rows[0]
+    assert c.text == "E5 | 0.505 | 0.635" and c.location.line_start == 5
+    assert c.labelled_text() == "System: E5; R@2: 0.505; R@5: 0.635"
+    assert "R@5: 0.635" in c.context_text() and "R@5: 0.635" in c.reading_text()
+
+
+def test_empty_repeated_and_missing_cells_keep_their_own_column():
+    rows = _rows(MarkdownAdapter(), "| | F1 | F1 |\n|---|---|---|\n| a | 1 | 2 |\n| b | | 3 |\n| | | |\n", "r.md")
+    assert [r.labelled_text() for r in rows] == ["a; F1: 1; F1: 2", "b; F1: 3"]
+
+
+def test_html_table_rows():
+    html = ("<h1>T</h1><table><tr><th>City</th><th>Pop</th><th>Area</th></tr>"
+            "<tr><td><p>Bern</p></td><td></td><td>51</td></tr></table>")
+    rows = _rows(HtmlAdapter(), html, "t.html")
+    assert [r.labelled_text() for r in rows] == ["City: Bern; Area: 51"]  # 51 is not the population
+
+
+@pytest.mark.parametrize("html", [
+    "<table><tr><th>Name</th><td>Ann</td></tr><tr><th>Born</th><td>1970</td></tr></table>",  # headers on the side
+    "<table><tr><th colspan='2'>Sizes</th><th>x</th></tr><tr><td>1</td><td>2</td><td>3</td></tr></table>",  # merged
+    "<table><tr><td>a</td><td>b</td></tr><tr><td>1</td><td>2</td></tr></table>"])  # no headers
+def test_html_tables_without_clear_headers_get_no_column_names(html):
+    rows = _rows(HtmlAdapter(), html, "t.html")
+    assert rows and all(r.labelled_text() == r.text for r in rows)
+
+
+def test_context_for_a_model_names_the_columns():
+    from eagle.knowledge_base import KnowledgeBase
+    from eagle.retrieval.aer import AdaptiveEvidenceRetriever
+
+    kb = KnowledgeBase()
+    kb.ingest_bytes(b"# Runs\n\n| System | Recall |\n|---|---|\n| Falcon | 0.635 |\n", "r.md")
+    r = AdaptiveEvidenceRetriever(kb).retrieve("What is the recall of Falcon?")
+    c = next(c for c in r.chunks if "0.635" in c.text)
+    assert c.text == "Falcon | 0.635" and c.labelled_text == "System: Falcon; Recall: 0.635"
+    assert "Recall: 0.635" in r.to_text()

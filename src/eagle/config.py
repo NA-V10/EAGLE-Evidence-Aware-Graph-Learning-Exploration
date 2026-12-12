@@ -56,6 +56,9 @@ class AERConfig(BaseModel):
     hop_start_passages: int = 1  # passages describing the named entity to read the relation from
     hop_fanout: int = 2  # candidate role holders followed per passage
     hop_max_gap: int = 80  # characters between the role wording and a candidate name
+    # one model pick over the hybrid results (only when a picker is configured)
+    pick_candidates: int = 20  # passages shown to the model
+    pick_search_depth: int = 100  # per index; a shallower search gives the model different passages than measured
     # LLM question splitting (E8, only when a splitter is configured)
     split_max_steps: int = 4
     split_read_passages: int = 6  # passages the model reads at a time
@@ -106,9 +109,10 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr | None = None
     llm_max_calls_per_query: int = 8
     llm_reasoning_effort: str | None = "low"  # reasoning models only; ignored/dropped where unsupported
-    # API: allow {"split_questions": true} on /retrieve. Needs an LLM provider, its prices and a spending cap
-    question_splitting: bool = False
-    question_splitting_budget_inr: float | None = None  # total, not per day; raise it to allow more
+    # API options on /retrieve that call the LLM. Each needs an LLM provider, its prices and the spending cap
+    model_pick: bool = False  # allow {"pick_passages": true}: one call per question
+    question_splitting: bool = False  # allow {"split_questions": true}: several calls, for multi-step questions
+    api_llm_budget_inr: float | None = None  # shared cap; total, not per day; raise it to allow more
     # published prices of the LLM, used for the spending cap (USD per million tokens)
     llm_input_usd_per_m: float | None = None
     llm_output_usd_per_m: float | None = None

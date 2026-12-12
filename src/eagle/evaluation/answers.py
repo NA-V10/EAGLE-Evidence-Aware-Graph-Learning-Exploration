@@ -101,7 +101,7 @@ def _norm(s: str) -> str:
 
 def evidence_found(evidence: list[list[dict]], chunks: list) -> bool:
     """Every evidence item is covered: one of its alternative quotes is in a selected chunk of that document."""
-    have = [(c.metadata["uri"], _norm(c.reading_text())) for c in chunks]
+    have = [(c.metadata["uri"], f"{_norm(c.reading_text())} | {_norm(c.text)}") for c in chunks]  # quotes may be raw table rows
     return all(any(uri == e["doc"] and _norm(e["quote"]) in t for e in alts for uri, t in have) for alts in evidence)
 
 

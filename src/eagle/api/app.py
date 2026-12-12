@@ -3,9 +3,14 @@
 Endpoints
   GET  /health
   POST /v1/workspaces/{ws}/documents?filename=...   raw bytes body -> IngestReport
-  POST /v1/workspaces/{ws}/retrieve                  {"query": "...", "split_questions": false} -> RetrievalResult
-       split_questions=true lets the LLM search step by step: better recall, several seconds, costs money.
-       Only with EAGLE_QUESTION_SPLITTING=true; once the spending cap is reached, normal retrieval answers.
+  POST /v1/workspaces/{ws}/retrieve                  {"query": "...", "pick_passages": false, "split_questions": false}
+                                                     -> RetrievalResult
+       pick_passages=true: the LLM chooses the passages to return, in one call. The main option for better results.
+         Needs EAGLE_MODEL_PICK=true on the server.
+       split_questions=true: the LLM searches step by step, then picks. Slower and several times the cost; for
+         questions that chain several facts. Needs EAGLE_QUESTION_SPLITTING=true. Wins if both are set.
+       Both cost money under one cap (EAGLE_API_LLM_BUDGET_INR); once it is reached, normal retrieval answers.
+       For table rows, give a model chunks[].labelled_text (with column names); chunks[].text is the exact source.
   GET  /v1/workspaces/{ws}/stats
   GET  /v1/workspaces/{ws}/contradictions
   GET  /v1/workspaces/{ws}/merge-proposals
@@ -53,6 +58,7 @@ class Caller(BaseModel):
 class RetrieveRequest(BaseModel):
     query: str
     max_chunks: int | None = None
+    pick_passages: bool = False
     split_questions: bool = False
 
 
@@ -81,8 +87,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     check_settings(settings)  # fail at startup, not on the first request, if a key is missing
     app = FastAPI(title="EAGLE", version=__version__)
-    splitter = (build_splitter(settings, budget_inr=settings.question_splitting_budget_inr, budget_name="api")
-                if settings.question_splitting else None)
+    llm = (build_splitter(settings, budget_inr=settings.api_llm_budget_inr, budget_name="api")
+           if settings.model_pick or settings.question_splitting else None)
     kbs: dict[str, KnowledgeBase] = {}
     kb_lock = Lock()
     keys: dict[str, dict] = json.loads(os.environ.get("EAGLE_API_KEYS", "{}") or "{}")
@@ -141,9 +147,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not req.query.strip() or len(req.query) > 2000:
             raise HTTPException(400, "query must be 1..2000 characters")
         cfg = kb.config.model_copy(update={"max_chunks": min(req.max_chunks or kb.config.max_chunks, 50)})
-        if req.split_questions and splitter is None:
+        if req.split_questions and not settings.question_splitting:
             raise HTTPException(400, "question splitting is not enabled on this server")
-        aer = AdaptiveEvidenceRetriever(kb, config=cfg, splitter=splitter if req.split_questions else None)
+        if req.pick_passages and not settings.model_pick:
+            raise HTTPException(400, "passage picking is not enabled on this server")
+        aer = AdaptiveEvidenceRetriever(kb, config=cfg, splitter=llm if req.split_questions else None,
+                                        picker=llm if req.pick_passages else None)
         try:
             return aer.retrieve(req.query, Principal(ws, frozenset(c.principals)))
         except ProviderConfigError:  # details (provider's message) stay on the server

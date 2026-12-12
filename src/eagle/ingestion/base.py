@@ -14,6 +14,7 @@ from typing import Protocol
 from eagle.canonical.models import (
     CanonicalDocument,
     DocumentMetadata,
+    Element,
     ElementBuilder,
     ElementKind,
     SourceType,
@@ -73,6 +74,23 @@ def new_document(
         workspace_id=workspace_id,
     )
     return CanonicalDocument(id=doc_id, metadata=meta, root=root), builder
+
+
+def attach_headers(table: Element) -> None:
+    """Make each data row understandable on its own. The row keeps its exact text for citations and gets
+    ``values`` (header -> cell, used for claims) and ``labelled`` ("header: cell; ...", for search and models)."""
+    if not table.children:
+        return
+    header = [c.text for c in table.children[0].children if c.attributes.get("header")]
+    if not header:
+        return
+    table.attributes["columns"] = header
+    for r in table.children[1:]:
+        r.attributes["values"] = {h: c.text for h, c in zip(header, r.children)}
+        # every cell is kept, also under an empty, repeated or missing header
+        names = header + [""] * (len(r.children) - len(header))
+        r.attributes["labelled"] = "; ".join(f"{h}: {c.text}" if h else c.text
+                                             for h, c in zip(names, r.children) if c.text)
 
 
 def decode_text(data: bytes) -> tuple[str, list[str]]:

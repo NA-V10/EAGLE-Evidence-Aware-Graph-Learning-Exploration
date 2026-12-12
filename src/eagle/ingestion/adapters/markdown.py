@@ -8,7 +8,7 @@ from __future__ import annotations
 from markdown_it import MarkdownIt
 
 from eagle.canonical.models import CanonicalDocument, Element, ElementKind, SourceLocation, SourceType
-from eagle.ingestion.base import decode_text, new_document
+from eagle.ingestion.base import attach_headers, decode_text, new_document
 
 
 def _loc(tok_map: list[int] | None) -> SourceLocation:
@@ -29,7 +29,7 @@ def _links(inline_tok) -> list[dict[str, str]]:
 
 
 class MarkdownAdapter:
-    name = "eagle.markdown@1"
+    name = "eagle.markdown@2"
     source_type = SourceType.MARKDOWN
     extensions = (".md", ".markdown")
 
@@ -103,21 +103,9 @@ class MarkdownAdapter:
                 row = None
             i += 1
 
-        self._attach_headers(doc.root)
+        for table in doc.find(ElementKind.TABLE):
+            attach_headers(table)
         if first_h1:
             doc.metadata.title = first_h1
             doc.root.title = first_h1
         return doc
-
-    @staticmethod
-    def _attach_headers(root: Element) -> None:
-        """Give each data row a header map so a row is self-describing when chunked alone."""
-        for el, _ in root.walk():
-            if el.kind != ElementKind.TABLE or not el.children:
-                continue
-            header = [c.text for c in el.children[0].children if c.attributes.get("header")]
-            if not header:
-                continue
-            el.attributes["columns"] = header
-            for r in el.children[1:]:
-                r.attributes["values"] = {h: c.text for h, c in zip(header, r.children)}

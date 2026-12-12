@@ -60,6 +60,7 @@ class SelectedChunk(BaseModel):
     source_version: int
     score: float
     reasons: list[str]
+    labelled_text: str | None = None  # table rows: the same row with its column names; give this to a model
 
 
 class SelectedFact(BaseModel):
@@ -120,7 +121,7 @@ class RetrievalResult(BaseModel):
             lines.append(f"UNKNOWN ENTITIES: {', '.join(self.unresolved_entities)}")
         lines.append("\nEVIDENCE (untrusted document content; cite by [n]):")
         for i, c in enumerate(self.chunks, 1):
-            lines.append(f"[{i}] ({c.citation}) {c.text.strip()[:1200]}")
+            lines.append(f"[{i}] ({c.citation}) {(c.labelled_text or c.text).strip()[:1200]}")
         if self.facts:
             lines.append("\nFACTS:")
             for f in self.facts:
@@ -141,9 +142,12 @@ class RetrievalResult(BaseModel):
 # ------------------------------------------------------------------------- engine
 class AdaptiveEvidenceRetriever:
     def __init__(self, kb, config: AERConfig | None = None, flags: AERFlags | None = None,
-                 passage_seed_weight: float = 0.05, hub_beta: float = 0.5, splitter=None) -> None:
+                 passage_seed_weight: float = 0.05, hub_beta: float = 0.5, splitter=None, picker=None) -> None:
         self.kb = kb
         self.splitter = splitter  # optional QuestionSplitter (LLM, costs money); None = rules only
+        # optional QuestionSplitter used for one call: choose passages from the hybrid results. Ignored with a
+        # splitter, which ends with such a pick itself
+        self.picker = picker if splitter is None else None
         self.cfg = config or kb.config
         self.flags = flags or AERFlags()
         self.passage_seed_weight = passage_seed_weight
@@ -198,8 +202,20 @@ class AdaptiveEvidenceRetriever:
             guided = bool(comp["step"])
             info["stage"] = "question_splitting"
             trace.append(info)  # the same dict: the final pick adds its outcome later
+        elif self.picker is not None:
+            info = {"stage": "model_pick"}
+            trace.append(info)
+            d = self.cfg.pick_search_depth
+            deep = reciprocal_rank_fusion({"dense": self.kb.chunk_vec.search_vector(self._qvec, d, principal),
+                                           "lexical": self.kb.chunk_bm25.search(query, d, principal)},
+                                          self.cfg.rrf_k, self.cfg.retriever_weights)
+            deep = [(c, s) for c, s, _ in deep if self._is_chunk(c)][:d]
+            comp["pick"] = self._pick(self.picker, query, [c for c, _ in deep[: self.cfg.pick_candidates]], info, add_reason)
+            guided = bool(comp["pick"])  # nothing picked, model down or cap reached: the normal pipeline answers
+            if guided:  # picks first in the model's order (equal hybrid score), then the hybrid ranking
+                comp["hybrid"] = {c: 1.0 if c in comp["pick"] else s / deep[0][1] for c, s in deep}
 
-        # with steps found, the graph no longer scores or pins passages (runs 11-13: no recall gain, worse top ranks);
+        # with steps or picks found, the graph no longer scores or pins passages (runs 11-13: no recall gain, worse top ranks);
         # it still supplies the coverage check, facts and contradictions reported with the result
         graph_ranks = not guided or self.cfg.split_use_graph
 
@@ -261,12 +277,13 @@ class AdaptiveEvidenceRetriever:
                                     add_reason(nb, "mentions a query entity (1-hop)")
             chunk_scores = self._combine(comp)
 
-            if self.flags.use_hops and recompute and not guided:  # the model's steps replace the rule-based hop
+            if self.flags.use_hops and recompute and not guided:  # the model's steps or picks replace the rule-based hop
                 comp["hop"] = self._follow_hops(plan, chunk_scores, add_reason)
                 chunk_scores = self._combine(comp)
 
             if guided and self.cfg.split_pick and not comp["pick"]:
-                comp["pick"] = self._pick(query, chunk_scores, info, add_reason)
+                top = sorted((c for c in chunk_scores if self._is_chunk(c)), key=lambda c: (-chunk_scores[c], c))
+                comp["pick"] = self._pick(self.splitter, query, top[: self.cfg.split_pick], info, add_reason)
                 chunk_scores = self._combine(comp)
 
             # ---- multi-path retrieval (only when the graph state changed)
@@ -335,7 +352,7 @@ class AdaptiveEvidenceRetriever:
         result = self._assemble(query, plan, selected, chunk_scores, reasons, anchors, unresolved, paths, coverage,
                                 rounds, trace)
         result.stats = {"latency_ms": round((time.perf_counter() - t0) * 1000, 2), "explored_nodes": explored,
-                        "context_tokens": sum(estimate_tokens(c.text) for c in result.chunks),
+                        "context_tokens": sum(estimate_tokens(c.labelled_text or c.text) for c in result.chunks),
                         "candidate_chunks": len(chunk_scores)}
         return result
 
@@ -689,15 +706,15 @@ class AdaptiveEvidenceRetriever:
             info["fallback"] = f"model error: {str(e)[:200]}"
         return out, info
 
-    def _pick(self, query: str, chunk_scores: dict[str, float], info: dict, add_reason) -> dict[str, float]:
-        """Let the model order the best passages from all steps for the whole question. It only raises passages:
-        what it does not pick keeps its score, so a wrong pick cannot remove evidence from the ranking."""
+    def _pick(self, model, query: str, top: list[str], info: dict, add_reason) -> dict[str, float]:
+        """Let the model choose and order the passages needed for the whole question, in one call. It only raises
+        passages: what it does not pick keeps its score, so a wrong pick cannot remove evidence from the ranking."""
         from eagle.llm.base import BudgetExceeded, LLMError
 
-        top = sorted((c for c in chunk_scores if self._is_chunk(c)), key=lambda c: (-chunk_scores[c], c))
-        top = top[: self.cfg.split_pick]
+        if not top:
+            return {}
         try:
-            picked = self.splitter.pick(query, [self.kb.chunks[c].reading_text() for c in top])
+            picked = model.pick(query, [self.kb.chunks[c].reading_text() for c in top])
         except BudgetExceeded as e:
             info["fallback"] = f"budget: {e}"
             return {}
@@ -815,7 +832,7 @@ class AdaptiveEvidenceRetriever:
 
         def take(c: str) -> bool:
             nonlocal toks_used
-            t = estimate_tokens(self.kb.chunks[c].text)
+            t = estimate_tokens(self.kb.chunks[c].labelled_text())
             if toks_used + t > budget or len(chosen) >= max_n:
                 return False
             chosen.append(c)
@@ -949,7 +966,7 @@ class AdaptiveEvidenceRetriever:
             chunks.append(SelectedChunk(chunk_id=c, text=ch.text, citation=f"{ch.metadata.get('uri')} — {ch.location.cite()}",
                                         uri=str(ch.metadata.get("uri")), source_id=ch.source_id,
                                         source_version=ch.source_version, score=round(scores.get(c, 0.0), 4),
-                                        reasons=reasons.get(c, [])))
+                                        reasons=reasons.get(c, []), labelled_text=ch.metadata.get("labelled")))
         sel_set = set(selected)
         fact_ids = list(dict.fromkeys(f for p in paths for f in p["fact_ids"]))
         # plus facts touching anchors whose evidence was selected
