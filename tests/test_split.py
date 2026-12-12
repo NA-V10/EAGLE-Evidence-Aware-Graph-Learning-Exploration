@@ -7,6 +7,7 @@ import threading
 
 import pytest
 
+from eagle.config import AERConfig
 from eagle.knowledge_base import KnowledgeBase
 from eagle.llm.base import LLMError, ScriptedLLM, StructuredLLM
 from eagle.llm.budget import CostCapReached, MeteredProvider, Prices, SpendLedger
@@ -135,7 +136,7 @@ def _kb(acl=None):
 
 
 def _retrieve(fn, kb=None, principal=None):
-    aer = AdaptiveEvidenceRetriever(kb or _kb(), splitter=QuestionSplitter(StructuredLLM(ScriptedLLM(fn=fn))))
+    aer = AdaptiveEvidenceRetriever(kb or _kb(), config=AERConfig(split_pick=0), splitter=QuestionSplitter(StructuredLLM(ScriptedLLM(fn=fn))))
     r = aer.retrieve("Where did the writer of Silent Harbor grow up?", principal)
     return r, next(t for t in r.trace if t["stage"] == "question_splitting")
 
@@ -175,3 +176,47 @@ def test_model_failure_gives_the_normal_result(error):
     plain = AdaptiveEvidenceRetriever(kb).retrieve("Where did the writer of Silent Harbor grow up?")
     assert info["fallback"]
     assert [c.chunk_id for c in r.chunks] == [c.chunk_id for c in plain.chunks]
+
+
+# ------------------------------------------------------------------ final pick
+def _with_pick(fn, kb=None, principal=None):
+    aer = AdaptiveEvidenceRetriever(kb or _kb(), config=AERConfig(split_pick=12),
+                                    splitter=QuestionSplitter(StructuredLLM(ScriptedLLM(fn=fn))))
+    r = aer.retrieve("Where did the writer of Silent Harbor grow up?", principal)
+    return r, next(t for t in r.trace if t["stage"] == "question_splitting")
+
+
+def _is_pick(system):
+    return system.startswith("Choose the numbered passages")
+
+
+def test_final_pick_orders_the_top_without_losing_step_evidence():
+    def model(system, user):
+        if not _is_pick(system):
+            return _model(system, user)
+        blocks = user.split("<data>")[1].split("\n\n[")
+        n = next(b.split("]")[0] for b in blocks if "often debated" in b)
+        return json.dumps({"passages": [int(n)]})  # a wrong choice on purpose
+    r, info = _with_pick(model)
+    assert r.chunks[0].uri == "noise2.txt" and info["picked"] == [r.chunks[0].chunk_id]
+    assert {"opus.txt", "vance.txt"} <= {k.uri for k in r.chunks}
+
+
+def test_final_pick_failure_keeps_the_step_result():
+    def model(system, user):
+        if _is_pick(system):
+            raise LLMError("down")
+        return _model(system, user)
+    r, info = _with_pick(model)
+    plain, _ = _retrieve(_model)
+    assert info["pick_error"] and [c.chunk_id for c in r.chunks] == [c.chunk_id for c in plain.chunks]
+
+
+def test_final_pick_respects_acl():
+    seen = []
+
+    def model(system, user):
+        seen.append(user)
+        return '{"passages": []}' if _is_pick(system) else _model(system, user)
+    _with_pick(model, _kb({"vance.txt": ["admins"]}), Principal())
+    assert not any("Kestrel" in u for u in seen)

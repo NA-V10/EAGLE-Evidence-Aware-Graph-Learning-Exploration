@@ -186,7 +186,7 @@ class AdaptiveEvidenceRetriever:
         max_f = fused[0][1] if fused else 1.0
         # score components (combined in _combine; graph components are recomputed, never accumulated, per round)
         comp: dict[str, dict[str, float]] = {"hybrid": {}, "ppr": {}, "expansion": {}, "one_hop": {}, "hop": {},
-                                             "step": {}, "boost": {}}
+                                             "step": {}, "pick": {}, "boost": {}}
         for cid, s, prov in fused:
             comp["hybrid"][cid] = s / max_f
             add_reason(cid, "hybrid match (" + ", ".join(f"{r}#{rk}" for r, rk in sorted(prov.items())) + ")")
@@ -196,7 +196,8 @@ class AdaptiveEvidenceRetriever:
         if self.splitter is not None:
             comp["step"], info = self._guided_steps(query, add_reason)
             guided = bool(comp["step"])
-            trace.append({"stage": "question_splitting", **info})
+            info["stage"] = "question_splitting"
+            trace.append(info)  # the same dict: the final pick adds its outcome later
 
         unresolved: list[str] = []
         if self.flags.use_graph:
@@ -258,6 +259,10 @@ class AdaptiveEvidenceRetriever:
 
             if self.flags.use_hops and recompute and not guided:  # the model's steps replace the rule-based hop
                 comp["hop"] = self._follow_hops(plan, chunk_scores, add_reason)
+                chunk_scores = self._combine(comp)
+
+            if guided and self.cfg.split_pick and not comp["pick"]:
+                comp["pick"] = self._pick(query, chunk_scores, info, add_reason)
                 chunk_scores = self._combine(comp)
 
             # ---- multi-path retrieval (only when the graph state changed)
@@ -679,6 +684,26 @@ class AdaptiveEvidenceRetriever:
         except LLMError as e:
             info["fallback"] = f"model error: {str(e)[:200]}"
         return out, info
+
+    def _pick(self, query: str, chunk_scores: dict[str, float], info: dict, add_reason) -> dict[str, float]:
+        """Let the model order the best passages from all steps for the whole question. It only raises passages:
+        what it does not pick keeps its score, so a wrong pick cannot remove evidence from the ranking."""
+        from eagle.llm.base import BudgetExceeded, LLMError
+
+        top = sorted((c for c in chunk_scores if self._is_chunk(c)), key=lambda c: (-chunk_scores[c], c))
+        top = top[: self.cfg.split_pick]
+        try:
+            picked = self.splitter.pick(query, [self.kb.chunks[c].text for c in top])
+        except BudgetExceeded as e:
+            info["fallback"] = f"budget: {e}"
+            return {}
+        except LLMError as e:
+            info["pick_error"] = str(e)[:200]
+            return {}
+        info["picked"] = [top[i] for i in picked]
+        for rank, i in enumerate(picked):
+            add_reason(top[i], f"chosen by the model as evidence for the whole question (#{rank + 1})")
+        return {top[i]: 1.0 - 0.1 * rank for rank, i in enumerate(picked)}
 
     def _search_step(self, q: str, n: int) -> list[str]:
         k, p = self.cfg.candidates_per_retriever, self._principal

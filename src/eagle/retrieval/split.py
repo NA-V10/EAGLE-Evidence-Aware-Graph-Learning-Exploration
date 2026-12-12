@@ -76,7 +76,7 @@ class QuestionSplitter:
         return answer, [i - 1 for i in dict.fromkeys(r.passages) if 1 <= i <= len(passages)][:2]
 
     def pick(self, question: str, passages: list[str]) -> list[int]:
-        """Evaluation control: the same model chooses passages in one call, without splitting the question."""
+        """0-based indices of the passages needed for the whole question, most useful first."""
         body = "\n\n".join(f"[{i}] {p[:MAX_PASSAGE_CHARS]}" for i, p in enumerate(passages, 1))
         r = self.llm.generate(_Picked, _PICK, f"Question: {question}\n\nPassages:\n{wrap_data(body)}")
         return [i - 1 for i in dict.fromkeys(r.passages) if 1 <= i <= len(passages)][:5]

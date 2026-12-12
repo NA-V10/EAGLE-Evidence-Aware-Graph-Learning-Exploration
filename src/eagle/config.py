@@ -45,7 +45,7 @@ class AERConfig(BaseModel):
     # final chunk score = sum_k w_k * component_k (hybrid, ppr and expansion normalized to [0,1]; boost = targeted/pinned)
     score_weights: dict[str, float] = Field(
         default_factory=lambda: {"hybrid": 0.6, "ppr": 0.2, "expansion": 0.3, "one_hop": 0.2, "hop": 0.9,
-                                 "step": 1.5, "boost": 1.0})
+                                 "step": 1.5, "pick": 3.0, "boost": 1.0})
     min_relative_score: float = 0.35  # non-pinned chunks must score >= this fraction of the best chunk
     pinned_min_relative_score: float = 0.15  # pinned (path/claim/Steiner) evidence still needs this much relevance
     max_pinned_chunks: int = 4  # pins are capped so structural evidence cannot crowd out relevance
@@ -60,6 +60,7 @@ class AERConfig(BaseModel):
     split_max_steps: int = 4
     split_read_passages: int = 6  # passages the model reads at a time
     split_read_batches: int = 2  # if a step stays unanswered, read the next batch(es) too
+    split_pick: int = 12  # after the steps, the model orders this many top passages for the whole question (0 = off)
     max_rounds: int = 1  # 1 = assess completeness once; more rounds add targeted searches (no gain on 2Wiki dev)
     max_query_seconds: float = 20.0
     coverage_threshold: float = 0.8

@@ -309,3 +309,40 @@ Paired bootstrap:
 question. Total spend on question splitting so far ₹12.11 of the ₹25 cap (query embeddings are outside the ledger).
 
 **Limits:** one dataset, 100 check questions, one model. Retrieval only; answers are not scored.
+
+## Run 10 — question splitting + final pick (E9), MuSiQue (2026-12-12)
+
+E9 = E8, then the model sees the 12 best passages once with the original question and puts the needed ones first.
+Passages it does not pick keep their score. **Selection protocol:** two forms tried on design questions 0–49 (without /
+with the step answers shown: R@5 0.783 / 0.762, MRR 0.905 / 0.891); the simpler one was frozen and run once on
+200–299, which no earlier run had used. Report: `evaluation/reports/musique_200_299_run10`.
+
+| system (200–299) | R@2 | R@5 | AR@5 | MRR | R@2000fill | ctx_recall | irrelevant | tokens |
+|---|---|---|---|---|---|---|---|---|
+| vector | 0.397 | 0.518 | 0.18 | 0.759 | 0.656 | 0.639 | 0.888 | 1573 |
+| hybrid | 0.389 | 0.478 | 0.15 | 0.733 | 0.653 | 0.633 | 0.883 | 1486 |
+| E7 hops | 0.308 | 0.515 | 0.17 | 0.693 | 0.686 | 0.657 | 0.844 | 1418 |
+| E0p control, LLM picks | 0.556 | 0.632 | 0.29 | **0.920** | 0.680 | 0.589 | 0.252 | 287 |
+| E8 splitting | 0.521 | 0.740 | 0.51 | 0.849 | **0.840** | 0.742 | 0.522 | 614 |
+| **E9 splitting + pick** | **0.633** | **0.784** | **0.57** | 0.910 | **0.840** | **0.759** | **0.251** | 347 |
+
+Paired bootstrap, E9 minus baseline:
+- vs vector: R@5 +0.266 [+0.213, +0.321], MRR +0.150 [+0.089, +0.213], irrelevant −0.636 [−0.697, −0.573].
+- vs control: R@5 +0.153 [+0.101, +0.207], R@2 +0.077 [+0.023, +0.130], AR@5 +0.28 [+0.19, +0.38], R@2000fill +0.160
+  [+0.109, +0.212]; MRR −0.011 and irrelevant share 0.000 (no difference).
+- vs E8: R@5 +0.044 [+0.018, +0.074], R@2 +0.112 [+0.070, +0.155], MRR +0.060 [+0.027, +0.098].
+
+R@5 by steps, vector / control / E9: 2-hop (58) 0.612 / 0.681 / 0.862; 3-hop (29) 0.425 / 0.609 / 0.678; 4-hop (13)
+0.308 / 0.462 / 0.673.
+
+**Findings:** this supports the central hypothesis on MuSiQue for recall and irrelevant context: adaptive retrieval
+guided step by step beats vector, hybrid and a same-model control. It does *not* show that the graph helps: steps are
+searched with hybrid retrieval, and graph parts were not ablated here. 25 of 100 chains stopped at an unanswered step;
+no call failed.
+
+**Cost and latency (estimates from token counts):** control ₹0.033, E8 ₹0.036, E9 ₹0.059 per question. Total
+₹23.57 of the ₹25 cap. E9 reused E8's cached steps, so its reported 2.3 s is too low: uncached it is about 9 s
+(6.6 + 2.3).
+
+**Limits:** one dataset, 100 check questions, one model. E9 makes several model calls per question against the
+control's one, so it buys its gain with more compute. Retrieval only; answers are not scored.

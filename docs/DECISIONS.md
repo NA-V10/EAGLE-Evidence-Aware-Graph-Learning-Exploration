@@ -2,6 +2,12 @@
 
 Format: context → decision → consequences. Newest first.
 
+## ADR-022 · Question splitting ends with one model pick over the whole question (E9) (2026-12-12)
+**Context:** Run 9: splitting finds more evidence than any baseline, but a single model pick over hybrid results orders the first two passages better.
+**Decision:** When splitting is on, the model sees the 12 best passages once with the original question and raises those it needs (`split_pick = 12`, component `pick`). It never removes passages; if the call fails, the splitting result stands. Splitting stays opt-in.
+**Evidence:** run 10, unseen MuSiQue 200–299: R@5 0.784 vs vector 0.518, control 0.632, splitting alone 0.740; irrelevant share 25% at 347 tokens.
+**Consequences:** About 9 s and ₹0.06 per question with this model. Not tested on 2Wiki or HotpotQA. The contribution of the graph within E9 is not measured.
+
 ## ADR-021 · LLM question splitting is available but opt-in, with a hard spending cap (E8) (2026-12-12)
 **Context:** Run 8 showed that rule-based hop following (E7) does not generalise beyond 2Wiki-style questions. MuSiQue questions are nested and paraphrased, so a fixed vocabulary cannot cover them.
 **Decision:**

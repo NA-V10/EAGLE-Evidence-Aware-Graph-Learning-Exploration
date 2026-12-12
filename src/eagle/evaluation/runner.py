@@ -53,6 +53,7 @@ LADDER: dict[str, AERFlags] = {
 LEGACY = {"score_weights": {"hybrid": 0.35, "ppr": 0.35, "expansion": 0.3, "one_hop": 0.2, "boost": 1.0},
           "max_rounds": 3}
 SPLIT = "E8_question_splitting"
+SPLIT_PICK = "E9_splitting_final_pick"  # E8, then the model orders the top passages for the whole question
 PICK = "E0p_hybrid_llm_pick"  # control: same model reads the top 20 hybrid passages, no question splitting
 PICK_DEPTH = 20
 SAME_BUDGET = "E0b_hybrid_E7_budget"  # control: hybrid cut, per query, to the tokens E7 used
@@ -108,11 +109,11 @@ class Experiment:
             out[name] = run
 
         if self.splitter is not None:
-            e8 = AdaptiveEvidenceRetriever(self.kb, splitter=self.splitter)
-
-            def split(q: str):
-                r = e8.retrieve(q)
-                self.split_log.append({"question": q, **next(t for t in r.trace if t["stage"] == "question_splitting")})
+            def split(q: str, name: str = SPLIT):
+                n_pick = self.kb.config.split_pick if name == SPLIT_PICK else 0
+                cfg = self.kb.config.model_copy(update={"split_pick": n_pick})
+                r = AdaptiveEvidenceRetriever(self.kb, splitter=self.splitter, config=cfg).retrieve(q)
+                self.split_log.append({"system": name, "question": q, **next(t for t in r.trace if t["stage"] == "question_splitting")})
                 if str(self.split_log[-1].get("fallback", "")).startswith("budget"):
                     # a run that silently switched to plain AER halfway would report a meaningless average
                     raise SystemExit(f"[eagle] {self.split_log[-1]['fallback']}; stopped before the results were mixed")
@@ -133,6 +134,7 @@ class Experiment:
                 return (ranked[:len(chosen)] or ranked[:n]), ranked, False
             out[PICK] = pick
             out[SPLIT] = split
+            out[SPLIT_PICK] = lambda q: split(q, SPLIT_PICK)
 
         def hybrid_same_budget(q: str):
             budget = sum(t for _, t in out["E7_hops"](q)[0])
@@ -148,7 +150,7 @@ class Experiment:
         return out
 
     def run(self, queries: list[BenchQuery], budgets=(1000, 2000), only: list[str] | None = None,
-            baselines: tuple[str, ...] = ("E0_vector", PICK, "E0h_hybrid", "E2_ppr", SAME_BUDGET),
+            baselines: tuple[str, ...] = ("E0_vector", PICK, SPLIT, "E0h_hybrid", "E2_ppr", SAME_BUDGET),
             test_metrics: tuple[str, ...] = ("R@2", "R@5", "MRR", "R@2000fill", "ctx_recall", "irrelevant_ratio", "tokens")) -> dict:
         per_query: dict[str, list[dict]] = {}
         summary: dict[str, dict] = {}
