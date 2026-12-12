@@ -399,3 +399,43 @@ Paired bootstrap, R@5: E9 vs control +0.040 [+0.010, +0.075] (HotpotQA), +0.180 
 **Cost:** ₹17.93 of a separate ₹20 cap (estimate from token counts); ₹24.53 of the earlier ₹25.
 **Limits:** 100 questions per dataset, one model, public datasets the model may have seen in training. Retrieval only.
 E9 latencies reported in runs 12–13 reuse cached steps; uncached is roughly 7–9 s.
+
+## Run 14 — answer quality, same questions as runs 10, 12 and 13 (2026-12-12)
+
+The same model (`gpt-6-luna`) answers from the passages each system selected; same prompt for all. Scores are
+deterministic: SQuAD-style exact match (EM) and token F1 against the gold answer and aliases. "Wrong" = answered with no
+word in common with the gold answer. Splitting = E9g, the default ranking since ADR-023.
+Reports: `evaluation/reports/answers_run14`, `answers_run14_2wiki`.
+
+| dataset | system | EM | F1 | no answer | wrong | all gold in context | F1 when all gold |
+|---|---|---|---|---|---|---|---|
+| MuSiQue 200–299 | hybrid | 0.32 | 0.409 | 0.35 | 0.17 | 0.30 | 0.641 |
+| | control (model picks) | 0.34 | 0.420 | 0.38 | 0.14 | 0.21 | 0.873 |
+| | **splitting + pick** | **0.41** | **0.518** | 0.26 | 0.13 | 0.54 | 0.716 |
+| HotpotQA 200–299 | hybrid | 0.55 | 0.685 | 0.05 | 0.17 | 0.86 | 0.755 |
+| | control | 0.60 | 0.715 | 0.06 | 0.14 | 0.75 | 0.771 |
+| | **splitting + pick** | **0.61** | **0.727** | 0.03 | 0.16 | 0.84 | 0.771 |
+| 2Wiki 100–149 | hybrid | 0.40 | 0.451 | 0.50 | 0.02 | 0.46 | 0.893 |
+| | control | 0.38 | 0.431 | 0.46 | 0.08 | 0.46 | 0.877 |
+| | **splitting + pick** | **0.60** | **0.701** | 0.16 | 0.08 | 0.86 | 0.815 |
+
+F1, splitting minus baseline (paired bootstrap): MuSiQue +0.109 [+0.021, +0.198] vs hybrid, +0.098 [+0.015, +0.182] vs
+control; HotpotQA +0.043 [−0.016, +0.105] and +0.012 [−0.033, +0.058] (**n.s.**); 2Wiki +0.250 [+0.123, +0.387] and +0.270
+[+0.160, +0.390]. Pooled over the 250 questions: +0.111 [+0.060, +0.163] vs hybrid (0.528 → 0.638), +0.098 [+0.051, +0.146]
+vs control; EM +0.100 [+0.044, +0.156] and +0.076 [+0.028, +0.124]. EM gains on MuSiQue alone are not significant.
+
+**Findings**
+1. Better evidence gives better answers where hybrid misses passages (MuSiQue, 2Wiki), mostly by turning "no answer" into
+   answers. On HotpotQA hybrid already finds the evidence and there is no measurable gain.
+2. Retrieval is no longer the only limit: with every gold passage in context F1 is still 0.72–0.82 for splitting. These
+   columns cover different questions per system, so they must not be compared between systems.
+
+**Deviations and limits**
+- The first run was stopped: the model often replied with the bare answer instead of JSON, which the code retried and
+  sometimes scored as unanswered. Bare answers are now accepted, and the cached first replies were re-scored with one rule
+  for all systems. The wasted retries are why 2Wiki has 50 questions, not 100 (the first 50, chosen before seeing scores).
+- **The closed-book comparison (no passages) was planned but not run**: the cap was nearly used up. In a 10-question 2Wiki
+  trial the model got 4 right from memory, so absolute scores include some memorised answers.
+- Strict string scoring rejects some acceptable answers ("Japan" vs "Japanese"). One model; no human check.
+
+**Cost:** ₹14.38 of a ₹15 cap, including ₹1.23 for the trial and ₹0.32 held for four interrupted calls.

@@ -74,13 +74,16 @@ class StructuredLLM:
             self.calls += 1
         return self.provider.complete(system, user, max_tokens=self.max_tokens)
 
-    def generate(self, schema: type[T], system: str, user: str) -> T:
+    def generate(self, schema: type[T], system: str, user: str, from_text=None) -> T:
+        """``from_text(reply)`` may turn a reply that contains no JSON at all into a result, or return None to retry."""
         sys_prompt = (f"{system}\n\n{DATA_GUARD}\n\nRespond with a single JSON object matching this JSON schema:\n"
                       f"{json.dumps(schema.model_json_schema())}")
         prompt = user
         last_err: Exception | None = None
         for _ in range(self.max_retries + 1):
             raw = self._call(sys_prompt, prompt)
+            if from_text is not None and "{" not in raw and (got := from_text(raw)) is not None:
+                return got
             try:
                 return schema.model_validate_json(extract_json(raw))
             except (ValidationError, LLMError, json.JSONDecodeError) as e:

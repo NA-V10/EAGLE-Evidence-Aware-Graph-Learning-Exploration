@@ -70,7 +70,8 @@ def load_hipporag_queries(path: str | Path, limit: int | None = None,
                 gold = {x[0] for x in sf}
             answerable = True
         out.append(BenchQuery(id=str(d.get("id", d.get("_id", i))), question=d["question"], gold=gold,
-                              answerable=answerable, qtype=str(d.get("type") or (str(d.get("id", ""))[:4] if "paragraphs" in d else "")), answer=d.get("answer")))
+                              answerable=answerable, qtype=str(d.get("type") or (str(d.get("id", ""))[:4] if "paragraphs" in d else "")), answer=d.get("answer"),
+                              meta={"answer_aliases": d.get("answer_aliases") or []}))
         if limit and len(out) >= limit:
             break
     return out
