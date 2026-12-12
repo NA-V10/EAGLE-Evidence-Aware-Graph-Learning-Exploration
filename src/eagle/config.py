@@ -45,7 +45,7 @@ class AERConfig(BaseModel):
     # final chunk score = sum_k w_k * component_k (hybrid, ppr and expansion normalized to [0,1]; boost = targeted/pinned)
     score_weights: dict[str, float] = Field(
         default_factory=lambda: {"hybrid": 0.6, "ppr": 0.2, "expansion": 0.3, "one_hop": 0.2, "hop": 0.9,
-                                 "boost": 1.0})
+                                 "step": 1.5, "boost": 1.0})
     min_relative_score: float = 0.35  # non-pinned chunks must score >= this fraction of the best chunk
     pinned_min_relative_score: float = 0.15  # pinned (path/claim/Steiner) evidence still needs this much relevance
     max_pinned_chunks: int = 4  # pins are capped so structural evidence cannot crowd out relevance
@@ -56,6 +56,10 @@ class AERConfig(BaseModel):
     hop_start_passages: int = 1  # passages describing the named entity to read the relation from
     hop_fanout: int = 2  # candidate role holders followed per passage
     hop_max_gap: int = 80  # characters between the role wording and a candidate name
+    # LLM question splitting (E8, only when a splitter is configured)
+    split_max_steps: int = 4
+    split_read_passages: int = 6  # passages the model reads at a time
+    split_read_batches: int = 2  # if a step stays unanswered, read the next batch(es) too
     max_rounds: int = 1  # 1 = assess completeness once; more rounds add targeted searches (no gain on 2Wiki dev)
     max_query_seconds: float = 20.0
     coverage_threshold: float = 0.8
@@ -100,6 +104,10 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr | None = None
     llm_max_calls_per_query: int = 8
     llm_reasoning_effort: str | None = "low"  # reasoning models only; ignored/dropped where unsupported
+    # published prices of the LLM, used for the spending cap (USD per million tokens)
+    llm_input_usd_per_m: float | None = None
+    llm_output_usd_per_m: float | None = None
+    inr_per_usd: float = 88.0
     # LLM extraction at ingestion costs one call per text chunk: off unless enabled explicitly
     llm_extraction: bool = False
     llm_max_extraction_chunks: int | None = None  # cost cap (first N chunks in ingestion order)

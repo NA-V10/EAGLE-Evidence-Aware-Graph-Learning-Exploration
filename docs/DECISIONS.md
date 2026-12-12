@@ -2,6 +2,16 @@
 
 Format: context → decision → consequences. Newest first.
 
+## ADR-021 · LLM question splitting is available but opt-in, with a hard spending cap (E8) (2026-12-12)
+**Context:** Run 8 showed that rule-based hop following (E7) does not generalise beyond 2Wiki-style questions. MuSiQue questions are nested and paraphrased, so a fixed vocabulary cannot cover them.
+**Decision:**
+- `retrieval/split.py`: the LLM splits the question into at most 4 steps, and answers read from retrieved passages fill later steps. Answers only steer search: capped, one line, never stored as facts. Passages are filtered by ACL before the model sees them and are passed as untrusted data. When steps are found they replace the rule-based hop; on model failure plain AER runs.
+- `llm/budget.py`: a rupee cap kept on disk. Each uncached call reserves its worst case first and is refused if that could pass the cap.
+- Off by default; available through `factory.build_splitter` and the evaluation runner (`--split-budget-inr`), not yet through the API.
+- Any LLM-based retrieval claim must also be compared with a control that gives the same model the hybrid results (`E0p_hybrid_llm_pick`).
+**Evidence:** run 9, MuSiQue 100–199: R@5 0.710 vs vector 0.556 and control 0.663 (the last difference is not significant); R@2000fill 0.806 vs 0.691 for the control.
+**Consequences:** About 7 s and a few paise per question. The control orders the first two results better. If an HTTP call times out and its retry succeeds, only the retry is charged to the ledger, so the cap can be missed by the cost of timed-out attempts.
+
 ## ADR-020 · Hop following is the default AER pipeline (E7) (2026-12-12)
 **Context:** With real embeddings no graph stage beat hybrid retrieval. The missing evidence was almost entirely the second hop ("where was the *director of X* born?"), which generic graph spread does not target.
 **Decision:**

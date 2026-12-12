@@ -38,3 +38,40 @@ def test_custom_runner_end_to_end(tmp_path):
     from eagle.evaluation.runner import main
     main(["--custom", "evaluation/datasets/orion_custom.json", "--corpus-dir", str(CORPUS), "--out", str(tmp_path)])
     assert (tmp_path / "summary.md").exists() and (tmp_path / "results.json").exists()
+
+
+def test_musique_gold_is_the_exact_passage_not_the_title(tmp_path):
+    import json
+
+    from eagle.evaluation.datasets import load_hipporag_corpus, load_hipporag_queries
+
+    (tmp_path / "c.json").write_text(json.dumps([{"title": "Veldt", "text": "A town."}, {"title": "Veldt", "text": "A river."}]))
+    (tmp_path / "q.json").write_text(json.dumps([{"id": "2hop__1", "question": "q", "paragraphs": [
+        {"title": "Veldt", "paragraph_text": "A river.", "is_supporting": True}]}]))
+    corpus = load_hipporag_corpus(tmp_path / "c.json")
+    (q,) = load_hipporag_queries(tmp_path / "q.json", corpus=corpus)
+    assert q.gold == {"Veldt#1"} and q.qtype == "2hop"
+
+
+def test_question_splitting_and_its_control_run_in_the_ladder():
+    import json
+
+    from eagle.evaluation.datasets import BenchQuery, Passage
+    from eagle.evaluation.runner import PICK, SPLIT, Experiment, build_passage_kb
+    from eagle.llm.base import ScriptedLLM, StructuredLLM
+    from eagle.retrieval.split import QuestionSplitter
+
+    def model(system, user):
+        if "Passages:" not in user:
+            return json.dumps({"steps": ["Who made Beta?"]})
+        return json.dumps({"answer": "x", "passages": [2]})
+
+    ps = [Passage(key=k, text=f"{k}\n{k} was made by someone in a town.") for k in ("Alpha", "Beta", "Gamma")]
+    kb, u = build_passage_kb(ps)
+    q = BenchQuery(id="1", question="Who made Beta?", answer="", gold={"Beta"})
+    exp = Experiment(kb, u, QuestionSplitter(StructuredLLM(ScriptedLLM(fn=model))))
+    res = exp.run([q], only=["E0h_hybrid", PICK, SPLIT])
+    second = res["per_query"]["E0h_hybrid"][0]["retrieved"][1]
+    assert res["per_query"][PICK][0]["retrieved"][0] == second  # the picked passage moves to the top
+    assert res["per_query"][PICK][0]["tokens"] < res["per_query"]["E0h_hybrid"][0]["tokens"]
+    assert len(exp.split_log) == 1

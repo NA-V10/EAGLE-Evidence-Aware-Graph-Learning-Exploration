@@ -1,0 +1,177 @@
+"""Question splitting (E8) and the rupee cap. No network: models are scripted."""
+
+from __future__ import annotations
+
+import json
+import threading
+
+import pytest
+
+from eagle.knowledge_base import KnowledgeBase
+from eagle.llm.base import LLMError, ScriptedLLM, StructuredLLM
+from eagle.llm.budget import CostCapReached, MeteredProvider, Prices, SpendLedger
+from eagle.llm.providers import CachedProvider, ProviderRequestError
+from eagle.retrieval.aer import AdaptiveEvidenceRetriever
+from eagle.retrieval.indexes import Principal
+from eagle.retrieval.split import QuestionSplitter
+
+PRICES = Prices(0.10, 0.50, 88.0)
+
+
+class FakeProvider:
+    name = "fake"
+
+    def __init__(self, tokens=(1000, 200), error=None, report=True):
+        self.last_usage = threading.local()
+        self.tokens, self.error, self.report, self.calls = tokens, error, report, 0
+
+    def complete(self, system, user, *, max_tokens=2000):
+        self.calls += 1
+        if self.report:
+            self.last_usage.value = self.tokens
+        if self.error:
+            raise self.error
+        return "{}"
+
+
+# ------------------------------------------------------------------ cap
+def test_prices():
+    assert PRICES.inr(1_000_000, 0) == pytest.approx(8.8)
+    assert PRICES.inr(0, 1_000_000) == pytest.approx(44.0)
+
+
+def test_cap_refuses_the_call_that_could_pass_it_and_survives_restart(tmp_path):
+    inner = FakeProvider()
+    m = MeteredProvider(inner, SpendLedger(tmp_path / "s.sqlite", "t", 0.2), PRICES)
+    with pytest.raises(CostCapReached):
+        for _ in range(1000):
+            m.complete("s", "u", max_tokens=1500)
+    done = inner.calls
+    assert 0 < done < 1000
+    assert m.ledger.spent() <= 0.2
+    m2 = MeteredProvider(inner, SpendLedger(tmp_path / "s.sqlite", "t", 0.2), PRICES)  # a new process
+    with pytest.raises(CostCapReached):
+        m2.complete("s", "u", max_tokens=1500)
+    assert inner.calls == done  # refused before the network
+
+
+def test_cap_holds_with_concurrent_callers(tmp_path):
+    inner = FakeProvider(tokens=(50, 1500))
+    ledger = SpendLedger(tmp_path / "s.sqlite", "t", 0.5)
+    m = MeteredProvider(inner, ledger, PRICES)
+
+    def work():
+        for _ in range(20):
+            try:
+                m.complete("s", "u", max_tokens=1500)
+            except CostCapReached:
+                return
+    ts = [threading.Thread(target=work) for _ in range(8)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert 0 < ledger.spent() <= 0.5
+
+
+def test_failed_calls_are_charged_correctly(tmp_path):
+    def spent(provider):
+        ledger = SpendLedger(tmp_path / f"{id(provider)}.sqlite", "t", 5)
+        with pytest.raises(LLMError):
+            MeteredProvider(provider, ledger, PRICES).complete("s", "u", max_tokens=1000)
+        return ledger.spent()
+    assert spent(FakeProvider(error=LLMError("empty completion"))) == pytest.approx(PRICES.inr(1000, 200))  # billed
+    assert spent(FakeProvider(error=LLMError("timeout"), report=False)) >= PRICES.inr(0, 1000)  # unknown: worst case
+    assert spent(FakeProvider(error=ProviderRequestError(400, "bad"), report=False)) == 0  # rejected: free
+
+
+def test_cached_replies_are_free(tmp_path):
+    inner = FakeProvider()
+    ledger = SpendLedger(tmp_path / "s.sqlite", "t", 5)
+    c = CachedProvider(MeteredProvider(inner, ledger, PRICES), tmp_path / "llm.sqlite")
+    c.complete("s", "u")
+    once = ledger.spent()
+    c.complete("s", "u")
+    assert inner.calls == 1 and ledger.spent() == once > 0
+
+
+# ------------------------------------------------------------------ splitting
+def test_fill():
+    f = QuestionSplitter.fill
+    assert f("Where was #1 born?", ["Ada $1 \\1"]) == "Where was Ada $1 \\1 born?"
+    assert f("Where was #1 born?", [""]) is None  # unanswered
+    assert f("Where was #2 born?", ["Ada"]) is None  # not an earlier step
+
+
+def test_read_ignores_bad_passage_numbers_and_flattens_the_answer():
+    llm = ScriptedLLM([json.dumps({"answer": "x\n" * 500, "passages": [9, 2, 2, -1]})])
+    answer, used = QuestionSplitter(StructuredLLM(llm)).read("q", ["a", "b"])
+    assert used == [1] and "\n" not in answer and len(answer) <= 120
+
+
+DOCS = {
+    "opus.txt": "Silent Harbor\nSilent Harbor is a chamber opera written by Tilda Vance.",
+    "vance.txt": "Tilda Vance\nTilda Vance grew up in Kestrel Bay before moving abroad.",
+    "noise1.txt": "Harbor towns\nMany people who wrote operas grew up in quiet harbor towns.",
+    "noise2.txt": "Grew\nWhere composers grew up is often debated.",
+}
+
+
+def _model(system, user):
+    if "Passages:" not in user:
+        return json.dumps({"steps": ["Who wrote Silent Harbor?", "Where did #1 grow up?"]})
+    step = user.split("\n", 1)[0]
+    want, answer = ("written by Tilda", "Tilda Vance") if "wrote" in step else ("grew up in Kestrel", "Kestrel Bay")
+    for block in user.split("\n\n["):
+        if want in block:
+            return json.dumps({"answer": answer, "passages": [int(block.lstrip("[").split("]")[0].split("[")[-1])]})
+    return json.dumps({"answer": "", "passages": []})
+
+
+def _kb(acl=None):
+    kb = KnowledgeBase()
+    for name, text in DOCS.items():
+        kb.ingest_bytes(text.encode(), name, finalize=False, **({"acl": acl[name]} if acl and name in acl else {}))
+    kb.finalize()
+    return kb
+
+
+def _retrieve(fn, kb=None, principal=None):
+    aer = AdaptiveEvidenceRetriever(kb or _kb(), splitter=QuestionSplitter(StructuredLLM(ScriptedLLM(fn=fn))))
+    r = aer.retrieve("Where did the writer of Silent Harbor grow up?", principal)
+    return r, next(t for t in r.trace if t["stage"] == "question_splitting")
+
+
+def test_steps_are_chained_and_supporting_passages_rank_first():
+    r, info = _retrieve(_model)
+    assert [s["question"] for s in info["steps"]] == ["Who wrote Silent Harbor?", "Where did Tilda Vance grow up?"]
+    assert {c.uri for c in r.chunks[:2]} == {"opus.txt", "vance.txt"}
+    assert any("supports step 2" in x for c in r.chunks for x in c.reasons)
+
+
+def test_model_never_sees_passages_the_user_cannot_read():
+    seen = []
+
+    def spy(system, user):
+        seen.append(user)
+        return _model(system, user)
+    r, info = _retrieve(spy, _kb({"vance.txt": ["admins"]}), Principal())
+    assert not any("Kestrel" in u for u in seen)
+    assert all(c.uri != "vance.txt" for c in r.chunks)
+    assert info["steps"][1]["answer"] == ""
+
+
+def test_unanswered_step_stops_the_chain():
+    def blank(system, user):
+        return _model(system, user) if "Passages:" not in user else '{"answer": "", "passages": []}'
+    r, info = _retrieve(blank)
+    assert len(info["steps"]) == 1 and "unanswered" in info["stopped"] and r.chunks
+
+
+@pytest.mark.parametrize("error", [LLMError("down"), CostCapReached("cap")])
+def test_model_failure_gives_the_normal_result(error):
+    def fail(system, user):
+        raise error
+    kb = _kb()
+    r, info = _retrieve(fail, kb)
+    plain = AdaptiveEvidenceRetriever(kb).retrieve("Where did the writer of Silent Harbor grow up?")
+    assert info["fallback"]
+    assert [c.chunk_id for c in r.chunks] == [c.chunk_id for c in plain.chunks]

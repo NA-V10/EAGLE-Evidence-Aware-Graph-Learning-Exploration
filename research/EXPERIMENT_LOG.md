@@ -253,3 +253,59 @@ the budget, so it uses 65 tokens fewer on average.)
 **Limits:** one dataset. 2Wiki questions are template-like, the role vocabulary was written after reading dev
 questions, and its passages open with their title, which the method uses. Expect smaller gains elsewhere. Retrieval
 only; answer quality is not measured. The test split (200–999) has not been run. Needs HotpotQA/MuSiQue.
+
+## Run 8 — frozen E7 on two new datasets, first 200 questions each, real embeddings (2026-12-12)
+
+No design change and no question text read beforehand. MuSiQue gold is the exact passage (many passages share a
+title). Reports: `evaluation/reports/{musique,hotpotqa}_first200_run8`. Latencies are unusable: another benchmark was
+running on the machine.
+
+| dataset | system | R@2 | R@5 | R@2000fill | ctx_recall | MRR |
+|---|---|---|---|---|---|---|
+| MuSiQue | vector | 0.371 | **0.555** | 0.683 | 0.666 | 0.768 |
+| | hybrid | 0.388 | 0.520 | 0.645 | 0.631 | 0.804 |
+| | E2 PPR | 0.395 | 0.531 | 0.678 | 0.604 | 0.815 |
+| | E7 hops | 0.333 | 0.533 | 0.683 | 0.661 | 0.686 |
+| HotpotQA | vector | **0.650** | 0.805 | 0.895 | 0.883 | **0.906** |
+| | hybrid | 0.620 | 0.808 | **0.943** | 0.928 | 0.895 |
+| | E2 PPR | 0.518 | 0.778 | 0.938 | 0.910 | 0.805 |
+| | E7 hops | 0.555 | **0.815** | 0.940 | **0.930** | 0.818 |
+
+**Finding: E7's large 2Wiki gain does not generalise.** R@5 vs hybrid is +0.013 [−0.013, +0.040] on MuSiQue and +0.008
+[−0.028, +0.040] on HotpotQA. Top ranks are significantly *worse* than hybrid on both (MRR −0.118 and −0.077; R@2 −0.055
+and −0.065). The fixed role vocabulary fits 2Wiki's templates, not paraphrased or nested questions.
+
+## Run 9 — LLM question splitting (E8), MuSiQue (2026-12-12)
+
+`gpt-6-luna` splits the question into at most 4 steps. Each step is searched (hybrid), the model reads a short answer from
+6 passages (6 more if unanswered), and the answer fills the next step. **Control `E0p`:** the same model picks up to 5 of
+the top 20 hybrid passages in one call, without splitting.
+
+**Selection protocol:** designed on questions 0–99, where 1, 2 and 3 reads per step gave R@5 0.708 / 0.717 / 0.722; 2 was
+chosen. Prompts and weights were not tuned. Then run once on 100–199 (table). Aggregate E7 and baseline scores over 0–199
+had been seen in run 8. The control's prompt was not tuned either, and it was not run on 0–99.
+
+| system (100–199) | R@2 | R@5 | AR@5 | MRR | R@2000fill | ctx_recall | irrelevant | tokens | p50 / p95 s |
+|---|---|---|---|---|---|---|---|---|---|
+| vector | 0.350 | 0.556 | 0.22 | 0.751 | 0.678 | 0.663 | 0.875 | 1582 | 0.01 / 0.01 |
+| hybrid | 0.403 | 0.530 | 0.17 | 0.820 | 0.654 | 0.638 | 0.874 | 1550 | 0.01 / 0.03 |
+| E7 hops | 0.393 | 0.562 | 0.22 | 0.726 | 0.684 | 0.663 | 0.864 | 1471 | 0.40 / 1.06 |
+| E0p control, LLM picks | **0.604** | 0.663 | 0.34 | **0.931** | 0.691 | 0.627 | **0.285** | 379 | 2.1 / 4.2 |
+| **E8 splitting** | 0.454 | **0.710** | **0.42** | 0.792 | **0.806** | **0.734** | 0.567 | 680 | 6.9 / 12.5 |
+
+Paired bootstrap:
+- E8 vs vector: R@5 +0.154 [+0.096, +0.212], R@2000fill +0.128 [+0.079, +0.176], MRR +0.041 (n.s.).
+- E8 vs control: R@5 +0.047 [−0.009, +0.103] (**not significant**), R@2000fill +0.115 [+0.064, +0.168], ctx_recall +0.108
+  [+0.045, +0.173], but R@2 −0.150 [−0.218, −0.083] and MRR −0.139 [−0.201, −0.076].
+
+**Findings**
+1. Splitting beats every system without an LLM on recall, and the design result held on the check questions.
+2. Much of the R@5 gain comes from an LLM reading passages at all: the one-call control gets about two thirds of it. What
+   splitting adds is finding passages that the original question does not retrieve (R@2000fill, context recall).
+3. The control ranks the very top better. Combining the two (split to find, then one pick to order) is untested.
+4. 24 of 100 chains stopped at an unanswered step. No call failed.
+
+**Cost (token counts at assumed prices $0.10 / $0.50 per 1M, ₹88/$; not a bill):** ₹0.033 for the control, ₹0.041 for E8, per
+question. Total spend on question splitting so far ₹12.11 of the ₹25 cap (query embeddings are outside the ledger).
+
+**Limits:** one dataset, 100 check questions, one model. Retrieval only; answers are not scored.

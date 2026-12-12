@@ -95,6 +95,7 @@ class OpenAICompatibleProvider:
         self._send_temperature = True
         self.usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
         self._usage_lock = threading.Lock()
+        self.last_usage = threading.local()  # .value = (prompt, completion) tokens of this thread's last call
 
     def complete(self, system: str, user: str, *, max_tokens: int = 2000) -> str:
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
@@ -130,6 +131,7 @@ class OpenAICompatibleProvider:
                 self.usage["calls"] += 1
                 self.usage["prompt_tokens"] += int(u.get("prompt_tokens", 0))
                 self.usage["completion_tokens"] += int(u.get("completion_tokens", 0))
+            self.last_usage.value = (int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0)))
             choice = data["choices"][0]
             content = choice["message"].get("content") or ""
             if not content.strip():
@@ -146,6 +148,7 @@ class AnthropicProvider:
         self.name = f"anthropic:{model}"
         self.model, self.api_key, self.base_url, self.timeout = model, api_key, base_url.rstrip("/"), timeout
         self.usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
+        self.last_usage = threading.local()
 
     def complete(self, system: str, user: str, *, max_tokens: int = 2000) -> str:
         data = post_json(f"{self.base_url}/v1/messages",
@@ -156,6 +159,7 @@ class AnthropicProvider:
         self.usage["calls"] += 1
         self.usage["prompt_tokens"] += int(u.get("input_tokens", 0))
         self.usage["completion_tokens"] += int(u.get("output_tokens", 0))
+        self.last_usage.value = (int(u.get("input_tokens", 0)), int(u.get("output_tokens", 0)))
         return "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
 
 

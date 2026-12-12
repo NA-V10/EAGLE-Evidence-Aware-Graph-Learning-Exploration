@@ -51,8 +51,9 @@ def build_embedder(settings: Settings, *, cache: bool = True):
     raise ValueError(f"unknown EAGLE_EMBEDDING_PROVIDER '{settings.embedding_provider}'")
 
 
-def build_llm_provider(settings: Settings, *, cache: bool = True):
-    """Returns a raw provider (``complete(system, user)``) or None when EAGLE_LLM_PROVIDER=none."""
+def build_llm_provider(settings: Settings, *, cache: bool = True, ledger=None):
+    """Returns a raw provider (``complete(system, user)``) or None when EAGLE_LLM_PROVIDER=none.
+    With a ``ledger`` (SpendLedger) every uncached call counts towards its rupee cap."""
     from eagle.llm.providers import AnthropicProvider, CachedProvider, OpenAICompatibleProvider
 
     provider = settings.llm_provider.lower()
@@ -69,7 +70,29 @@ def build_llm_provider(settings: Settings, *, cache: bool = True):
                               base_url=settings.llm_base_url or "https://api.anthropic.com")
     else:
         raise ValueError(f"unknown EAGLE_LLM_PROVIDER '{settings.llm_provider}'")
+    if ledger is not None:
+        from eagle.llm.budget import MeteredProvider, Prices
+
+        if settings.llm_input_usd_per_m is None or settings.llm_output_usd_per_m is None:
+            raise ValueError("a spending cap needs EAGLE_LLM_INPUT_USD_PER_M and EAGLE_LLM_OUTPUT_USD_PER_M")
+        p = MeteredProvider(p, ledger, Prices(settings.llm_input_usd_per_m, settings.llm_output_usd_per_m,
+                                              settings.inr_per_usd))
     return CachedProvider(p, _cache_dir(settings) / "llm.sqlite") if cache else p
+
+
+def build_splitter(settings: Settings, *, budget_inr: float, budget_name: str = "question-splitting"):
+    """LLM question splitting for AER. Always capped: total spend under ``budget_name`` never passes
+    ``budget_inr``, across runs (ledger in ``<data_dir>/spend.sqlite``)."""
+    from eagle.llm.budget import SpendLedger
+    from eagle.retrieval.split import QuestionSplitter
+
+    ledger = SpendLedger(Path(settings.data_dir) / "spend.sqlite", budget_name, budget_inr)
+    provider = build_llm_provider(settings, ledger=ledger)
+    if provider is None:
+        raise ValueError("question splitting needs EAGLE_LLM_PROVIDER")
+    splitter = QuestionSplitter(StructuredLLM(provider, max_retries=1, max_tokens=1500))
+    splitter.ledger = ledger
+    return splitter
 
 
 def build_text_extractors(settings: Settings, *, llm_extract: bool, max_llm_calls: int | None = None) -> list:

@@ -52,12 +52,17 @@ LADDER: dict[str, AERFlags] = {
 # E1–E6 keep the settings they were measured with in runs 1–6, so the ablation stays comparable
 LEGACY = {"score_weights": {"hybrid": 0.35, "ppr": 0.35, "expansion": 0.3, "one_hop": 0.2, "boost": 1.0},
           "max_rounds": 3}
+SPLIT = "E8_question_splitting"
+PICK = "E0p_hybrid_llm_pick"  # control: same model reads the top 20 hybrid passages, no question splitting
+PICK_DEPTH = 20
 SAME_BUDGET = "E0b_hybrid_E7_budget"  # control: hybrid cut, per query, to the tokens E7 used
 
 
 class Experiment:
-    def __init__(self, kb: KnowledgeBase, uri_to_key: dict[str, str]) -> None:
+    def __init__(self, kb: KnowledgeBase, uri_to_key: dict[str, str], splitter=None) -> None:
         self.kb = kb
+        self.splitter = splitter  # adds E8_question_splitting (LLM calls per query)
+        self.split_log: list[dict] = []
         self.uri_to_key = uri_to_key
 
     def _key(self, chunk_id: str) -> str:
@@ -82,11 +87,13 @@ class Experiment:
             ranked = self._as_ranked([c for c, _ in self.kb.chunk_vec.search(q, depth, p)])
             return ranked[:n], ranked, False
 
-        def hybrid(q: str):
+        def fused_ids(q: str):
             k = max(self.kb.config.candidates_per_retriever, depth)
-            fused = reciprocal_rank_fusion({"dense": self.kb.chunk_vec.search(q, k, p),
-                                            "lexical": self.kb.chunk_bm25.search(q, k, p)}, self.kb.config.rrf_k)
-            ranked = self._as_ranked([c for c, _, _ in fused[:depth]])
+            return reciprocal_rank_fusion({"dense": self.kb.chunk_vec.search(q, k, p),
+                                           "lexical": self.kb.chunk_bm25.search(q, k, p)}, self.kb.config.rrf_k)[:depth]
+
+        def hybrid(q: str):
+            ranked = self._as_ranked([c for c, _, _ in fused_ids(q)])
             return ranked[:n], ranked, False
 
         out: dict[str, Callable] = {"E0_vector": vector, "E0h_hybrid": hybrid}
@@ -99,6 +106,33 @@ class Experiment:
                 return (self._as_ranked([c.chunk_id for c in r.chunks]), self._as_ranked(r.ranked_candidates),
                         r.status == "insufficient_evidence")
             out[name] = run
+
+        if self.splitter is not None:
+            e8 = AdaptiveEvidenceRetriever(self.kb, splitter=self.splitter)
+
+            def split(q: str):
+                r = e8.retrieve(q)
+                self.split_log.append({"question": q, **next(t for t in r.trace if t["stage"] == "question_splitting")})
+                if str(self.split_log[-1].get("fallback", "")).startswith("budget"):
+                    # a run that silently switched to plain AER halfway would report a meaningless average
+                    raise SystemExit(f"[eagle] {self.split_log[-1]['fallback']}; stopped before the results were mixed")
+                return (self._as_ranked([c.chunk_id for c in r.chunks]), self._as_ranked(r.ranked_candidates),
+                        r.status == "insufficient_evidence")
+
+            def pick(q: str):
+                from eagle.llm.base import BudgetExceeded, LLMError
+
+                ids = [c for c, _, _ in fused_ids(q)]
+                try:
+                    chosen = [ids[i] for i in self.splitter.pick(q, [self.kb.chunks[c].text for c in ids[:PICK_DEPTH]])]
+                except BudgetExceeded as e:
+                    raise SystemExit(f"[eagle] {e}; stopped before the results were mixed") from None
+                except LLMError:
+                    chosen = []
+                ranked = self._as_ranked(chosen + [c for c in ids if c not in chosen])
+                return (ranked[:len(chosen)] or ranked[:n]), ranked, False
+            out[PICK] = pick
+            out[SPLIT] = split
 
         def hybrid_same_budget(q: str):
             budget = sum(t for _, t in out["E7_hops"](q)[0])
@@ -114,8 +148,8 @@ class Experiment:
         return out
 
     def run(self, queries: list[BenchQuery], budgets=(1000, 2000), only: list[str] | None = None,
-            baselines: tuple[str, ...] = ("E0h_hybrid", "E2_ppr", SAME_BUDGET),
-            test_metrics: tuple[str, ...] = ("R@5", "R@2000fill", "ctx_recall", "irrelevant_ratio", "tokens")) -> dict:
+            baselines: tuple[str, ...] = ("E0_vector", PICK, "E0h_hybrid", "E2_ppr", SAME_BUDGET),
+            test_metrics: tuple[str, ...] = ("R@2", "R@5", "MRR", "R@2000fill", "ctx_recall", "irrelevant_ratio", "tokens")) -> dict:
         per_query: dict[str, list[dict]] = {}
         summary: dict[str, dict] = {}
         for name, fn in self.systems().items():
@@ -183,7 +217,7 @@ def build_passage_kb(passages, kb: KnowledgeBase | None = None) -> tuple[Knowled
     uri_to_key: dict[str, str] = {}
     for i, p in enumerate(passages):
         uri = f"passage/{i:06d}.txt"
-        uri_to_key[uri] = p.key.split("#")[0]
+        uri_to_key[uri] = p.key
         kb.ingest_bytes(p.text.encode("utf-8"), uri, finalize=False)
     kb.finalize()
     return kb, uri_to_key
@@ -245,6 +279,9 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--systems", nargs="*")
     ap.add_argument("--out", required=True)
     add_model_args(ap)
+    ap.add_argument("--split-budget-inr", type=float, default=None,
+                    help="with --models env: also run E8 (LLM question splitting). Hard cap in rupees on its total "
+                         "LLM spend across all runs")
     args = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -265,17 +302,34 @@ def main(argv: list[str] | None = None) -> None:
     else:
         passages = load_hipporag_corpus(args.corpus)
         kb, uri_to_key = build_passage_kb(passages, kb)
-        queries = load_hipporag_queries(args.queries)
+        queries = load_hipporag_queries(args.queries, corpus=passages)
         queries = queries[args.offset: args.offset + args.limit if args.limit else None]
         dataset = args.queries
     index_s = time.perf_counter() - t0
-    res = Experiment(kb, uri_to_key).run(queries, only=args.systems)
+    splitter = None
+    if args.split_budget_inr is not None:
+        if args.models != "env":
+            raise SystemExit("--split-budget-inr needs --models env")
+        from eagle.config import Settings
+        from eagle.factory import build_splitter
+
+        splitter = build_splitter(Settings(), budget_inr=args.split_budget_inr)
+        spent0 = splitter.ledger.spent()
+    exp = Experiment(kb, uri_to_key, splitter)
+    res = exp.run(queries, only=args.systems)
     meta = {"dataset": dataset, "n_queries": len(queries), "offset": args.offset, "eagle_version": __version__,
             "embedder": kb.embedder.name, "text_extractors": [e.name for e in kb.text_extractors],
             "models": describe(kb),
             "config": kb.config.model_dump(), "kb_stats": kb.stats(), "index_seconds": round(index_s, 1),
             "python": sys.version.split()[0], "platform": platform.platform(),
             "timestamp": datetime.now(UTC).isoformat()}
+    if splitter is not None:
+        res["split_log"] = exp.split_log
+        meta["question_splitting"] = {
+            "cap_inr": splitter.ledger.limit, "spent_this_run_inr": round(splitter.ledger.spent() - spent0, 3),
+            "spent_total_inr": round(splitter.ledger.spent(), 3), "llm_calls": splitter.llm.calls,
+            "cached": splitter.llm.provider.hits,
+            "fallbacks": sum("fallback" in x for x in exp.split_log)}
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(json.dumps({"meta": meta, **res}, indent=1, default=str), encoding="utf-8")

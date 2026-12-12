@@ -78,9 +78,10 @@ def main(argv: list[str] | None = None) -> None:
     a = ap.parse_args(argv)
     if a.offset + a.limit > a.dev_end:
         sys.exit(f"refusing: queries [{a.offset}, {a.offset + a.limit}) exceed dev split end {a.dev_end}")
-    queries = [q for q in load_hipporag_queries(a.queries)[a.offset: a.offset + a.limit] if q.gold]
+    passages = load_hipporag_corpus(a.corpus)
+    queries = [q for q in load_hipporag_queries(a.queries, corpus=passages)[a.offset: a.offset + a.limit] if q.gold]
     t0 = time.perf_counter()
-    kb, uri_to_key = build_passage_kb(load_hipporag_corpus(a.corpus), kb_from_args(a))
+    kb, uri_to_key = build_passage_kb(passages, kb_from_args(a))
     print(f"indexed in {time.perf_counter() - t0:.0f}s; {kb.stats()}", flush=True)
     results = {}
     for name, overrides in GRID.items():

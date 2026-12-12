@@ -141,8 +141,9 @@ class RetrievalResult(BaseModel):
 # ------------------------------------------------------------------------- engine
 class AdaptiveEvidenceRetriever:
     def __init__(self, kb, config: AERConfig | None = None, flags: AERFlags | None = None,
-                 passage_seed_weight: float = 0.05, hub_beta: float = 0.5) -> None:
+                 passage_seed_weight: float = 0.05, hub_beta: float = 0.5, splitter=None) -> None:
         self.kb = kb
+        self.splitter = splitter  # optional QuestionSplitter (LLM, costs money); None = rules only
         self.cfg = config or kb.config
         self.flags = flags or AERFlags()
         self.passage_seed_weight = passage_seed_weight
@@ -185,11 +186,17 @@ class AdaptiveEvidenceRetriever:
         max_f = fused[0][1] if fused else 1.0
         # score components (combined in _combine; graph components are recomputed, never accumulated, per round)
         comp: dict[str, dict[str, float]] = {"hybrid": {}, "ppr": {}, "expansion": {}, "one_hop": {}, "hop": {},
-                                             "boost": {}}
+                                             "step": {}, "boost": {}}
         for cid, s, prov in fused:
             comp["hybrid"][cid] = s / max_f
             add_reason(cid, "hybrid match (" + ", ".join(f"{r}#{rk}" for r, rk in sorted(prov.items())) + ")")
         trace.append({"stage": "candidates", "dense": len(dense), "lexical": len(lexical), "fused": len(fused)})
+
+        guided = False
+        if self.splitter is not None:
+            comp["step"], info = self._guided_steps(query, add_reason)
+            guided = bool(comp["step"])
+            trace.append({"stage": "question_splitting", **info})
 
         unresolved: list[str] = []
         if self.flags.use_graph:
@@ -249,7 +256,7 @@ class AdaptiveEvidenceRetriever:
                                     add_reason(nb, "mentions a query entity (1-hop)")
             chunk_scores = self._combine(comp)
 
-            if self.flags.use_hops and recompute:
+            if self.flags.use_hops and recompute and not guided:  # the model's steps replace the rule-based hop
                 comp["hop"] = self._follow_hops(plan, chunk_scores, add_reason)
                 chunk_scores = self._combine(comp)
 
@@ -631,6 +638,54 @@ class AdaptiveEvidenceRetriever:
                             if ev and self._chunk_visible(ev.chunk_id):
                                 out.append(ev.chunk_id)
         return list(dict.fromkeys(out))
+
+    # ===================================================================== question splitting (LLM)
+    def _guided_steps(self, query: str, add_reason) -> tuple[dict[str, float], dict]:
+        """Answer the question step by step: search for a step, let the model read a short answer from the
+        passages found, put that answer into the next step. Returns passage scores and a trace entry.
+
+        Answers only steer the search. They are never stored or asserted, and the model sees nothing the
+        principal cannot read. Any model failure leaves the normal pipeline to work alone."""
+        from eagle.llm.base import BudgetExceeded, LLMError
+
+        out: dict[str, float] = {}
+        info: dict = {"steps": []}
+        answers: list[str] = []
+        n = self.cfg.split_read_passages
+        try:
+            steps = self.splitter.split(query, self.cfg.split_max_steps)
+            for i, step in enumerate(steps, 1):
+                q = self.splitter.fill(step, answers)
+                if q is None:  # needs an answer that was not found
+                    info["stopped"] = f"step {i} depends on an unanswered step"
+                    break
+                cids = self._search_step(q, n * self.cfg.split_read_batches)
+                answer, used = "", []
+                for b in range(0, len(cids), n):
+                    answer, used = self.splitter.read(q, [self.kb.chunks[c].text for c in cids[b:b + n]])
+                    if answer:
+                        used = [b + u for u in used]
+                        break
+                answers.append(answer)
+                info["steps"].append({"question": q, "answer": answer, "passages": [cids[u] for u in used]})
+                for rank, c in enumerate(cids):
+                    out[c] = max(out.get(c, 0.0), 0.3 / (rank + 1))
+                    add_reason(c, f"found for step {i}: {q}")
+                for c in (cids[u] for u in used):
+                    out[c] = 1.0
+                    add_reason(c, f"supports step {i}: {q}")
+        except BudgetExceeded as e:
+            info["fallback"] = f"budget: {e}"
+        except LLMError as e:
+            info["fallback"] = f"model error: {str(e)[:200]}"
+        return out, info
+
+    def _search_step(self, q: str, n: int) -> list[str]:
+        k, p = self.cfg.candidates_per_retriever, self._principal
+        fused = reciprocal_rank_fusion({"dense": self.kb.chunk_vec.search(q, k, p),
+                                        "lexical": self.kb.chunk_bm25.search(q, k, p)},
+                                       self.cfg.rrf_k, self.cfg.retriever_weights)
+        return [c for c, _, _ in fused if self._is_chunk(c)][:n]
 
     # ===================================================================== hop following
     def _aboutness(self, cid: str, name: str) -> float:
