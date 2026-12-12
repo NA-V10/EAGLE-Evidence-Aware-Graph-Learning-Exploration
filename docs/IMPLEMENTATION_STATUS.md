@@ -3,7 +3,7 @@
 Last updated: 2026-12-12. Legend: ✅ implemented and covered by tests · 🟡 implemented, partial or untested ·
 ⬜ not started. "MVP" = works and is tested, but simpler than the research-grade target.
 
-Test suite: `pytest` → 100 passed, 1 skipped (Neo4j integration test needs `EAGLE_NEO4J_TEST_URI`). Windows 11, Python 3.14.6. No external services or network are required: tests force offline providers and never read `.env`.
+Test suite: `pytest` → 104 passed, 1 skipped (Neo4j integration test needs `EAGLE_NEO4J_TEST_URI`). Windows 11, Python 3.14.6. No external services or network are required: tests force offline providers and never read `.env`.
 
 ## Milestones
 
@@ -53,7 +53,7 @@ Test suite: `pytest` → 100 passed, 1 skipped (Neo4j integration test needs `EA
 
 ## Known issues
 
-1. On 2Wiki dev (offline), PPR (E2) beats hybrid on R@5, R@2000fill and context size, but E3–E5 do not improve on E2 (run 3). E5 p95 is 3.9 s.
+1. The default pipeline (E7, hop following) clearly beats hybrid on 2Wiki dev (R@5 0.885 vs 0.699, run 7), but on one dataset only. The earlier graph stages (E2–E6) do not beat hybrid with real embeddings.
 2. Entities that share a name are merged into one node (ids derive from the name). Likely cases are reported as `namesake` contradictions but not split (ADR-018).
 3. Entity nodes are workspace-wide. Restricted-only entities can influence ranking (not content) for unauthorized callers.
 4. `retrieve()` keeps per-call state on the retriever instance, so it is not thread-safe. The API creates one retriever per request.

@@ -41,13 +41,18 @@ from eagle.retrieval.aer import AdaptiveEvidenceRetriever, AERFlags
 from eagle.retrieval.indexes import Principal, reciprocal_rank_fusion
 
 LADDER: dict[str, AERFlags] = {
-    "E1_graph_1hop": AERFlags(True, False, False, False, False, False),
-    "E2_ppr": AERFlags(True, True, False, False, False, False),
-    "E3_query_aware_expansion": AERFlags(True, True, True, False, False, False),
-    "E4_multipath": AERFlags(True, True, True, True, False, False),
-    "E5_completeness": AERFlags(True, True, True, True, True, False),
-    "E6_contradictions": AERFlags(True, True, True, True, True, True),
+    "E1_graph_1hop": AERFlags(True, False, False, False, False, False, use_hops=False),
+    "E2_ppr": AERFlags(True, True, False, False, False, False, use_hops=False),
+    "E3_query_aware_expansion": AERFlags(True, True, True, False, False, False, use_hops=False),
+    "E4_multipath": AERFlags(True, True, True, True, False, False, use_hops=False),
+    "E5_completeness": AERFlags(True, True, True, True, True, False, use_hops=False),
+    "E6_contradictions": AERFlags(True, True, True, True, True, True, use_hops=False),
+    "E7_hops": AERFlags(),  # the default pipeline: hybrid + PPR + hop following, completeness assessed once
 }
+# E1–E6 keep the settings they were measured with in runs 1–6, so the ablation stays comparable
+LEGACY = {"score_weights": {"hybrid": 0.35, "ppr": 0.35, "expansion": 0.3, "one_hop": 0.2, "boost": 1.0},
+          "max_rounds": 3}
+SAME_BUDGET = "E0b_hybrid_E7_budget"  # control: hybrid cut, per query, to the tokens E7 used
 
 
 class Experiment:
@@ -86,18 +91,31 @@ class Experiment:
 
         out: dict[str, Callable] = {"E0_vector": vector, "E0h_hybrid": hybrid}
         for name, flags in LADDER.items():
-            aer = AdaptiveEvidenceRetriever(self.kb, flags=flags)
+            cfg = self.kb.config if flags.use_hops else self.kb.config.model_copy(update=LEGACY)
+            aer = AdaptiveEvidenceRetriever(self.kb, flags=flags, config=cfg)
 
             def run(q: str, aer=aer):
                 r = aer.retrieve(q)
                 return (self._as_ranked([c.chunk_id for c in r.chunks]), self._as_ranked(r.ranked_candidates),
                         r.status == "insufficient_evidence")
             out[name] = run
+
+        def hybrid_same_budget(q: str):
+            budget = sum(t for _, t in out["E7_hops"](q)[0])
+            _, ranked, _ = hybrid(q)
+            context, used = [], 0
+            for k, t in ranked:
+                if used + t > budget:
+                    break
+                context.append((k, t))
+                used += t
+            return context, ranked, False
+        out[SAME_BUDGET] = hybrid_same_budget
         return out
 
     def run(self, queries: list[BenchQuery], budgets=(1000, 2000), only: list[str] | None = None,
-            baselines: tuple[str, ...] = ("E0h_hybrid", "E2_ppr"),
-            test_metrics: tuple[str, ...] = ("R@5", "R@2000fill", "irrelevant_ratio", "tokens")) -> dict:
+            baselines: tuple[str, ...] = ("E0h_hybrid", "E2_ppr", SAME_BUDGET),
+            test_metrics: tuple[str, ...] = ("R@5", "R@2000fill", "ctx_recall", "irrelevant_ratio", "tokens")) -> dict:
         per_query: dict[str, list[dict]] = {}
         summary: dict[str, dict] = {}
         for name, fn in self.systems().items():

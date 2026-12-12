@@ -59,3 +59,52 @@ def test_relation_evidence_is_found_end_to_end():
     kb.finalize()
     r = AdaptiveEvidenceRetriever(kb).retrieve("Who is the director of film Red Harbour?")
     assert r.coverage.complete and "Mira Holt" in r.chunks[0].text
+
+
+def _films() -> KnowledgeBase:
+    kb = KnowledgeBase()
+    docs = ["Red Harbour\nRed Harbour is a 1982 drama film directed by Mira Holt and starring Otto Lind.",
+            "Mira Holt\nMira Holt (born 3 May 1950 in Veldt) is a filmmaker.",
+            "Otto Lind\nOtto Lind (born 1940 in Brack) was an actor.",
+            "Place of birth\nThe place of birth is the place where a person was born. Film and Song are art forms."]
+    docs += [f"Director {i}\nThe place of birth of film director number {i} was never recorded." for i in range(12)]
+    for i, d in enumerate(docs):
+        kb.ingest_bytes(d.encode(), f"{i}.txt", finalize=False)
+    kb.finalize()
+    return kb
+
+
+def test_hop_following_fetches_the_role_holders_passage():
+    kb = _films()
+    r = AdaptiveEvidenceRetriever(kb).retrieve("What is the place of birth of the director of film Red Harbour?")
+    top = [c.text.split("\n")[0] for c in r.chunks[:2]]
+    assert top == ["Red Harbour", "Mira Holt"]
+    assert any("next hop" in x for x in r.chunks[1].reasons)
+
+
+def test_follow_only_when_the_question_goes_on():
+    def follows(q):
+        return any(r.follow for r in plan(q).requirements)
+    assert follows("Where was the director of film Red Harbour born?")
+    assert follows("Who is Ann Veldt's mother-in-law?")
+    assert not follows("Who is the director of film Red Harbour?")
+    assert not follows("Where was Ann Veldt born?")
+
+
+def test_question_wording_is_not_an_entity_even_if_the_corpus_has_it():
+    p = RuleBasedPlanner(lexicon=lambda q: ["film", "place of birth", "director", "redis"]).plan(
+        "What is the place of birth of the director of film Red Harbour?")
+    assert p.entities == ["Red Harbour", "redis"]
+
+
+def test_hop_following_respects_acl():
+    from eagle.retrieval.indexes import Principal
+
+    kb = KnowledgeBase()
+    kb.ingest_bytes(b"Red Harbour\nRed Harbour is a film directed by Mira Holt.", "a.txt", finalize=False)
+    kb.ingest_bytes(b"Mira Holt\nMira Holt was born in Veldt.", "secret.txt", acl=["hr"], finalize=False)
+    kb.finalize()
+    q = "Where was the director of film Red Harbour born?"
+    assert not any("Veldt" in c.text for c in AdaptiveEvidenceRetriever(kb).retrieve(q, Principal()).chunks)
+    allowed = AdaptiveEvidenceRetriever(kb).retrieve(q, Principal(principals={"hr"}))
+    assert any("Veldt" in c.text for c in allowed.chunks)

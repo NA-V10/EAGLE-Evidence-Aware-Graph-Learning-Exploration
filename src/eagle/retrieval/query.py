@@ -45,6 +45,7 @@ class Requirement(BaseModel):
     terms: list[str] = Field(default_factory=list)
     weight: float = 1.0
     min_sources: int = 1
+    follow: bool = False  # the question also asks about the entity at the other end of this relation
 
 
 class QueryPlan(BaseModel):
@@ -121,7 +122,26 @@ _PROPERTIES: list[tuple[re.Pattern, list[str]]] = [
     (re.compile(r"\b(?:award|awards|prize)\b", re.I), ["award", "won", "prize"]),
     (re.compile(r"\b(?:stud(?:y|ied)|educated|graduated?)\b", re.I), ["studied", "educated", "graduated"]),
 ]
+_TWO_HOP_ROLES = {"grandfather", "grandmother", "father-in-law", "mother-in-law"}
+_WHO_IS = re.compile(r"^\s*who(?:\s+(?:is|was|are|were)|'s)\b", re.I)
 _ROLE_RE = re.compile(r"\b(" + "|".join(sorted(map(re.escape, _ROLES), key=len, reverse=True)) + r")s?\b(?!-)", re.I)
+
+
+_QUESTION_WORDS = {
+    "film", "films", "movie", "movies", "song", "songs", "album", "book", "novel", "person", "people", "place", "date",
+    "year", "time", "name", "first", "last", "same", "both", "earlier", "later", "does", "did", "is", "are", "was",
+    "were", "has", "have", "who", "what", "which", "where", "when", "why", "how", "the", "a", "an", "of", "and", "or",
+    "in", "from", "to", "by", "for", "with"}
+
+
+def is_question_wording(surface: str) -> bool:
+    """A corpus can contain entities named "Film" or "Place of birth"; in "the place of birth of the director of
+    film X" those words are the question, not entities. Capitalized mid-question uses are left alone."""
+    if surface != surface.lower():
+        toks = surface.split()
+        return all(t.lower() in _QUESTION_WORDS for t in toks) and any(t.islower() for t in toks)
+    return all(t in _QUESTION_WORDS or _ROLE_RE.fullmatch(t) or any(p.fullmatch(t) for p, _ in _PROPERTIES)
+               for t in surface.split())
 
 
 def _mask(query: str, entities: list[str]) -> str:
@@ -132,19 +152,19 @@ def _mask(query: str, entities: list[str]) -> str:
     return query
 
 
-def role_of(query: str, masked: str, entity: str) -> list[str]:
+def role_of(query: str, masked: str, entity: str) -> str | None:
     """The role adjacent to ``entity``: 'X's father' -> father; 'the father of the director of film X' -> director."""
     i = query.find(entity)
     roles = [(m.start(), m.group(1).lower()) for m in _ROLE_RE.finditer(masked)]
     if i < 0 or not roles:
-        return _ROLES[roles[-1][1]] if roles else []
+        return roles[-1][1] if roles else None
     end = i + len(entity)
     if re.match(r"(?:\s*\([^()]*\))?['’]s?\b", query[end:]):
         after = [r for pos, r in roles if pos >= end]
         if after:
-            return _ROLES[after[0]]
+            return after[0]
     before = [r for pos, r in roles if pos < i]
-    return _ROLES[(before or [roles[0][1]])[-1]]
+    return (before or [roles[0][1]])[-1]
 
 
 def _alternatives(query: str) -> list[str]:
@@ -185,7 +205,8 @@ def extract_query_entities(query: str, lexicon: Callable[[str], list[str]] | Non
         add(m.group(1), _LEADING_STOP if m.start() == 0 or single else {"The", "A", "An"})
     if lexicon is not None:
         for name in lexicon(query):
-            add(name)
+            if not is_question_wording(name):
+                add(name)
     # drop entities fully contained in a longer one
     norm = [(f, normalize_name(f)) for f in found]
     return [f for f, n in norm if not any(n != o and re.search(rf"\b{re.escape(n)}\b", o) for _, o in norm)]
@@ -217,7 +238,13 @@ class RuleBasedPlanner:
             intent = Intent.MULTI_HOP
 
         def terms_for(e: str) -> list[str]:
-            return words or role_of(q, text, e) or props
+            return words or _ROLES.get(role_of(q, text, e) or "", []) or props
+
+        def follow(e: str) -> bool:
+            """"Who is X's father?" ends at the father; "Where was X's father born?" goes on to his page."""
+            role = None if words else role_of(q, text, e)
+            n_roles = len(_ROLE_RE.findall(text))
+            return bool(role) and (role in _TWO_HOP_ROLES or n_roles > 1 or not _WHO_IS.match(text))
 
         rel_terms = list(dict.fromkeys([*words, *(t for e in ents for t in terms_for(e)), *props]))
         temporal = {"years": ",".join(_YEAR.findall(q))} if _YEAR.search(q) else {}
@@ -249,7 +276,7 @@ class RuleBasedPlanner:
                     req(ReqKind.ENTITY, f"evidence describing {e}", entities=[e])
                     if terms_for(e):
                         req(ReqKind.RELATION, f"evidenced '{terms_for(e)[0]}' relation of {e}", entities=[e],
-                            terms=terms_for(e), weight=1.5)
+                            terms=terms_for(e), weight=1.5, follow=follow(e))
         else:
             for e in ents:
                 if not any(r.kind == ReqKind.ATTRIBUTE and e in r.entities for r in reqs):
@@ -257,7 +284,7 @@ class RuleBasedPlanner:
             if len(ents) == 1 and terms_for(ents[0]) and not attr_m and intent != Intent.GLOBAL:
                 # open relation: "what does X depend on?" -> X must have an evidenced relation of that kind
                 req(ReqKind.RELATION, f"evidenced '{terms_for(ents[0])[0]}' relation of {ents[0]}", entities=[ents[0]],
-                    terms=terms_for(ents[0]), weight=1.5)
+                    terms=terms_for(ents[0]), weight=1.5, follow=follow(ents[0]))
             if len(ents) >= 2 and intent != Intent.GLOBAL:
                 for a, b in zip(ents, ents[1:]):
                     req(ReqKind.RELATION, f"evidenced connection between {a} and {b}", entities=[a, b],

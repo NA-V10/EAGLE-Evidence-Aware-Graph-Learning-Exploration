@@ -183,3 +183,73 @@ Report: `evaluation/reports/pilot_llm300/pilot.json`.
   duplicate forms (DIRECTED / DIRECTED_BY, SON_OF / DAUGHTER_OF) fragment relation matching; (2) some
   objects are phrases, not entities ("Tuscany and the familial possession of Lucca to Boso"); (3) 5 contradictions
   detected, not yet reviewed; (4) some entities are not verbatim ("United States"), kept as unverified.
+
+## Run 5 — real embeddings, old planner, offline extractors, dev 0–199 (2026-12-12)
+
+`text-embedding-3-small` (1536-d), planner rules@1, no LLM extraction. Code: working tree just before commit d9b7cd7.
+Report: `evaluation/reports/2wiki_dev200_run5_emb/`. Latency is NOT usable: low free memory, tests running
+concurrently, and E0 vector includes the query-embedding API call (later systems hit the cache).
+
+| system | R@2 | R@5 | MRR | R@1000fill | R@2000fill | ctx_recall | irrelevant | tokens |
+|---|---|---|---|---|---|---|---|---|
+| E0 vector | 0.604 | 0.691 | 0.960 | 0.695 | 0.726 | 0.735 | 0.851 | 1607 |
+| **E0h hybrid** | **0.634** | **0.699** | 0.950 | 0.704 | **0.749** | 0.733 | 0.834 | 1396 |
+| E1 1-hop | 0.569 | 0.641 | 0.926 | 0.648 | 0.711 | 0.689 | 0.825 | 1483 |
+| E2 PPR | 0.555 | 0.680 | 0.900 | 0.699 | 0.743 | 0.716 | **0.630** | **801** |
+| E3 expansion | 0.558 | 0.689 | 0.903 | **0.713** | 0.746 | 0.729 | 0.671 | 945 |
+| E4 multipath | 0.470 | 0.681 | 0.803 | 0.703 | 0.744 | 0.731 | 0.696 | 977 |
+| E5 = E6 | 0.399 | 0.629 | 0.752 | 0.651 | 0.718 | 0.723 | 0.805 | 1591 |
+
+Paired bootstrap vs hybrid (95% CI): E2 R@5 −0.019 [−0.036, −0.003]; E2 R@2000fill −0.006 [−0.025, +0.011] (n.s.);
+E2 irrelevant −0.203 [−0.241, −0.168], tokens −595. E3 R@5 −0.010 (n.s.), R@2000fill −0.003 (n.s.).
+E5 R@5 −0.070 [−0.100, −0.041], R@2000fill −0.031 [−0.054, −0.010].
+
+**Findings**
+1. **The recall advantage of PPR (run 3) does not survive a real embedder.** At a matched 2,000-token budget
+   E2–E4 tie hybrid; on R@5 E2 is slightly but significantly worse. The recall half of the hypothesis is
+   currently NOT supported.
+2. **The context advantage is confounded.** E2 returns 43% fewer tokens, but hybrid always returns 12 chunks and
+   has no relevance cutoff. Hybrid cut at 1,000 tokens reaches recall 0.704, against E2's context recall 0.716 at
+   801 tokens: most of the benefit may come from stopping early, not from the graph. Needed control: hybrid
+   with the same relevance floor. This caveat also applies to the "irrelevant context" claims in runs 2 and 3.
+3. E5/E6 are significantly worse than hybrid and than E2. Planner rules@1 fed them wrong requirements (ADR-019).
+   Run 6 repeats this run with rules@2 to isolate that.
+
+## Run 6 — planner rules@2, otherwise as run 5 (2026-12-12)
+
+Report: `evaluation/reports/2wiki_dev200_run6_planner2/`. E5/E6 R@5 0.629 → 0.671, irrelevant 0.805 → 0.704,
+tokens 1591 → 1059; E2–E4 change by ≤ 0.01. No stage beats hybrid (0.699). The planner was part of E5's problem.
+The fix was also partly undone in AER: the corpus contains entities named "Film" and "Place of birth", and the
+entity lexicon passed them to the planner as query entities. Fixed before run 7.
+
+## Run 7 — hop following (E7), real embeddings, no LLM calls, dev 0–199 (2026-12-12)
+
+Diagnosis from run 5 by question type: hybrid R@5 was 1.00 on comparison but 0.60 on compositional and 0.54 on
+bridge comparison. The missing passage is the second hop, whose entity the question never names. E7 reads the role
+holder from the first passage and fetches the passage about that entity (ADR-020).
+
+**Selection protocol:** about 15 variants tried on queries 0–99; one frozen, then run once on 100–199:
+R@5 0.865 vs hybrid 0.710, +0.155 [+0.102, +0.205]. Afterwards one bug fix (question words such as "Film" cannot
+be role holders) and path search gated to connection questions; run 7 measures that final code on all 200.
+
+| system | R@2 | R@5 | AR@5 | MRR | R@2000fill | ctx_recall | irrelevant | tokens | p50 / p95 ms |
+|---|---|---|---|---|---|---|---|---|---|
+| E0h hybrid | 0.634 | 0.699 | 0.39 | 0.950 | 0.749 | 0.733 | 0.834 | 1396 | 12 / 24 |
+| E0b hybrid, E7's budget | 0.634 | 0.699 | 0.39 | 0.950 | 0.749 | 0.696 | 0.623 | 724 | – |
+| E2 PPR | 0.571 | 0.694 | 0.385 | 0.917 | 0.743 | 0.716 | 0.613 | 776 | 178 / 263 |
+| E6 (old full AER) | 0.564 | 0.699 | 0.40 | 0.905 | 0.754 | 0.726 | 0.630 | 806 | 258 / 372 |
+| **E7 hops (default)** | **0.710** | **0.885** | **0.75** | **0.967** | **0.910** | **0.888** | **0.507** | 789 | 196 / 274 |
+
+Paired bootstrap: E7 vs hybrid R@5 +0.186 [+0.151, +0.223], R@2000fill +0.161 [+0.128, +0.194]. E7 vs hybrid at E7's
+budget: ctx_recall +0.191 [+0.159, +0.225], irrelevant −0.116 [−0.149, −0.084]. (The control stops before exceeding
+the budget, so it uses 65 tokens fewer on average.)
+
+**Findings**
+1. Explicit hop following gives large, significant gains in recall and precision, without LLM extraction.
+2. **E2's "cleaner context" was an artefact of stopping early:** at equal tokens hybrid matches it (dev 0–99: context
+   recall 0.695 vs 0.700, irrelevant 0.583 vs 0.590). The related claims in runs 2, 3 and 5 are withdrawn.
+3. Expansion, multi-path, Steiner and extra completeness rounds add nothing measurable on top of E7 (dev 0–99).
+
+**Limits:** one dataset. 2Wiki questions are template-like, the role vocabulary was written after reading dev
+questions, and its passages open with their title, which the method uses. Expect smaller gains elsewhere. Retrieval
+only; answer quality is not measured. The test split (200–999) has not been run. Needs HotpotQA/MuSiQue.

@@ -2,6 +2,16 @@
 
 Format: context → decision → consequences. Newest first.
 
+## ADR-020 · Hop following is the default AER pipeline (E7) (2026-12-12)
+**Context:** With real embeddings no graph stage beat hybrid retrieval. The missing evidence was almost entirely the second hop ("where was the *director of X* born?"), which generic graph spread does not target.
+**Decision:**
+- For a requirement whose question goes on past the role holder (`Requirement.follow`), read the holder from the passage about the named entity (an extracted fact with that relation, or the mentioned entity nearest the role wording), then score the passage about that holder. Hints only: nothing is asserted as a fact, every hop is explained in the passage's reasons, and ACLs apply.
+- Default = hybrid + PPR + hops, weights 0.6 / 0.2 / 0.9. Completeness and contradictions are assessed once (`max_rounds = 1`). Query-aware expansion is off. Path search runs only when a question asks how two named things connect.
+- Question words the corpus happens to contain as entities ("film", "place of birth") are never query entities or role holders.
+- E1–E6 keep their old settings (`runner.LEGACY`). Every evaluation includes hybrid cut to E7's token budget (`E0b`).
+**Evidence:** run 7 (dev): R@5 0.699 → 0.885, irrelevant share 0.623 → 0.507 at equal budget.
+**Consequences:** One hop only; a chain of three entities relies on the second passage naming the third. Works best when passages open with their subject. Unknown roles fall back to hybrid + PPR behaviour.
+
 ## ADR-019 · Planner understands roles, properties and choice questions (rules@2) (2026-12-12)
 **Context:** The planner knew only software relations. On 200 2Wiki dev questions it recognised a relation in 0, split or truncated many names (apostrophes, accents, "(Film)"), and for "A or B?" questions required a connection between A and B that normally does not exist, so E4/E5 searched for bridges without cause.
 **Decision:**

@@ -19,6 +19,7 @@ Ablation flags reproduce the E0..E7 experiment ladder (see evaluation/experiment
 from __future__ import annotations
 
 import math
+import re
 import time
 from dataclasses import dataclass
 
@@ -35,17 +36,18 @@ from eagle.knowledge.entity_resolution import name_similarity
 from eagle.knowledge.models import EdgeType, NodeType, STRUCTURAL_EDGES, VerificationStatus
 from eagle.retrieval.coverage import CompletenessEngine, EvidenceState, ReqStatus, RetrievalCoverage
 from eagle.retrieval.indexes import Principal, reciprocal_rank_fusion, tokenize
-from eagle.retrieval.query import QueryPlan, ReqKind, RuleBasedPlanner
+from eagle.retrieval.query import QueryPlan, ReqKind, RuleBasedPlanner, is_question_wording
 
 
 @dataclass(frozen=True)
 class AERFlags:
     use_graph: bool = True  # E1+: graph neighbours of anchors
     use_ppr: bool = True  # E2+
-    use_expansion: bool = True  # E3+: query-aware adaptive expansion
+    use_expansion: bool = False  # E3+; no gain once hops are followed (run 7)
     use_multipath: bool = True  # E4+: path search + PCST subgraph
     use_completeness: bool = True  # E5+: coverage check + adaptive loop
     use_contradictions: bool = True  # E6+
+    use_hops: bool = True  # E7: follow the relation the question asks about to the next entity's passage
 
 
 # ------------------------------------------------------------------------- output models
@@ -182,7 +184,8 @@ class AdaptiveEvidenceRetriever:
         fused = reciprocal_rank_fusion({"dense": dense, "lexical": lexical}, self.cfg.rrf_k, self.cfg.retriever_weights)
         max_f = fused[0][1] if fused else 1.0
         # score components (combined in _combine; graph components are recomputed, never accumulated, per round)
-        comp: dict[str, dict[str, float]] = {"hybrid": {}, "ppr": {}, "expansion": {}, "one_hop": {}, "boost": {}}
+        comp: dict[str, dict[str, float]] = {"hybrid": {}, "ppr": {}, "expansion": {}, "one_hop": {}, "hop": {},
+                                             "boost": {}}
         for cid, s, prov in fused:
             comp["hybrid"][cid] = s / max_f
             add_reason(cid, "hybrid match (" + ", ".join(f"{r}#{rk}" for r, rk in sorted(prov.items())) + ")")
@@ -246,8 +249,15 @@ class AdaptiveEvidenceRetriever:
                                     add_reason(nb, "mentions a query entity (1-hop)")
             chunk_scores = self._combine(comp)
 
+            if self.flags.use_hops and recompute:
+                comp["hop"] = self._follow_hops(plan, chunk_scores, add_reason)
+                chunk_scores = self._combine(comp)
+
             # ---- multi-path retrieval (only when the graph state changed)
-            if self.flags.use_multipath and recompute:
+            # with hop following, paths are searched only if the question asks how two named things connect
+            wants_path = not self.flags.use_hops or any(
+                r.kind == ReqKind.RELATION and len(r.entities) >= 2 for r in plan.requirements)
+            if self.flags.use_multipath and recompute and wants_path:
                 for c in [c for c, why in pinned.items() if why in ("on reasoning path", "evidence for path fact",
                                                                     "steiner subgraph")]:
                     del pinned[c]
@@ -621,6 +631,85 @@ class AdaptiveEvidenceRetriever:
                             if ev and self._chunk_visible(ev.chunk_id):
                                 out.append(ev.chunk_id)
         return list(dict.fromkeys(out))
+
+    # ===================================================================== hop following
+    def _aboutness(self, cid: str, name: str) -> float:
+        """1.2 if ``name`` is the passage's first line (ignoring a "(...)" suffix), 1.0 if the passage opens with
+        it, 0.6 if it appears early, else 0."""
+        text = self.kb.chunks[cid].text
+        n = normalize_name(name)
+        if n and normalize_name(re.sub(r"\s*\([^()]*\)\s*$", "", text.split("\n", 1)[0])) == n:
+            return 1.2
+        head = normalize_name(text[:160])
+        i = f" {head} ".find(f" {n} ") if n else -1
+        return 0.0 if i < 0 else (1.0 if i <= 4 else 0.6)
+
+    def _follow_hops(self, plan: QueryPlan, chunk_scores: dict[str, float], add_reason) -> dict[str, float]:
+        """For "where was the director of X born?": X's passage -> who directed X -> that person's passage.
+
+        The role holder is read from the passage itself (the mentioned entity closest to the role wording) or
+        from a fact with that relation. It is a retrieval hint only: it scores passages and is never asserted."""
+        out: dict[str, float] = {}
+        ranked = sorted((c for c in chunk_scores if self._is_chunk(c)), key=lambda c: -chunk_scores[c])[:40]
+        for req in plan.requirements:
+            if req.kind != ReqKind.RELATION or len(req.entities) != 1 or not req.follow:
+                continue
+            start = req.entities[0]
+            first = sorted((c for c in ranked if self._aboutness(c, start) > 0),
+                           key=lambda c: (-self._aboutness(c, start), ranked.index(c)))[: self.cfg.hop_start_passages]
+            for c in first:
+                out[c] = 1.0
+                add_reason(c, f"describes '{start}', where the requested relation starts")
+                for eid, conf in self._role_holders(c, start, req.terms):
+                    target = self._passage_about(eid, exclude=c)
+                    if target and conf > out.get(target, 0.0):
+                        out[target] = conf
+                        add_reason(target, f"next hop: '{self.kb._name(eid)}' is linked to '{start}' "
+                                           f"({req.terms[0]}) in another passage")
+        return out
+
+    def _role_holders(self, cid: str, start: str, terms: list[str]) -> list[tuple[str, float]]:
+        text = self.kb.chunks[cid].text
+        low = text.lower()
+        spots = [m.span() for t in terms for m in re.finditer(rf"\b{re.escape(t[:6].lower())}\w*", low)]
+        stems = {t[:5] for t in terms}
+        start_n = normalize_name(start)
+        found: dict[str, float] = {}
+        for eid, _ in self.kb.graph.neighbors(cid, [EdgeType.MENTIONS]):
+            ent = self.kb.resolver.entities.get(eid)
+            if ent is None or self._is_generic(eid, self.kb.graph.get_node(eid)):
+                continue
+            n = normalize_name(ent.name)
+            if not n or n in start_n or start_n in n or is_question_wording(ent.name.lower()):
+                continue
+            for _, ed in self.kb.graph.neighbors(eid):  # an extracted fact with this relation, evidenced here
+                fid = ed.get("fact_id")
+                if fid and cid in self._fact_chunks(fid) and \
+                        stems & {w[:5] for w in tokenize(ed.get("relation_text") or "")}:
+                    found[eid] = 1.0
+            gaps = [(a - e) if a >= e else (s - b) + 15  # after the wording ("directed by X") beats before it
+                    for m in re.finditer(re.escape(ent.name.lower()), low) for a, b in [m.span()]
+                    for s, e in spots if a >= e or b <= s]
+            if gaps and min(gaps) <= self.cfg.hop_max_gap:
+                found[eid] = max(found.get(eid, 0.0), 1.0 - 0.5 * min(gaps) / self.cfg.hop_max_gap)
+        return sorted(found.items(), key=lambda x: (-x[1], x[0]))[: self.cfg.hop_fanout]
+
+    def _passage_about(self, eid: str, exclude: str) -> str | None:
+        name = self.kb._name(eid)
+        cands = {n for n, _ in self.kb.graph.neighbors(eid, [EdgeType.MENTIONS]) if self._is_chunk(n)}
+        cands |= {c for c, _ in self.kb.chunk_bm25.search(name, 5, self._principal)}
+        best, best_s = None, 0.0
+        for c in sorted(cands):
+            if c == exclude or not self._chunk_visible(c):
+                continue
+            about = self._aboutness(c, name)
+            if about <= 0:
+                continue
+            v = self.kb.chunk_vec.vector(c)
+            s = about + (0.3 * float(v @ self._qvec) if v is not None else 0.0)
+            if s > best_s:
+                best, best_s = c, s
+        return best
 
     # ===================================================================== selection
     def _combine(self, comp: dict[str, dict[str, float]]) -> dict[str, float]:

@@ -130,7 +130,8 @@ def test_ranked_candidates_extend_selected_context(corpus_kb):
 
 
 def test_conflict_only_coverage_stops_early(corpus_kb):
-    r = AdaptiveEvidenceRetriever(corpus_kb).retrieve("What is the latency of Query Engine?")
+    from eagle.config import AERConfig
+    r = AdaptiveEvidenceRetriever(corpus_kb, config=AERConfig(max_rounds=3)).retrieve("What is the latency of Query Engine?")
     assert r.rounds == 1
     assert any(t.get("reason", "").startswith("only unresolved conflicts") for t in r.trace)
 

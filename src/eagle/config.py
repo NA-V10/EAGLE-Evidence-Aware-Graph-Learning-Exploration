@@ -44,14 +44,19 @@ class AERConfig(BaseModel):
     max_chunks: int = 12
     # final chunk score = sum_k w_k * component_k (hybrid, ppr and expansion normalized to [0,1]; boost = targeted/pinned)
     score_weights: dict[str, float] = Field(
-        default_factory=lambda: {"hybrid": 0.35, "ppr": 0.35, "expansion": 0.3, "one_hop": 0.2, "boost": 1.0})
+        default_factory=lambda: {"hybrid": 0.6, "ppr": 0.2, "expansion": 0.3, "one_hop": 0.2, "hop": 0.9,
+                                 "boost": 1.0})
     min_relative_score: float = 0.35  # non-pinned chunks must score >= this fraction of the best chunk
     pinned_min_relative_score: float = 0.15  # pinned (path/claim/Steiner) evidence still needs this much relevance
     max_pinned_chunks: int = 4  # pins are capped so structural evidence cannot crowd out relevance
     max_pinned_paths: int = 3  # only the top-ranked paths pin their chunks
     path_entity_max_mentions: int = 50  # entities mentioned more often are 'generic' and skipped in path/Steiner search
     # adaptive loop
-    max_rounds: int = 3
+    # hop following (E7)
+    hop_start_passages: int = 1  # passages describing the named entity to read the relation from
+    hop_fanout: int = 2  # candidate role holders followed per passage
+    hop_max_gap: int = 80  # characters between the role wording and a candidate name
+    max_rounds: int = 1  # 1 = assess completeness once; more rounds add targeted searches (no gain on 2Wiki dev)
     max_query_seconds: float = 20.0
     coverage_threshold: float = 0.8
     min_independent_sources: int = 1
