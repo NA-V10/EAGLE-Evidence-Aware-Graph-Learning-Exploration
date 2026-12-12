@@ -157,3 +157,11 @@ def check_settings(settings: Settings) -> None:
         if settings.llm_provider.lower() not in ("openai_compatible", "anthropic"):
             raise ValueError(f"unknown EAGLE_LLM_PROVIDER '{settings.llm_provider}'")
         _key(settings.llm_api_key, "EAGLE_LLM_API_KEY")
+    if settings.question_splitting:
+        if settings.llm_provider.lower() == "none":
+            raise ValueError("EAGLE_QUESTION_SPLITTING=true needs EAGLE_LLM_PROVIDER")
+        if not settings.question_splitting_budget_inr:
+            raise ValueError("EAGLE_QUESTION_SPLITTING=true needs a cap: EAGLE_QUESTION_SPLITTING_BUDGET_INR")
+        if settings.llm_input_usd_per_m is None or settings.llm_output_usd_per_m is None:
+            raise ValueError("EAGLE_QUESTION_SPLITTING=true needs EAGLE_LLM_INPUT_USD_PER_M and "
+                             "EAGLE_LLM_OUTPUT_USD_PER_M")

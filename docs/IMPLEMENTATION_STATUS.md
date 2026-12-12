@@ -3,7 +3,7 @@
 Last updated: 2026-12-12. Legend: ✅ implemented and covered by tests · 🟡 implemented, partial or untested ·
 ⬜ not started. "MVP" = works and is tested, but simpler than the research-grade target.
 
-Test suite: `pytest` → 122 passed, 1 skipped (Neo4j integration test needs `EAGLE_NEO4J_TEST_URI`). Windows 11, Python 3.14.6. No external services or network are required: tests force offline providers and never read `.env`.
+Test suite: `pytest` → 129 passed, 1 skipped (Neo4j integration test needs `EAGLE_NEO4J_TEST_URI`). Windows 11, Python 3.14.6. No external services or network are required: tests force offline providers and never read `.env`.
 
 ## Milestones
 
@@ -53,7 +53,7 @@ Test suite: `pytest` → 122 passed, 1 skipped (Neo4j integration test needs `EA
 
 ## Known issues
 
-1. The default pipeline (E7, hop following) beats hybrid only on 2Wiki dev (R@5 0.885 vs 0.699, run 7). On MuSiQue and HotpotQA it ties on R@5 and ranks the top results significantly worse (run 8). The opt-in LLM question splitting with a final pick (E9) has the best R@5 on MuSiQue, HotpotQA and 2Wiki dev (0.784 / 0.965 / 0.950, runs 10–13) and beats a same-model control on each. With it, the co-mention graph adds no recall and worsens top ranking on two of the three. It takes 7–9 s per question, is not exposed in the API, and answers are not evaluated.
+1. The default pipeline (E7, hop following) beats hybrid only on 2Wiki dev (R@5 0.885 vs 0.699, run 7). On MuSiQue and HotpotQA it ties on R@5 and ranks the top results significantly worse (run 8). The opt-in LLM question splitting with a final pick (E9) has the best R@5 on MuSiQue, HotpotQA and 2Wiki dev (0.784 / 0.965 / 0.950, runs 10–13) and beats a same-model control on each. With it, the co-mention graph adds no recall and worsens top ranking on two of the three. The graph therefore no longer ranks passages when splitting is on (ADR-023). It takes 7–9 s per question, is opt-in in the API with a spending cap (tested with scripted models, not yet against the live provider), and answers are not evaluated.
 2. Entities that share a name are merged into one node (ids derive from the name). Likely cases are reported as `namesake` contradictions but not split (ADR-018).
 3. Entity nodes are workspace-wide. Restricted-only entities can influence ranking (not content) for unauthorized callers.
 4. `retrieve()` keeps per-call state on the retriever instance, so it is not thread-safe. The API creates one retriever per request.

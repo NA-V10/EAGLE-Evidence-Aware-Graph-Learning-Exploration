@@ -114,7 +114,7 @@ class Experiment:
         if self.splitter is not None:
             def split(q: str, name: str = SPLIT):
                 n_pick = self.kb.config.split_pick if name in (SPLIT_PICK, SPLIT_PICK_NG) else 0
-                cfg = self.kb.config.model_copy(update={"split_pick": n_pick})
+                cfg = self.kb.config.model_copy(update={"split_pick": n_pick, "split_use_graph": True})
                 flags = NO_GRAPH if name in (SPLIT_NG, SPLIT_PICK_NG) else AERFlags()
                 r = AdaptiveEvidenceRetriever(self.kb, splitter=self.splitter, config=cfg, flags=flags).retrieve(q)
                 self.split_log.append({"system": name, "question": q, **next(t for t in r.trace if t["stage"] == "question_splitting")})

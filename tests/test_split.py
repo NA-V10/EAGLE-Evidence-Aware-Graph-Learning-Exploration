@@ -220,3 +220,85 @@ def test_final_pick_respects_acl():
         return '{"passages": []}' if _is_pick(system) else _model(system, user)
     _with_pick(model, _kb({"vance.txt": ["admins"]}), Principal())
     assert not any("Kestrel" in u for u in seen)
+
+
+# ------------------------------------------------------------------ graph off while splitting
+def test_graph_does_not_rank_once_steps_are_found_but_still_reports(monkeypatch):
+    from eagle.evaluation.runner import NO_GRAPH
+
+    q = "Where did the writer of Silent Harbor grow up?"
+    kb = _kb()
+
+    def run(**kw):
+        return AdaptiveEvidenceRetriever(kb, splitter=QuestionSplitter(StructuredLLM(ScriptedLLM(fn=_model))),
+                                         **kw).retrieve(q)
+    no_graph = run(flags=NO_GRAPH)
+    for name in ("_ppr", "_expand", "_steiner_chunks", "_follow_hops"):
+        monkeypatch.setattr(AdaptiveEvidenceRetriever, name, lambda *a, **k: pytest.fail("graph ranking used"))
+    r = run()
+    assert r.ranked_candidates == no_graph.ranked_candidates  # the measured graph-off ranking (E9g)
+    assert [c.chunk_id for c in r.chunks] == [c.chunk_id for c in no_graph.chunks]
+    assert r.coverage is not None and r.anchors  # reports survive
+
+
+# ------------------------------------------------------------------ API
+def _client(monkeypatch, tmp_path, model=_model, **over):
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    from eagle.api.app import create_app
+    from eagle.config import Settings
+
+    class P(FakeProvider):
+        def complete(self, system, user, *, max_tokens=2000):
+            super().complete(system, user)
+            return model(system, user)
+    monkeypatch.delenv("EAGLE_API_KEYS", raising=False)
+    monkeypatch.setenv("EAGLE_LLM_PROVIDER", "openai_compatible")
+    monkeypatch.setattr("eagle.llm.providers.OpenAICompatibleProvider", lambda *a, **k: P())
+    cfg = dict(env="dev", data_dir=str(tmp_path), llm_provider="openai_compatible", llm_model="m", llm_api_key="k1",
+               question_splitting=True, question_splitting_budget_inr=5.0, llm_input_usd_per_m=0.1,
+               llm_output_usd_per_m=0.5)
+    c = TestClient(create_app(Settings(**{**cfg, **over})))
+    for name, text in DOCS.items():
+        assert c.post(f"/v1/workspaces/w/documents?filename={name}", content=text.encode()).status_code == 200
+    return c
+
+
+def _ask(c, **kw):
+    return c.post("/v1/workspaces/w/retrieve",
+                  json={"query": "Where did the writer of Silent Harbor grow up?", **kw})
+
+
+def _info(r):
+    return next((t for t in r.json()["trace"] if t["stage"] == "question_splitting"), None)
+
+
+def test_api_splits_only_when_asked(monkeypatch, tmp_path):
+    c = _client(monkeypatch, tmp_path)
+    assert _info(_ask(c)) is None
+    assert _info(_ask(c, split_questions=True))["steps"][1]["answer"] == "Kestrel Bay"
+
+
+def test_api_refuses_when_not_enabled(monkeypatch, tmp_path):
+    assert _ask(_client(monkeypatch, tmp_path, question_splitting=False), split_questions=True).status_code == 400
+
+
+def test_api_answers_normally_after_the_cap(monkeypatch, tmp_path):
+    r = _ask(_client(monkeypatch, tmp_path, question_splitting_budget_inr=0.001), split_questions=True)
+    assert r.status_code == 200 and _info(r)["fallback"].startswith("budget") and r.json()["chunks"]
+
+
+def test_api_hides_provider_configuration_errors(monkeypatch, tmp_path):
+    from eagle.llm.providers import ProviderConfigError
+
+    def bad(system, user):
+        raise ProviderConfigError("HTTP 401: key sk-secret rejected")
+    r = _ask(_client(monkeypatch, tmp_path, model=bad), split_questions=True)
+    assert r.status_code == 502 and "sk-secret" not in r.text
+
+
+@pytest.mark.parametrize("missing", ["question_splitting_budget_inr", "llm_input_usd_per_m"])
+def test_server_does_not_start_without_cap_or_prices(monkeypatch, tmp_path, missing):
+    with pytest.raises(ValueError):
+        _client(monkeypatch, tmp_path, **{missing: None})

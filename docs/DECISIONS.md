@@ -2,6 +2,14 @@
 
 Format: context → decision → consequences. Newest first.
 
+## ADR-023 · With question splitting, the graph reports but does not rank; splitting is available in the API (2026-12-12)
+**Context:** Runs 11–13: with splitting on, the co-mention graph added no recall on any dataset and significantly worsened top ranking on MuSiQue and HotpotQA. Removing it completely would also remove the coverage check, facts and contradiction reports.
+**Decision:**
+- Once steps are found, PPR, expansion, paths, Steiner and pins no longer affect ranking (`split_use_graph = False`). Anchors, coverage, facts and contradictions are still computed and returned. Retrieval without splitting (E7) is unchanged, and it is also the fallback when the model fails.
+- API: `POST /retrieve` accepts `"split_questions": true`, only if the server sets `EAGLE_QUESTION_SPLITTING=true` with prices and a total rupee cap; otherwise it does not start. After the cap, requests get normal retrieval and the trace says so.
+**Evidence:** the new default returns the same top 10 and context size as the measured graph-off system (E9g) on 50 of 50 MuSiQue design questions.
+**Consequences:** Splitting gives up about 0.03 context recall for a cleaner context. The cap covers LLM calls only, not query embeddings, and is shared by all API users of a server. The coverage status still comes from the rule-based planner, so for nested questions it can say "insufficient" although every step was answered. To revisit if a graph of LLM-extracted relations is built.
+
 ## ADR-022 · Question splitting ends with one model pick over the whole question (E9) (2026-12-12)
 **Context:** Run 9: splitting finds more evidence than any baseline, but a single model pick over hybrid results orders the first two passages better.
 **Decision:** When splitting is on, the model sees the 12 best passages once with the original question and raises those it needs (`split_pick = 12`, component `pick`). It never removes passages; if the call fails, the splitting result stands. Splitting stays opt-in.

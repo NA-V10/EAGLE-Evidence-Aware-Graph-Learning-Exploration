@@ -199,6 +199,10 @@ class AdaptiveEvidenceRetriever:
             info["stage"] = "question_splitting"
             trace.append(info)  # the same dict: the final pick adds its outcome later
 
+        # with steps found, the graph no longer scores or pins passages (runs 11-13: no recall gain, worse top ranks);
+        # it still supplies the coverage check, facts and contradictions reported with the result
+        graph_ranks = not guided or self.cfg.split_use_graph
+
         unresolved: list[str] = []
         if self.flags.use_graph:
             for e in plan.entities:
@@ -231,7 +235,7 @@ class AdaptiveEvidenceRetriever:
             if recompute:
                 graph_sig = sig
                 comp["ppr"], comp["expansion"], comp["one_hop"] = {}, {}, {}
-                if self.flags.use_graph and seeds:
+                if self.flags.use_graph and seeds and graph_ranks:
                     if self.flags.use_ppr:
                         ppr = self._ppr(seeds)
                         ppr_chunks = {n: s for n, s in ppr.items() if self._is_chunk(n)}
@@ -274,7 +278,7 @@ class AdaptiveEvidenceRetriever:
                                                                     "steiner subgraph")]:
                     del pinned[c]
                 paths = self._paths(plan, anchors, chunk_scores)
-                for p in paths[: self.cfg.max_pinned_paths]:
+                for p in paths[: self.cfg.max_pinned_paths] if graph_ranks else []:
                     for n in p["nodes"]:
                         if self._is_chunk(n):
                             pinned.setdefault(n, "on reasoning path")
@@ -284,12 +288,12 @@ class AdaptiveEvidenceRetriever:
                             pinned.setdefault(c, "evidence for path fact")
                             add_reason(c, f"evidence for fact on reasoning path ({self._fact_label(fid)})")
                             comp["boost"][c] = max(comp["boost"].get(c, 0.0), 0.1)
-                for c in self._steiner_chunks(anchors, chunk_scores):
+                for c in self._steiner_chunks(anchors, chunk_scores) if graph_ranks else []:
                     pinned.setdefault(c, "steiner subgraph")
                     add_reason(c, "part of the compact (Steiner) evidence subgraph")
 
             # ---- requirement-targeted pins (claims for attribute requirements, open relations)
-            if self.flags.use_completeness or self.flags.use_contradictions:
+            if graph_ranks and (self.flags.use_completeness or self.flags.use_contradictions):
                 for c in self._attribute_claim_chunks(plan, anchors):
                     pinned.setdefault(c, "claim evidence")
                     comp["boost"][c] = max(comp["boost"].get(c, 0.0), 0.1)
@@ -307,7 +311,7 @@ class AdaptiveEvidenceRetriever:
             coverage = self.completeness.evaluate(plan, state)
             trace.append({"stage": "coverage", "round": rounds, "score": coverage.coverage_score,
                           "status": coverage.status, "missing": coverage.missing})
-            if coverage.complete or rounds >= self.cfg.max_rounds:
+            if coverage.complete or rounds >= self.cfg.max_rounds or not graph_ranks:
                 break
             cov_sig = (coverage.coverage_score, tuple(coverage.missing))
             if cov_sig == prev_cov:

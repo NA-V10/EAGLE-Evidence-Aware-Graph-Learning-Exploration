@@ -61,6 +61,7 @@ class AERConfig(BaseModel):
     split_read_passages: int = 6  # passages the model reads at a time
     split_read_batches: int = 2  # if a step stays unanswered, read the next batch(es) too
     split_pick: int = 12  # after the steps, the model orders this many top passages for the whole question (0 = off)
+    split_use_graph: bool = False  # let PPR, paths and pins affect the ranking too (worse in runs 11-13)
     max_rounds: int = 1  # 1 = assess completeness once; more rounds add targeted searches (no gain on 2Wiki dev)
     max_query_seconds: float = 20.0
     coverage_threshold: float = 0.8
@@ -105,6 +106,9 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr | None = None
     llm_max_calls_per_query: int = 8
     llm_reasoning_effort: str | None = "low"  # reasoning models only; ignored/dropped where unsupported
+    # API: allow {"split_questions": true} on /retrieve. Needs an LLM provider, its prices and a spending cap
+    question_splitting: bool = False
+    question_splitting_budget_inr: float | None = None  # total, not per day; raise it to allow more
     # published prices of the LLM, used for the spending cap (USD per million tokens)
     llm_input_usd_per_m: float | None = None
     llm_output_usd_per_m: float | None = None

@@ -3,7 +3,9 @@
 Endpoints
   GET  /health
   POST /v1/workspaces/{ws}/documents?filename=...   raw bytes body -> IngestReport
-  POST /v1/workspaces/{ws}/retrieve                  {"query": "..."} -> RetrievalResult
+  POST /v1/workspaces/{ws}/retrieve                  {"query": "...", "split_questions": false} -> RetrievalResult
+       split_questions=true lets the LLM search step by step: better recall, several seconds, costs money.
+       Only with EAGLE_QUESTION_SPLITTING=true; once the spending cap is reached, normal retrieval answers.
   GET  /v1/workspaces/{ws}/stats
   GET  /v1/workspaces/{ws}/contradictions
   GET  /v1/workspaces/{ws}/merge-proposals
@@ -31,8 +33,9 @@ from pydantic import BaseModel
 
 from eagle import __version__
 from eagle.config import Settings
-from eagle.factory import build_kb, check_settings
+from eagle.factory import build_kb, build_splitter, check_settings
 from eagle.knowledge_base import IngestReport, KnowledgeBase
+from eagle.llm.providers import ProviderConfigError
 from eagle.retrieval.aer import AdaptiveEvidenceRetriever, RetrievalResult
 from eagle.retrieval.indexes import Principal
 
@@ -50,6 +53,7 @@ class Caller(BaseModel):
 class RetrieveRequest(BaseModel):
     query: str
     max_chunks: int | None = None
+    split_questions: bool = False
 
 
 class ApproveRequest(BaseModel):
@@ -77,6 +81,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     check_settings(settings)  # fail at startup, not on the first request, if a key is missing
     app = FastAPI(title="EAGLE", version=__version__)
+    splitter = (build_splitter(settings, budget_inr=settings.question_splitting_budget_inr, budget_name="api")
+                if settings.question_splitting else None)
     kbs: dict[str, KnowledgeBase] = {}
     kb_lock = Lock()
     keys: dict[str, dict] = json.loads(os.environ.get("EAGLE_API_KEYS", "{}") or "{}")
@@ -135,7 +141,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not req.query.strip() or len(req.query) > 2000:
             raise HTTPException(400, "query must be 1..2000 characters")
         cfg = kb.config.model_copy(update={"max_chunks": min(req.max_chunks or kb.config.max_chunks, 50)})
-        return AdaptiveEvidenceRetriever(kb, config=cfg).retrieve(req.query, Principal(ws, frozenset(c.principals)))
+        if req.split_questions and splitter is None:
+            raise HTTPException(400, "question splitting is not enabled on this server")
+        aer = AdaptiveEvidenceRetriever(kb, config=cfg, splitter=splitter if req.split_questions else None)
+        try:
+            return aer.retrieve(req.query, Principal(ws, frozenset(c.principals)))
+        except ProviderConfigError:  # details (provider's message) stay on the server
+            raise HTTPException(502, "a model provider rejected the server's configuration") from None
 
     @app.get("/v1/workspaces/{ws}/stats")
     def stats(ws: str, c: Caller = Depends(caller)) -> dict:
