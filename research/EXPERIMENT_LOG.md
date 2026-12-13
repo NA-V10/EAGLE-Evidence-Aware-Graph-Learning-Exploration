@@ -186,7 +186,7 @@ Report: `evaluation/reports/pilot_llm300/pilot.json`.
 
 ## Run 5 — real embeddings, old planner, offline extractors, dev 0–199 (2026-12-12)
 
-`text-embedding-3-small` (1536-d), planner rules@1, no LLM extraction. Code: working tree just before commit d9b7cd7.
+`text-embedding-3-small` (1536-d), planner rules@1, no LLM extraction. Code: working tree just before commit e3c775f.
 Report: `evaluation/reports/2wiki_dev200_run5_emb/`. Latency is NOT usable: low free memory, tests running
 concurrently, and E0 vector includes the query-embedding API call (later systems hit the cache).
 
@@ -523,7 +523,7 @@ for questions and many documents. Strict scoring rejects a few correct answers i
 
 ## Run 17 — own documents again, after the table fix (2026-12-12)
 
-Same documents, questions, systems and model as run 16; code `9196558` (ADR-024: table rows carry column names). This is
+Same documents, questions, systems and model as run 16; code `e2e4c58` (ADR-024: table rows carry column names). This is
 a **regression check, not new evidence of quality**: these questions exposed the bug.
 
 | system | EM 16 → 17 | F1 16 → 17 | F1, 13 table questions | F1, 29 others | all evidence in context |
