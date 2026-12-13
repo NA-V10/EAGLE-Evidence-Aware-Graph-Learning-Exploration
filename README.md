@@ -10,6 +10,7 @@
 ![Tests](https://img.shields.io/badge/tests-154_passing-0aac23)
 ![Offline](https://img.shields.io/badge/runs-fully_offline-257de0)
 ![Status](https://img.shields.io/badge/status-research_MVP-f2a600)
+[![License](https://img.shields.io/badge/license-PolyForm_Strict_1.0.0-6a4ce2)](LICENSE.md)
 
 [See it work](#-see-it-work) · [Why it matters](#-why-it-matters) · [How it works](#-how-it-works) · [Benchmarks](#-benchmarks) · [Quick start](#-quick-start) · [API](#-api)
 
@@ -254,13 +255,21 @@ Details: [implementation status](docs/IMPLEMENTATION_STATUS.md) · [roadmap](doc
 | [Experiment log](research/EXPERIMENT_LOG.md) | Every run, including the ones that failed |
 | [Literature review](research/literature_review.md) | The research behind EAGLE |
 
-## License
+## License and citation
 
-No open-source license has been chosen yet, so all rights are reserved for now. Please open an issue if you would like to
-use EAGLE.
+EAGLE is original research, shared so that people can use it, test it and learn from it. It is **source-available, not
+open source**, under the [PolyForm Strict License 1.0.0](LICENSE.md). In short (the license text is what counts):
 
-<div align="center"><br/>
+| You may | You need written permission to |
+|---|---|
+| ✅ Run it for research, study, teaching or personal projects | ❌ Use it commercially |
+| ✅ Use it inside a school, non-profit, public research or government organization | ❌ Publish or share copies of it, in whole or in part |
+| ✅ Cite it, and quote it as far as fair use allows | ❌ Change it or build new works on its code |
 
-**If you care about answers you can check, give EAGLE a ⭐**
+**Need something more?** [Open an issue](https://github.com/NA-V10/EAGLE-Evidence-Aware-Graph-Learning-Exploration/issues)
+to ask about commercial use, collaboration or contributions.
 
-</div>
+If EAGLE helps your work, please cite it. GitHub's "Cite this repository" button uses [CITATION.cff](CITATION.cff).
+
+<sub>Questions and answers from MuSiQue, HotpotQA and 2WikiMultiHopQA in the evaluation reports belong to their authors and
+keep their original licenses. So do EAGLE's dependencies.</sub>

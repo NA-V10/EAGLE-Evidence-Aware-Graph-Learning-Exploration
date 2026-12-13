@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use EAGLE or its results in your work, please cite it as below."
+title: "EAGLE: Evidence-Aware Graph Learning & Exploration"
+type: software
+authors:
+  - alias: NA-V10
+    name: NA-V10
+version: 0.1.0
+date-released: 2026-12-13
+repository-code: "https://github.com/NA-V10/EAGLE-Evidence-Aware-Graph-Learning-Exploration"
+license-url: "https://github.com/NA-V10/EAGLE-Evidence-Aware-Graph-Learning-Exploration/blob/main/LICENSE.md"
