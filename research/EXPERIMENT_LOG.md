@@ -493,7 +493,7 @@ Hybrid passages do not, partly because the prompt forbids answering from memory 
 
 ## Run 16 — own project documents the model has not seen (2026-12-12)
 
-33 Markdown documents from two private projects (EAGLE, REM), 858 chunks; 50 questions (22 several facts, 20 single fact,
+33 Markdown documents from two private projects, 858 chunks; 50 questions (22 several facts, 20 single fact,
 8 unanswerable). Questions were written by the AI assistant, which also wrote many of the documents; every source quote
 was machine-checked and the user approved the set. Documents, questions and outputs stay in `data/` (not in git).
 Before the run, and before any score was seen, one defect was fixed for all systems: models now read each passage with
@@ -520,3 +520,32 @@ hybrid +0.066 [−0.056, +0.190]. **No difference between the three is significa
 **Limits:** 42 answerable questions detect only large differences (intervals are about ±0.11). Not independent: one author
 for questions and many documents. Strict scoring rejects a few correct answers in each system.
 **Cost:** ₹7.10 of a ₹12 cap.
+
+## Run 17 — own documents again, after the table fix (2026-12-12)
+
+Same documents, questions, systems and model as run 16; code `9196558` (ADR-024: table rows carry column names). This is
+a **regression check, not new evidence of quality**: these questions exposed the bug.
+
+| system | EM 16 → 17 | F1 16 → 17 | F1, 13 table questions | F1, 29 others | all evidence in context |
+|---|---|---|---|---|---|
+| closed-book | 0.12 → 0.12 | 0.126 → 0.138 | 0.253 → 0.291 | 0.069 → 0.069 | – |
+| hybrid | 0.74 → 0.79 | 0.801 → 0.840 | 0.654 → 0.778 | 0.867 → 0.868 | 0.69 → 0.69 |
+| control (model picks) | 0.86 → 0.88 | 0.867 → 0.902 | 0.569 → 0.762 | 1.000 → 0.966 | 0.62 → 0.64 |
+| splitting + pick | 0.81 → **0.95** | 0.831 → **0.952** | 0.608 → 0.846 | 0.931 → 1.000 | 0.64 → 0.69 |
+
+All three retrieval systems again declined all 8 unanswerable questions.
+
+F1 change from run 16: hybrid +0.039 [−0.072, +0.161], control +0.036 [−0.060, +0.143], splitting +0.121 [0.000, +0.252].
+Within run 17: splitting vs hybrid +0.112 [+0.009, +0.223] (p 0.017), vs control +0.050 [0.000, +0.114] (p 0.043; not
+corrected for several comparisons).
+
+**Findings**
+1. The fix works: of the five questions where splitting failed on unlabelled rows (p12, p17, p19, p28, p39), four are now
+   right. p12 still fails: its row is not among the passages picked.
+2. One question got worse for splitting: p08. A table row that is now readable gives a plausible but wrong answer, and the passage
+   with the right one was no longer picked.
+3. Splitting is ahead of the single pick by 3 of 42 exact answers. Two of splitting's gains (p10, p41) have nothing to do
+   with tables, and the control lost p41 in the same way, so part of the change is run-to-run variation of the model.
+
+**Limits:** as in run 16, plus: one run per system, and the questions are no longer unseen.
+**Cost:** ₹4.70 of a ₹10 cap.
