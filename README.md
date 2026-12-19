@@ -7,7 +7,7 @@
 **Search that shows its proof, tells you what is missing, and refuses to hide contradictions.**
 
 ![Python](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-154_passing-0aac23)
+![Tests](https://img.shields.io/badge/tests-158_passing-0aac23)
 ![Offline](https://img.shields.io/badge/runs-fully_offline-257de0)
 ![Status](https://img.shields.io/badge/status-research_MVP-f2a600)
 [![License](https://img.shields.io/badge/license-PolyForm_Strict_1.0.0-6a4ce2)](LICENSE.md)
