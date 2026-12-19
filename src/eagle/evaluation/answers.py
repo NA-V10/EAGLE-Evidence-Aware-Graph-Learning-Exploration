@@ -139,6 +139,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--budget-inr", type=float, required=True)
     ap.add_argument("--budget-name", default="answer-quality")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--extract-budget-inr", type=float, default=None,
+                    help="with --docs: LLM fact extraction from text passages first, capped in rupees (separate budget)")
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     settings = Settings()
@@ -150,6 +152,7 @@ def main(argv: list[str] | None = None) -> None:
     saved = out / "contexts.json"  # selected passages per question, so a resumed run need not rebuild the indexes
     contexts = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else {}
     work: dict[str, dict] = {}
+    extraction = None
     for spec in args.set:
         name, lo, n = spec.split(":")
         corpus = load_hipporag_corpus(f"{args.data}/{name}_corpus.json")
@@ -171,8 +174,19 @@ def main(argv: list[str] | None = None) -> None:
     if args.docs:
         from eagle.evaluation.datasets import BenchQuery
 
-        kb = build_kb(settings, llm_extract=False)
+        ledger = None
+        if args.extract_budget_inr:
+            from eagle.llm.budget import SpendLedger
+
+            ledger = SpendLedger(Path(settings.data_dir) / "spend.sqlite", f"{args.budget_name}-extraction",
+                                 args.extract_budget_inr)
+        kb = build_kb(settings, llm_extract=bool(ledger), extraction_ledger=ledger)
         load_documents(args.docs, kb)
+        if ledger is not None:
+            extraction = {**kb.extraction_log, "spent_inr": round(ledger.spent(), 2), **kb.stats()}
+            print(f"[progress] extraction: {extraction}", file=sys.stderr, flush=True)
+            if kb.extraction_log["deferred_budget"]:
+                raise SystemExit("[eagle] extraction stopped at the spending cap; results would mix two graphs")
         fns = _ByChunk(kb, {}, splitter).systems()
         items = json.loads(Path(args.questions).read_text(encoding="utf-8"))
         text = {c.id: c.reading_text() for c in kb.chunks.values()}
@@ -222,7 +236,7 @@ def main(argv: list[str] | None = None) -> None:
                     lines.append(f"- splitting vs {base} ({m}): {t['delta']:+.3f} [{t['ci_low']:+.3f}, {t['ci_high']:+.3f}]")
         lines.append("")
     (out / "results.json").write_text(json.dumps({"summary": summary, "significance": tests, "per_query": results,
-                                                  "stopped": stopped}, indent=1), encoding="utf-8")
+                                                  "stopped": stopped, "extraction": extraction}, indent=1), encoding="utf-8")
     (out / "summary.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 

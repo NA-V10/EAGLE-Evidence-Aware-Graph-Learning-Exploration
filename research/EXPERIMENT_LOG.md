@@ -549,3 +549,33 @@ corrected for several comparisons).
 
 **Limits:** as in run 16, plus: one run per system, and the questions are no longer unseen.
 **Cost:** ₹4.70 of a ₹10 cap.
+
+## Run 18 — does a richer graph help? LLM fact extraction on the own documents (2026-12-19)
+
+Same 33 documents and 50 questions. The model (`gpt-6-luna`, extractor `llm@2`, quote-verified) read the 338 prose passages;
+table rows were skipped because they already give exact claims. Two runs, identical except for extraction:
+
+| graph | facts | claims | entities | contradictions | edges |
+|---|---|---|---|---|---|
+| offline extractors only | 7 | 1,435 | 3,136 | 403 | 17,406 |
+| plus LLM extraction | **1,962** | 3,678 | 5,807 | 468 | 26,906 |
+
+Exact answers of 42 (F1 change, paired bootstrap 95% CI):
+
+| system | uses the graph to rank | before | after | F1 change |
+|---|---|---|---|---|
+| hybrid, one-call pick, splitting without graph | no | 34 / 37 / 40 | 34 / 37 / 40 | none (same passages) |
+| default AER (E7) | yes | 33 | 35 | +0.044 [−0.048, +0.149] |
+| splitting with graph (E9) | yes | 38 | 36 | −0.046 [−0.119, +0.010] |
+
+**Findings**
+1. **A graph with 280 times more facts did not measurably improve answers.** The two systems that rank with the graph moved
+   in opposite directions, both within noise; all evidence was in context for 32 vs 31 (E7) and 33 vs 33 (E9) questions.
+2. The best system is still splitting with the graph off (40 of 42), which the richer graph cannot affect.
+3. One unanswerable question was answered by E7 in each run (a different one each time); all other systems declined all 8.
+
+**What this does not show:** these documents are small and hybrid search already finds most evidence; a graph may matter more
+for large corpora, for questions about connections between named things, or when facts are shown to the answer model
+(only passages are shown here). Not tested on public benchmarks, where extraction for 6,119 passages would cost about ₹300.
+**Cost:** extraction ₹16.49 (₹0.049 per passage, more than the ₹0.036 estimated from the 2Wiki pilot, because these passages
+are longer); answers ₹4.88; total ₹21.37 of an approved ₹27.

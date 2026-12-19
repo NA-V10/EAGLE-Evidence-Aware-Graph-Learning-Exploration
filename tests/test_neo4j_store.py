@@ -38,3 +38,34 @@ def test_neo4j_roundtrip():
         s.remove_node("t_a")
         s.remove_node("t_b")
         s.close()
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(not os.environ.get("EAGLE_NEO4J_TEST_URI"), reason="set EAGLE_NEO4J_TEST_URI/USER/PASSWORD")
+def test_retrieval_is_the_same_on_neo4j_and_in_memory():
+    """The whole pipeline on a real Neo4j: same passages, scores, facts and contradictions as in memory."""
+    from conftest import CORPUS
+    from eagle.graph.neo4j_store import Neo4jGraphStore
+    from eagle.knowledge_base import KnowledgeBase
+    from eagle.retrieval.aer import AdaptiveEvidenceRetriever
+
+    s = Neo4jGraphStore(os.environ["EAGLE_NEO4J_TEST_URI"], os.environ.get("EAGLE_NEO4J_TEST_USER", "neo4j"),
+                        os.environ["EAGLE_NEO4J_TEST_PASSWORD"])
+    try:
+        assert s.stats()["nodes"] == 0, "use an empty test database"
+        s.ensure_schema()
+        kbs = [KnowledgeBase(), KnowledgeBase(graph=s)]
+        for kb in kbs:
+            kb.ingest_path(CORPUS)
+        mem = kbs[0].graph.stats()
+        assert s.stats() == {"nodes": mem["nodes"], "edges": mem["edges"]}
+        for q in ("How is the Ingest Service related to the Platform Cluster?", "What is the latency of the Query Engine?",
+                  "What does the Ingest Service depend on?"):
+            a, b = (AdaptiveEvidenceRetriever(kb).retrieve(q) for kb in kbs)
+            assert [(c.chunk_id, c.score) for c in a.chunks] == [(c.chunk_id, c.score) for c in b.chunks], q
+            # Neo4j returns neighbours in another order, so facts may be listed in another order
+            assert a.status == b.status and {f.fact_id for f in a.facts} == {f.fact_id for f in b.facts}
+            assert sorted(c.model_dump_json() for c in a.contradictions) == sorted(c.model_dump_json() for c in b.contradictions)
+    finally:
+        s._run("MATCH (n:Node) DETACH DELETE n")
+        s.close()

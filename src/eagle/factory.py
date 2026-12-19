@@ -95,12 +95,29 @@ def build_splitter(settings: Settings, *, budget_inr: float, budget_name: str = 
     return splitter
 
 
-def build_text_extractors(settings: Settings, *, llm_extract: bool, max_llm_calls: int | None = None) -> list:
+def build_graph(settings: Settings):
+    """The graph store: in memory (default) or Neo4j. Neo4j holds the graph only; chunks, evidence and indexes stay
+    in memory, so it does not replace saving the knowledge base."""
+    backend = settings.graph_backend.lower()
+    if backend == "memory":
+        return None  # KnowledgeBase creates a MemoryGraphStore
+    if backend != "neo4j":
+        raise ValueError(f"unknown EAGLE_GRAPH_BACKEND '{settings.graph_backend}'")
+    from eagle.graph.neo4j_store import Neo4jGraphStore
+
+    store = Neo4jGraphStore(settings.neo4j_uri, settings.neo4j_user,
+                            _key(settings.neo4j_password, "EAGLE_NEO4J_PASSWORD"), database=settings.neo4j_database)
+    store.ensure_schema()
+    return store
+
+
+def build_text_extractors(settings: Settings, *, llm_extract: bool, max_llm_calls: int | None = None,
+                          ledger=None) -> list:
     """Offline extractors always run. The LLM extractor is added only when asked for (it costs money) and a
-    provider is configured."""
+    provider is configured. With a ``ledger`` its spending is capped in rupees."""
     extractors: list = [PatternExtractor(), MentionExtractor()]
     if llm_extract:
-        provider = build_llm_provider(settings)
+        provider = build_llm_provider(settings, ledger=ledger)
         if provider is None:
             raise ValueError("LLM extraction requested but EAGLE_LLM_PROVIDER=none")
         model = settings.llm_model.replace("/", "_")
@@ -109,7 +126,7 @@ def build_text_extractors(settings: Settings, *, llm_extract: bool, max_llm_call
 
 
 def build_kb(settings: Settings | None = None, *, llm_extract: bool | None = None,
-             max_llm_chunks: int | None = None, workers: int | None = None):
+             max_llm_chunks: int | None = None, workers: int | None = None, extraction_ledger=None):
     """KnowledgeBase wired from settings. ``max_llm_chunks`` caps how many chunks get LLM extraction
     (first N in ingestion order); the call budget allows 3 attempts per chunk."""
     from eagle.knowledge_base import KnowledgeBase
@@ -120,8 +137,9 @@ def build_kb(settings: Settings | None = None, *, llm_extract: bool | None = Non
     workers = settings.extraction_workers if workers is None else workers
     max_calls = None if max_llm_chunks is None else 3 * max_llm_chunks
     return KnowledgeBase(embedder=build_embedder(settings),
+                         graph=build_graph(settings),
                          text_extractors=build_text_extractors(settings, llm_extract=llm_extract,
-                                                               max_llm_calls=max_calls),
+                                                               max_llm_calls=max_calls, ledger=extraction_ledger),
                          config=settings.aer, max_upload_bytes=settings.max_upload_bytes,
                          extraction_workers=workers, max_deferred_chunks=max_llm_chunks)
 
@@ -157,6 +175,10 @@ def check_settings(settings: Settings) -> None:
         if settings.llm_provider.lower() not in ("openai_compatible", "anthropic"):
             raise ValueError(f"unknown EAGLE_LLM_PROVIDER '{settings.llm_provider}'")
         _key(settings.llm_api_key, "EAGLE_LLM_API_KEY")
+    if settings.graph_backend.lower() == "neo4j":
+        _key(settings.neo4j_password, "EAGLE_NEO4J_PASSWORD")
+    elif settings.graph_backend.lower() != "memory":
+        raise ValueError(f"unknown EAGLE_GRAPH_BACKEND '{settings.graph_backend}'")
     for on, name in ((settings.model_pick, "EAGLE_MODEL_PICK"), (settings.question_splitting, "EAGLE_QUESTION_SPLITTING")):
         if not on:
             continue

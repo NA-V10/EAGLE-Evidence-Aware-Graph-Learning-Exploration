@@ -186,3 +186,37 @@ def test_cached_provider_is_thread_safe(tmp_path):
     with ThreadPoolExecutor(8) as pool:
         outs = list(pool.map(lambda i: c.complete("s", f"q{i % 20}"), range(400)))
     assert outs == [f"Q{i % 20}" for i in range(400)]
+
+
+# ------------------------------------------------------------------ graph backend and extraction scope
+def test_graph_backend_setting_is_used(monkeypatch):
+    made = []
+
+    class FakeNeo4j:
+        def __init__(self, uri, user, password, database=None):
+            made.append((uri, user, password, database))
+
+        def ensure_schema(self):
+            made.append("schema")
+    monkeypatch.setattr("eagle.graph.neo4j_store.Neo4jGraphStore", FakeNeo4j)
+    kb = build_kb(Settings(_env_file=None, graph_backend="neo4j", neo4j_password="pw1234567"))
+    assert isinstance(kb.graph, FakeNeo4j) and made == [("bolt://localhost:7687", "neo4j", "pw1234567", None), "schema"]
+    assert type(build_kb(Settings(_env_file=None)).graph).__name__ == "MemoryGraphStore"
+
+
+@pytest.mark.parametrize("over", [{"graph_backend": "neo4j"}, {"graph_backend": "sqlite"}])
+def test_graph_backend_is_checked_at_startup(over):
+    with pytest.raises((ValueError, MissingCredentialError)):
+        check_settings(Settings(_env_file=None, **over))  # neo4j without a password, or an unknown backend
+
+
+def test_llm_extraction_reads_prose_only():
+    seen = []
+
+    def model(system, user):
+        seen.append(user)
+        return '{"entities": [], "relations": [], "claims": []}'
+    kb = KnowledgeBase(text_extractors=[LLMExtractor(StructuredLLM(ScriptedLLM(fn=model)))])
+    kb.ingest_bytes(b"# T\n\nThe Ingest Service depends on the Message Queue.\n\n| Component | Language |\n|---|---|\n"
+                    b"| Query Engine | Python |\n", "a.md")
+    assert len(seen) == 1 and "Ingest Service" in seen[0] and "Python" not in seen[0]

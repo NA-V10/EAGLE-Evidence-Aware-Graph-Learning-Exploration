@@ -2,6 +2,15 @@
 
 Format: context → decision → consequences. Newest first.
 
+## ADR-025 · Neo4j is a working graph backend; LLM extraction stays opt-in (2026-12-19)
+**Context:** `EAGLE_GRAPH_BACKEND` existed but was never read, and the Neo4j store had never run against a database. The open question was whether a richer graph, built by an LLM, would improve answers.
+**Decision:**
+- `factory.build_graph` honours `EAGLE_GRAPH_BACKEND=neo4j`; startup fails without a password. The store expands subgraphs one hop per query, as the in-memory store does (variable-length Cypher paths enumerated every path). Docker Compose gives Neo4j a small memory budget by default.
+- LLM extraction reads prose passages only, never table rows, and can have its own rupee cap (`build_kb(extraction_ledger=...)`, `answers --extract-budget-inr`).
+- LLM extraction stays off by default.
+**Evidence:** both Neo4j integration tests pass on Neo4j 5.26: identical passages and scores, and the same facts and contradictions (fact order can differ, because Neo4j returns neighbours in another order). Run 18: 280 times more facts (7 → 1,962) on 33 private documents changed exact answers by +2 (E7) and −2 (E9), both within noise; the best system does not rank with the graph.
+**Consequences:** Neo4j holds the graph only, so it does not yet make the API keep documents across restarts. Writes are one round trip each. Whether a rich graph helps on large corpora or on connection questions remains untested.
+
 ## ADR-024 · Table rows carry their column names; one model pick is the main LLM option in the API (2026-12-12)
 **Context:** Run 16 (own documents): most splitting errors came from Markdown table rows that reached the model as bare values (`E5 | 0.505 | 0.635`). On the same questions, one model pick over hybrid results answered as well as splitting, at a fraction of the calls.
 **Decision:**

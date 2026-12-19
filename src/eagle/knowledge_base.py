@@ -86,7 +86,8 @@ class KnowledgeBase:
         self.max_deferred_chunks = max_deferred_chunks  # cost cap: chunks beyond it are not LLM-extracted
         self._deferred: list[Chunk] = []
         self.extraction_log: dict[str, int] = {"deferred_extracted": 0, "deferred_skipped_cap": 0,
-                                               "deferred_failed": 0, "deferred_warnings": 0}
+                                               "deferred_failed": 0, "deferred_warnings": 0,
+                                               "deferred_budget": 0}  # failed because a spending cap was reached
         self.extraction_warnings: list[str] = []  # sample (first 500) of deferred-extraction warnings
         self.graph: GraphStore = graph or MemoryGraphStore()
         self.embedder = embedder or HashingEmbedder()
@@ -210,7 +211,8 @@ class KnowledgeBase:
                     if getattr(ex, "deferred", False):
                         continue
                     results.append(ex.extract_chunk(c))
-                if any(getattr(ex, "deferred", False) for ex in self.text_extractors):
+                # LLM extraction reads prose only: table rows already give exact facts (structural claims)
+                if c.kind == "text" and any(getattr(ex, "deferred", False) for ex in self.text_extractors):
                     self._deferred.append(c)
         for r in results:
             rep.warnings.extend(r.warnings)
@@ -316,6 +318,7 @@ class KnowledgeBase:
                 failed = any("extraction failed" in w for w in r.warnings)
                 self.extraction_log["deferred_failed" if failed else "deferred_extracted"] += 1
                 self.extraction_log["deferred_warnings"] += len(r.warnings)
+                self.extraction_log["deferred_budget"] += any("exhausted" in w or "spending cap for" in w for w in r.warnings)
                 self.extraction_warnings.extend(r.warnings[: max(0, 500 - len(self.extraction_warnings))])
                 self._apply_extraction(r)
         finally:

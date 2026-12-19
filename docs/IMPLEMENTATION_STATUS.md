@@ -3,7 +3,7 @@
 Last updated: 2026-12-12. Legend: ✅ implemented and covered by tests · 🟡 implemented, partial or untested ·
 ⬜ not started. "MVP" = works and is tested, but simpler than the research-grade target.
 
-Test suite: `pytest` → 154 passed, 1 skipped (Neo4j integration test needs `EAGLE_NEO4J_TEST_URI`). Windows 11, Python 3.14.6. No external services or network are required: tests force offline providers and never read `.env`.
+Test suite: `pytest` → 158 passed, 2 skipped (the two Neo4j integration tests need `EAGLE_NEO4J_TEST_URI`; both pass against Neo4j 5.26 in Docker). Windows 11, Python 3.14.6. No external services or network are required: tests force offline providers and never read `.env`.
 
 ## Milestones
 
@@ -33,13 +33,13 @@ Test suite: `pytest` → 154 passed, 1 skipped (Neo4j integration test needs `EA
 | Repository ingestion | ✅ MVP | Local directory + HEAD commit. GitHub API, issues/PRs and per-file history ⬜ |
 | Chunking | ✅ | Structure-aware. Table rows and code symbols are their own chunks |
 | Structural extractor | ✅ | Code DEFINES/IMPORTS/CALLS/INHERITS (cross-file resolution, unambiguous only). Table claims |
-| LLM extractor | ✅ | Deferred and concurrent in `finalize()`, cost-capped. Smoke-tested live with `gpt-6-luna` on the 18-chunk fixture corpus (9 chunks, 0 failures). Not yet run at corpus scale. Extraction quality is not yet measured |
+| LLM extractor | ✅ | Deferred and concurrent in `finalize()`, cost-capped. Run on 300 2Wiki passages (pilot) and the 338 prose passages of 33 private documents (run 18: 1,962 facts, 1 failure; no measurable answer gain). Prose only: table rows already give exact claims. Extraction quality is not yet measured |
 | Pattern / mention extractors | ✅ | Low recall/precision, offline only |
 | Entity resolution | ✅ | Prefix + token blocking. Proposals need approval (API endpoint exists) |
 | Contradiction detection | ✅ | Unit normalization (time, bytes, %). Qualifiers come only from LLM claims |
 | Versioning | ✅ | Retire old version, keep fact and claim history. World-time validity ⬜ |
 | GraphStore: memory | ✅ | |
-| GraphStore: Neo4j | 🟡 | Written, **not executed** against a database |
+| GraphStore: Neo4j | ✅ MVP | `EAGLE_GRAPH_BACKEND=neo4j`. Integration-tested: same passages, scores, facts and contradictions as in memory on the test corpus. Holds the graph only; chunks, evidence and indexes stay in memory. One round trip per write, so loading is slow, and whole-graph PPR falls back to per-query subgraph export |
 | Vector store: Qdrant · Postgres metadata | ⬜ | Settings and compose services exist |
 | Embeddings | ✅ hashing / ✅ OpenAI-compatible | Built from `.env` via `eagle.factory`. Batched, retried and cached on disk. Smoke-tested live with `text-embedding-3-small` (1536-d) on the fixture corpus |
 | PPR | ✅ | Matches `networkx.pagerank` to 1e-6. Hub dampening tested |

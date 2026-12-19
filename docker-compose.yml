@@ -5,6 +5,8 @@ services:
   api:
     build: .
     env_file: .env
+    environment:
+      EAGLE_NEO4J_URI: bolt://neo4j:7687  # inside compose; .env points at localhost for EAGLE run on the host
     ports: ["8000:8000"]
     depends_on: [neo4j, qdrant, postgres]
     healthcheck:
@@ -17,6 +19,10 @@ services:
     image: neo4j:5.26-community
     environment:
       NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env}
+      # small defaults for a laptop; raise them for large graphs
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: ${NEO4J_HEAP:-1g}
+      NEO4J_server_memory_pagecache_size: ${NEO4J_PAGECACHE:-512m}
     ports: ["7474:7474", "7687:7687"]
     volumes: [neo4j_data:/data]
     healthcheck:

@@ -1,7 +1,7 @@
 """Neo4j backend for ``GraphStore``.
 
-STATUS: implemented against the Neo4j Python driver API but NOT yet integration-tested
-(Docker daemon was unavailable during development). See docs/IMPLEMENTATION_STATUS.md.
+STATUS: integration-tested against Neo4j 5.26 (tests/test_neo4j_store.py): retrieval gives the same results as
+the in-memory store on the test corpus. Every call is one round trip, so loading a large corpus is slow.
 
 Safety: all values are passed as query parameters. Labels and relationship types cannot be
 parameterized in Cypher, so they are validated against a strict identifier allowlist pattern
@@ -98,20 +98,28 @@ class Neo4jGraphStore:
         return [r["p"] for r in self._run("MATCH (n:Node {type: $t}) RETURN properties(n) AS p", t=node_type)]
 
     def local_subgraph(self, seeds: Iterable[str], hops: int, max_nodes: int) -> nx.MultiDiGraph:
-        hops = int(hops)
-        res = self._run(
-            f"MATCH (s:Node) WHERE s.id IN $seeds "
-            f"MATCH p=(s)-[*0..{hops}]-(m:Node) WITH DISTINCT m LIMIT $max "
-            "WITH collect(m) AS ns UNWIND ns AS a "
-            "OPTIONAL MATCH (a)-[r]->(b) WHERE b IN ns "
-            "RETURN properties(a) AS a, type(r) AS t, properties(r) AS rp, b.id AS b",
-            seeds=list(seeds), max=max_nodes)
+        """Breadth-first, one query per hop, like MemoryGraphStore (a variable-length Cypher path would enumerate
+        every path, which explodes on hub nodes)."""
+        frontier = sorted(set(seeds))
+        frontier = [r["id"] for r in self._run("MATCH (n:Node) WHERE n.id IN $ids RETURN n.id AS id", ids=frontier)]
+        keep: dict[str, None] = dict.fromkeys(frontier)
+        for _ in range(int(hops)):
+            if not frontier or len(keep) >= max_nodes:
+                break
+            rows = self._run("MATCH (a:Node)--(b:Node) WHERE a.id IN $ids RETURN DISTINCT b.id AS id ORDER BY id",
+                             ids=frontier)
+            nxt = [r["id"] for r in rows if r["id"] not in keep][: max(0, max_nodes - len(keep))]
+            keep.update(dict.fromkeys(nxt))
+            frontier = nxt
+        ids = list(keep)
         g = nx.MultiDiGraph()
-        for row in res:
-            g.add_node(row["a"]["id"], **row["a"])
-        for row in res:
-            if row["t"] is not None:
-                g.add_edge(row["a"]["id"], row["b"], key=row["rp"].get("key"), type=row["t"], **row["rp"])
+        for r in self._run("MATCH (n:Node) WHERE n.id IN $ids RETURN properties(n) AS p", ids=ids):
+            g.add_node(r["p"]["id"], **r["p"])
+        for r in self._run("MATCH (a:Node)-[r]->(b:Node) WHERE a.id IN $ids AND b.id IN $ids "
+                           "RETURN a.id AS a, b.id AS b, type(r) AS t, properties(r) AS p", ids=ids):
+            props = dict(r["p"])
+            key = props.pop("key", None)
+            g.add_edge(r["a"], r["b"], key=key, **{**props, "type": r["t"]})
         return g
 
     def stats(self) -> dict[str, int]:

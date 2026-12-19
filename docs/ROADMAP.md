@@ -17,7 +17,7 @@ improve multi-hop evidence recall at matched budget?). Milestones refer to the o
 
 ## Persistence & production (M9)
 
-6. Integration-test `Neo4jGraphStore` against docker-compose Neo4j (needs Docker Desktop running).
+6. ~~Integration-test `Neo4jGraphStore`~~ (done 2026-12-19). Next: batched writes (UNWIND) and saving chunks and evidence, so Neo4j can restore a knowledge base after a restart.
 7. Qdrant vector backend behind the `VectorIndex` interface; Postgres repository for documents, versions, chunks,
    evidence, facts, claims, proposals and audit log (Alembic migrations).
 8. Background ingestion workers, job tracking, persistent workspaces, structured logging, Langfuse tracing.

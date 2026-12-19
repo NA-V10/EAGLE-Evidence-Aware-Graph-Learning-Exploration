@@ -90,6 +90,7 @@ class Settings(BaseSettings):
     neo4j_uri: str = "bolt://localhost:7687"
     neo4j_user: str = "neo4j"
     neo4j_password: SecretStr = SecretStr("")
+    neo4j_database: str | None = None  # None = the server's default database
 
     vector_backend: str = "memory"  # memory | qdrant
     qdrant_url: str = "http://localhost:6333"
